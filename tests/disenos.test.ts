@@ -59,3 +59,21 @@ describe('Mis diseños', () => {
     await expect(d.importar('{"hola":1}')).rejects.toBeInstanceOf(ErrorProyecto);
   });
 });
+
+describe('archivos hostiles', () => {
+  it('ignora __proto__, constructor y claves desconocidas', async () => {
+    const texto = '{"formato":"pequefabrica3d-proyecto","version":1,"plantilla":"llavero","nombre":"X","parametros":{"__proto__":{"texto":"HACK","grosor":1},"constructor":{"x":1},"toString":5,"texto":"Ana"}}';
+    const d = await new Disenos(almacenEnMemoria()).importar(texto);
+    expect(Object.getPrototypeOf(d.parametros)).toBe(Object.prototype);
+    expect(d.parametros.texto).toBe('Ana');
+    expect(Object.keys(d.parametros)).not.toContain('constructor');
+    expect(({} as Record<string, unknown>).texto).toBeUndefined();
+  });
+  it('rechaza miniaturas que no son imágenes rasterizadas', async () => {
+    const almacen = almacenEnMemoria();
+    for (const miniatura of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,AAA" onerror="x', 'data:image/png;base64,' + 'A'.repeat(1_100_000)]) {
+      await almacen.set('m', { id: 'm', plantilla: 'llavero', nombre: 'M', parametros: {}, miniatura });
+      expect((await new Disenos(almacen).obtener('m'))?.miniatura).toBeUndefined();
+    }
+  });
+});

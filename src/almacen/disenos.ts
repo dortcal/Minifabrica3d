@@ -33,6 +33,10 @@ export const MAXIMO_DISENOS = 60;
 export const nuevoId = () =>
   (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 
+/** Miniatura propia: imagen rasterizada en data URL y de tamaño razonable (< 1 MB). */
+const esMiniatura = (m: unknown): m is string =>
+  typeof m === 'string' && m.length < 1_000_000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(m);
+
 /** Valida lo leído del almacén pasando por el mismo filtro que un archivo de proyecto. */
 function validar(dato: unknown): Diseno | null {
   const d = dato as Partial<Diseno> | null;
@@ -42,7 +46,7 @@ function validar(dato: unknown): Diseno | null {
     return {
       id: d.id, plantilla: p.plantilla, nombre: p.nombre, parametros: p.parametros, color: p.color,
       creado: typeof d.creado === 'string' ? d.creado : p.modificado, modificado: p.modificado,
-      miniatura: typeof d.miniatura === 'string' && d.miniatura.startsWith('data:image/') ? d.miniatura : undefined,
+      miniatura: esMiniatura(d.miniatura) ? d.miniatura : undefined,
     };
   } catch {
     return null;

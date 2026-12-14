@@ -79,9 +79,17 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const grupos = useMemo(() => [...new Set(plantilla.campos.map((c) => c.grupo))], [plantilla]);
   const grupo: GrupoId = grupos[paso];
 
+  const [sin3D, setSin3D] = useState(false);
   useEffect(() => {
-    visorRef.current = new Visor(lienzoRef.current!, color);
-    return () => visorRef.current?.destruir();
+    try {
+      visorRef.current = new Visor(lienzoRef.current!, color);
+    } catch {
+      // Sin WebGL (ordenador antiguo o gráficos bloqueados) no hay vista 3D, pero el motor
+      // sigue calculando la pieza: se puede comprobar y descargar igual.
+      setSin3D(true);
+      return;
+    }
+    return () => { visorRef.current?.destruir(); visorRef.current = null; };
     // El color inicial se aplica al crear el visor; los cambios llegan por setColor.
   }, []);
   useEffect(() => { visorRef.current?.setColor(color); }, [color]);
@@ -208,12 +216,18 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
 
       <section className="escenario" aria-label="Vista 3D">
         <div ref={lienzoRef} className="escenario__lienzo" data-testid="visor" />
-        <div className="escenario__vistas" role="group" aria-label="Cambiar la vista">
+        {sin3D && (
+          <div className="escenario__sin3d" role="status" data-testid="sin-3d">
+            <p><b>Este ordenador no puede enseñar el 3D.</b></p>
+            <p>No pasa nada: tu pieza se fabrica igual. Mira las medidas y descárgala.</p>
+          </div>
+        )}
+        <div className="escenario__vistas" role="group" aria-label="Cambiar la vista" hidden={sin3D}>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInicial()}>Vista inicial</button>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaSuperior()}>Desde arriba</button>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInferior()}>Ver por debajo</button>
         </div>
-        <p className="escenario__ayuda">Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
+        <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
       <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} onDescargar={onDescargar} onGuardar={onGuardar} />

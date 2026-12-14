@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { APLICACION } from '../creditos';
 import { PLANTILLAS } from '../plantillas/registro';
+import { Fallo } from './Fallo';
 import { Inicio } from './inicio/Inicio';
 import { useRuta, type Ruta } from './ruta';
 
@@ -31,7 +32,11 @@ export function App() {
   if (ruta.pagina === 'editor' && PLANTILLAS[ruta.plantilla]) pagina = <Editor key={clave} plantillaId={ruta.plantilla} />;
   else if (ruta.pagina === 'diseno') pagina = <Editor key={clave} disenoId={ruta.id} />;
   else if (ruta.pagina === 'imprimir') pagina = <Imprimir />;
-  else return <Inicio />;
+  else pagina = <Inicio />;
 
-  return <Suspense fallback={<div className="cargando" role="status">Preparando el taller…</div>}>{pagina}</Suspense>;
+  return (
+    <Fallo key={clave}>
+      <Suspense fallback={<div className="cargando" role="status">Preparando el taller…</div>}>{pagina}</Suspense>
+    </Fallo>
+  );
 }
