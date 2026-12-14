@@ -1,4 +1,4 @@
-# Identidad visual y experiencia de uso
+# Identidad visual y experiencia de uso — PequeFábrica 3D
 
 Propuesta de la tarea 4 (14/12/2026). Sirve de referencia para cualquier pantalla nueva.
 
@@ -20,6 +20,12 @@ El elemento memorable es la escena de la portada: un llavero que se imprime capa
 | Verde / Rojo | `#1f9d55` / `#d83a3a` | Solo para el semáforo de fabricabilidad |
 
 El naranja solo marca la acción principal de cada pantalla. Los colores de filamento no se usan para texto.
+
+## Marca y créditos
+
+- Nombre: **PequeFábrica 3D**. «Fábrica» va en naranja y «3D» en una pastilla con líneas de capa.
+- La portada termina con un bloque de créditos: insignia oficial CC BY-NC-ND, «© David 2026. Uso gratuito en centros educativos.», «Diseñado por David OZC» y los tres elementos de la licencia explicados para niños. El editor muestra una versión compacta al final del panel «Comprobar».
+- Los logotipos son los oficiales del paquete `@creativecommons/cc-assets`. Se sirven desde `public/licencia/`, sin llamadas a servidores externos.
 
 ## Tipografía
 

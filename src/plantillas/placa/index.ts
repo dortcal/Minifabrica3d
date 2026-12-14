@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Placa con nombre: para puertas, mesas o mochilas. Admite borde decorativo y formas de fijación. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';

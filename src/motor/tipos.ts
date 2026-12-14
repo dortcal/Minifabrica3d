@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Tipos compartidos del motor. Todas las medidas en milímetros. */
 import type { CrossSection, Manifold } from 'manifold-3d';
 

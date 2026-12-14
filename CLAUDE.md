@@ -1,4 +1,4 @@
-# Mini Fábrica 3D — guía para agentes
+# PequeFábrica 3D — guía para agentes
 
 Lee primero `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` y `docs/PRINTABILITY_RULES.md`.
 

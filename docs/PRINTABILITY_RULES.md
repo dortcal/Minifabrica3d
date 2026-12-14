@@ -40,4 +40,4 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 |---|---|---|---|
 | 3MF | Sí (milímetros) | Un color base (algunos laminadores lo ignoran) | Recomendado |
 | STL | No (se asume mm) | No | Compatibilidad universal |
-| `.mf3d.json` | Parámetros del diseño | Sí | Seguir editando más tarde |
+| `.pf3d.json` | Parámetros del diseño | Sí | Seguir editando más tarde |

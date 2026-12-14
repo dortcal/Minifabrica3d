@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /// <reference lib="webworker" />
 /**
  * Worker de geometría: aquí corre Manifold (WASM) para que la interfaz nunca se congele.

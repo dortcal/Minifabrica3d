@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Protocolo tipado entre la interfaz y el worker de geometría. */
 import type { Miniaturas } from '../motor/miniaturas';
 import type { Informe } from '../motor/tipos';

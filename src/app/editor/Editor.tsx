@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Editor por pasos: controles de la plantilla a un lado, visor 3D y comprobación al otro. */
 import '@fontsource/baloo-2/800.css';
 import './editor.css';
@@ -78,7 +80,7 @@ export default function Editor({ plantillaId }: { plantillaId: string }) {
   };
   const onGuardar = () => {
     const json = proyectoAJSON(crearProyecto(plantillaId, nombre, resultado?.parametros ?? params));
-    descargar(new Blob([json], { type: 'application/json' }), `${archivo}.mf3d.json`);
+    descargar(new Blob([json], { type: 'application/json' }), `${archivo}.pf3d.json`);
   };
   const irADescargar = () => {
     const panel = document.getElementById('comprobar');

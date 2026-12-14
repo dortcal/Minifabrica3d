@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Ilustraciones de los proyectos. Todas llevan las «líneas de capa» de una pieza impresa:
  * así el alumnado reconoce cómo se ve un objeto salido de la impresora.
@@ -80,30 +82,37 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
 
 /** Escena de la portada: un llavero que se imprime capa a capa (una sola animación). */
 export function EscenaImpresion() {
+  const estrella = 'm0-14 4.1 8.4 9.2 1.3-6.6 6.5 1.6 9.2L0 7.1l-8.3 4.3 1.6-9.2-6.6-6.5 9.2-1.3z';
+  const corazon = 'M0 12C-4 9-13 3-13-4c0-5 4-8 8-8 2.4 0 4 1.2 5 3 1-1.8 2.6-3 5-3 4 0 8 3 8 8 0 7-9 13-13 16z';
   return (
-    <svg className="escena" viewBox="0 0 320 240" role="img" aria-label="Una impresora 3D fabricando un llavero capa a capa">
+    <svg className="escena" viewBox="0 0 360 280" role="img" aria-label="Una impresora 3D fabricando un llavero capa a capa">
       <defs>
         <Capas id="capas-escena" />
-        <clipPath id="crecer"><rect className="escena__crecer" x="0" y="134" width="320" height="66" /></clipPath>
+        <clipPath id="crecer"><rect className="escena__crecer" x="0" y="164" width="360" height="66" /></clipPath>
       </defs>
-      {/* Cama de impresión */}
-      <path d="M20 196h280l-20 26H40z" fill="#c9d6e6" />
-      <path d="M20 196h280" stroke="#a9bbd2" strokeWidth="3" />
+      {/* Piezas ya impresas alrededor */}
+      <g transform="translate(46 58) rotate(-14)"><path d={estrella} fill="var(--amarillo)" /><path d={estrella} fill="url(#capas-escena)" /></g>
+      <g transform="translate(318 74) rotate(12)"><path d={corazon} fill="var(--rosa)" /><path d={corazon} fill="url(#capas-escena)" /></g>
+      <g transform="translate(316 238)"><circle r="15" fill="var(--turquesa)" /><circle r="15" fill="url(#capas-escena)" /><circle r="5" fill="var(--tinta)" /></g>
+      <g transform="translate(36 236) rotate(8)"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="var(--azul)" /><rect x="-12" y="-12" width="24" height="24" rx="5" fill="url(#capas-escena)" /></g>
+      {/* Marco de la impresora y cama */}
+      <path d="M64 226V52M296 226V52" stroke="#8792c9" strokeWidth="8" strokeLinecap="round" />
+      <path d="M58 64h244" stroke="#c9d0f2" strokeWidth="8" strokeLinecap="round" />
+      <path d="M70 226h220l-16 22H86z" fill="#4b578f" />
+      <path d="M70 226h220" stroke="#aab6e8" strokeWidth="3" />
       {/* Llavero creciendo */}
       <g clipPath="url(#crecer)">
-        <path d="M50 150a14 14 0 0 1 14-14h176a20 20 0 0 1 20 20v20a20 20 0 0 1-20 20H64a14 14 0 0 1-14-14z" fill="var(--naranja)" />
-        <path d="M50 150a14 14 0 0 1 14-14h176a20 20 0 0 1 20 20v20a20 20 0 0 1-20 20H64a14 14 0 0 1-14-14z" fill="url(#capas-escena)" />
-        <circle cx="72" cy="166" r="8" fill="var(--fondo)" />
-        <text x="170" y="180" textAnchor="middle" className="escena__texto">TU NOMBRE</text>
+        <path d="M92 180a14 14 0 0 1 14-14h150a20 20 0 0 1 20 20v20a20 20 0 0 1-20 20H106a14 14 0 0 1-14-14z" fill="var(--naranja)" />
+        <path d="M92 180a14 14 0 0 1 14-14h150a20 20 0 0 1 20 20v20a20 20 0 0 1-20 20H106a14 14 0 0 1-14-14z" fill="url(#capas-escena)" />
+        <circle cx="113" cy="196" r="8" fill="#4b578f" />
+        <text x="198" y="210" textAnchor="middle" className="escena__texto">TU NOMBRE</text>
       </g>
-      {/* Pórtico y cabezal */}
-      <path d="M14 196V28M306 196V28" stroke="#5d6890" strokeWidth="8" strokeLinecap="round" />
-      <path d="M14 40h292" stroke="var(--tinta)" strokeWidth="8" strokeLinecap="round" />
+      {/* Cabezal */}
       <g className="escena__cabezal">
-        <rect x="-22" y="30" width="44" height="40" rx="8" fill="var(--tinta)" />
-        <rect x="-14" y="38" width="28" height="6" rx="3" fill="var(--amarillo)" />
-        <path d="M-8 70h16l-5 12h-6z" fill="#5d6890" />
-        <circle cx="0" cy="88" r="3" fill="var(--naranja)" className="escena__gota" />
+        <rect x="-22" y="52" width="44" height="40" rx="8" fill="#eef1ff" />
+        <rect x="-14" y="60" width="28" height="6" rx="3" fill="var(--naranja)" />
+        <path d="M-8 92h16l-5 12h-6z" fill="#c9d0f2" />
+        <circle cx="0" cy="110" r="3" fill="var(--naranja)" className="escena__gota" />
       </g>
     </svg>
   );

@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Kit de construcción de alto nivel para las plantillas. Todas las medidas en mm.
  * Las plantillas solo usan este kit: nunca llaman directamente a Manifold.

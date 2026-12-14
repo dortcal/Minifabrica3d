@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Textos de la interfaz del editor: nombres de los pasos, consejos y formato de números. */
 import type { GrupoId } from '../../plantillas/tipos';
 

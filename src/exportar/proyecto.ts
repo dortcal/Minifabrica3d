@@ -1,8 +1,13 @@
-/** Archivo de proyecto editable (.mf3d.json): guarda parámetros, no mallas. */
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
+/** Archivo de proyecto editable (.pf3d.json): guarda parámetros, no mallas. */
 import { PLANTILLAS } from '../plantillas/registro';
 import { normalizarParametros } from '../plantillas/tipos';
+import { APLICACION } from '../creditos';
 
-export const FORMATO_PROYECTO = 'minifabrica3d-proyecto';
+export const FORMATO_PROYECTO = 'pequefabrica3d-proyecto';
+/** Nombre del formato antes de llamarse PequeFábrica 3D: se sigue aceptando al abrir. */
+const FORMATOS_ANTERIORES = ['minifabrica3d-proyecto'];
 export const VERSION_FORMATO = 1;
 
 export interface Proyecto {
@@ -33,10 +38,10 @@ export class ErrorProyecto extends Error {}
 /** Lee y valida un proyecto. Nunca confía en el archivo: normaliza todos los parámetros. */
 export function leerProyecto(texto: string): Proyecto {
   let datos: unknown;
-  try { datos = JSON.parse(texto); } catch { throw new ErrorProyecto('El archivo no es un proyecto de Mini Fábrica 3D.'); }
+  try { datos = JSON.parse(texto); } catch { throw new ErrorProyecto(`El archivo no es un proyecto de ${APLICACION}.`); }
   const d = datos as Partial<Proyecto>;
-  if (!d || d.formato !== FORMATO_PROYECTO) throw new ErrorProyecto('El archivo no es un proyecto de Mini Fábrica 3D.');
-  if (typeof d.version !== 'number' || d.version > VERSION_FORMATO) throw new ErrorProyecto('Este proyecto se creó con una versión más nueva de Mini Fábrica 3D.');
+  if (!d || !(d.formato === FORMATO_PROYECTO || FORMATOS_ANTERIORES.includes(String(d.formato)))) throw new ErrorProyecto(`El archivo no es un proyecto de ${APLICACION}.`);
+  if (typeof d.version !== 'number' || d.version > VERSION_FORMATO) throw new ErrorProyecto(`Este proyecto se creó con una versión más nueva de ${APLICACION}.`);
   const pl = typeof d.plantilla === 'string' ? PLANTILLAS[d.plantilla] : undefined;
   if (!pl) throw new ErrorProyecto('Este proyecto usa un tipo de objeto que no conocemos.');
   const parametros = normalizarParametros(pl, (d.parametros ?? {}) as object);

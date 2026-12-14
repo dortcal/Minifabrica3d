@@ -1,4 +1,4 @@
-# Mini Fábrica 3D
+# PequeFábrica 3D
 
 Taller digital para que alumnado de 10 a 12 años diseñe objetos sencillos (llaveros, imanes, placas…) y los descargue listos para imprimir en 3D. Funciona en el navegador, sin cuentas ni servidores; nada sale del dispositivo.
 

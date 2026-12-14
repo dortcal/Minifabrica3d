@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Mantiene las formas «con dibujo» (corazón, estrella, nube…) en su proporción natural:
  * un corazón estirado a 60 × 22 mm deja de parecer un corazón.

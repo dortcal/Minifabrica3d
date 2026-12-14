@@ -19,7 +19,7 @@ describe('STL binario', () => {
     expect(stl.byteLength).toBe(84 + 50 * n);
     const dv = new DataView(stl.buffer);
     expect(dv.getUint32(80, true)).toBe(n);
-    expect(new TextDecoder().decode(stl.slice(0, 80))).toMatch(/^Nandu - Mini Fabrica 3D - unidades: mm/);
+    expect(new TextDecoder().decode(stl.slice(0, 80))).toMatch(/^Nandu - PequeFabrica 3D - unidades: mm/);
     let maxZ = -Infinity, minZ = Infinity;
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
       const z = dv.getFloat32(84 + 50 * i + 12 + 12 * k + 8, true);
@@ -70,7 +70,7 @@ describe('archivo de proyecto', () => {
   it('rechaza archivos ajenos y corrige parámetros manipulados', () => {
     expect(() => leerProyecto('no es json')).toThrow(ErrorProyecto);
     expect(() => leerProyecto('{"formato":"otro"}')).toThrow(ErrorProyecto);
-    expect(() => leerProyecto(JSON.stringify({ formato: 'minifabrica3d-proyecto', version: 99, plantilla: 'llavero' }))).toThrow(/más nueva/);
+    expect(() => leerProyecto(JSON.stringify({ formato: 'pequefabrica3d-proyecto', version: 99, plantilla: 'llavero' }))).toThrow(/más nueva/);
     const p = leerProyecto(JSON.stringify({ formato: 'minifabrica3d-proyecto', version: 1, plantilla: 'llavero',
       parametros: { grosor: 1000, texto: 'X'.repeat(500), forma: '<script>' } }));
     expect(p.parametros.grosor).toBe(6);

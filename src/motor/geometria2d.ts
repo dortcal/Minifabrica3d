@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Utilidades de polígonos 2D puras (sin WASM): fáciles de probar. */
 import type { Contorno, Vec2 } from './tipos';
 

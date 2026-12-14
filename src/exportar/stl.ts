@@ -1,16 +1,19 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Exportador STL binario. Formato: cabecera de 80 bytes, nº de triángulos (uint32 LE) y por
  * triángulo: normal (3 × float32), 3 vértices (9 × float32) y 2 bytes de atributos.
  * STL no guarda unidades: escribimos milímetros, que es lo que suponen todos los laminadores.
  */
 import type { Malla } from '../motor/tipos';
+import { APLICACION_ASCII } from '../creditos';
 
-export function aSTLBinario(malla: Malla, nombre = 'Mini Fabrica 3D'): Uint8Array {
+export function aSTLBinario(malla: Malla, nombre = 'Mi diseno'): Uint8Array {
   const { posiciones: v, indices: t } = malla;
   const nt = t.length / 3;
   const buf = new ArrayBuffer(84 + 50 * nt);
   const dv = new DataView(buf);
-  const cabecera = `${nombre} - Mini Fabrica 3D - unidades: mm`.normalize('NFD').replace(/[^\x20-\x7e]/g, '').slice(0, 80);
+  const cabecera = `${nombre} - ${APLICACION_ASCII} - unidades: mm`.normalize('NFD').replace(/[^\x20-\x7e]/g, '').slice(0, 80);
   for (let i = 0; i < cabecera.length; i++) dv.setUint8(i, cabecera.charCodeAt(i));
   dv.setUint32(80, nt, true);
   let o = 84;

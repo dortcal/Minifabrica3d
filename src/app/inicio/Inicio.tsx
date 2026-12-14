@@ -1,4 +1,7 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 import type { CSSProperties } from 'react';
+import { Creditos } from '../Creditos';
 import { Marca } from '../Marca';
 import { enlaceEditor } from '../ruta';
 import { PROYECTOS } from './catalogo';
@@ -9,6 +12,7 @@ export function Inicio() {
     <div className="inicio">
       <header className="inicio__barra">
         <Marca />
+        <p className="inicio__lema">Taller de diseño 3D para la escuela</p>
       </header>
 
       <main>
@@ -24,7 +28,9 @@ export function Inicio() {
               <li><span className="pasos-portada__num">3</span>Descárgalo para imprimir</li>
             </ol>
           </div>
-          <EscenaImpresion />
+          <div className="portada__escenario">
+            <EscenaImpresion />
+          </div>
         </section>
 
         <section className="proyectos" aria-labelledby="titulo-proyectos">
@@ -36,7 +42,9 @@ export function Inicio() {
                   <Ilustracion id={p.id} color={p.color} />
                   <span className="tarjeta__titulo">{p.titulo}</span>
                   <span className="tarjeta__frase">{p.frase}</span>
-                  {!p.plantilla && <span className="tarjeta__pronto">Muy pronto</span>}
+                  {p.plantilla
+                    ? <span className="tarjeta__accion" aria-hidden="true">Crear</span>
+                    : <span className="tarjeta__pronto">Muy pronto</span>}
                 </>
               );
               return (
@@ -52,7 +60,8 @@ export function Inicio() {
       </main>
 
       <footer className="pie">
-        <p>Todo se hace en tu navegador: no pedimos tu nombre real ni enviamos tus diseños a internet.</p>
+        <p className="pie__privacidad">Todo se hace en tu navegador: no pedimos tu nombre real ni enviamos tus diseños a internet.</p>
+        <Creditos />
       </footer>
     </div>
   );

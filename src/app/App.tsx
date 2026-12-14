@@ -1,4 +1,7 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 import { lazy, Suspense, useEffect } from 'react';
+import { APLICACION } from '../creditos';
 import { PLANTILLAS } from '../plantillas/registro';
 import { Inicio } from './inicio/Inicio';
 import { useRuta } from './ruta';
@@ -11,7 +14,7 @@ export function App() {
   const plantilla = ruta.pagina === 'editor' ? PLANTILLAS[ruta.plantilla] : undefined;
 
   useEffect(() => {
-    document.title = plantilla ? `${plantilla.nombre} · Mini Fábrica 3D` : 'Mini Fábrica 3D';
+    document.title = plantilla ? `${plantilla.nombre} | ${APLICACION}` : APLICACION;
     window.scrollTo(0, 0);
   }, [plantilla]);
 

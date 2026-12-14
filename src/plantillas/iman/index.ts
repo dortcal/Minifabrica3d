@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Imán para el frigorífico: cara decorada y hueco trasero para un imán de disco comercial. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';

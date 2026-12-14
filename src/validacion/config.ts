@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Límites de fabricación configurables (por defecto: FDM, boquilla 0,4 mm, PLA). Ver docs/PRINTABILITY_RULES.md */
 export interface ConfigImpresion {
   /** Volumen de impresión de la impresora (mm). */

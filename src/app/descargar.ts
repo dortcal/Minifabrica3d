@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Descarga un Blob como archivo (sin servidor). */
 export function descargar(blob: Blob, nombreArchivo: string) {
   const url = URL.createObjectURL(blob);

@@ -69,7 +69,7 @@ Versiones comprobadas en el registro npm ese día.
 
 ---
 
-## ADR-06. Almacenamiento: IndexedDB + archivo de proyecto `.mf3d.json`
+## ADR-06. Almacenamiento: IndexedDB + archivo de proyecto `.pf3d.json`
 
 **Decisión.** Diseños guardados en IndexedDB (`idb-keyval`, Apache-2.0), con `navigator.storage.persist()`. **La copia de seguridad real es el archivo de proyecto** descargable y reabrible.
 
@@ -135,3 +135,25 @@ Las tarjetas de formas y dibujos se dibujan con los contornos que devuelve el pr
 ## ADR-16. Portada ligera y editor bajo demanda (tarea 5)
 
 El editor (Three.js, worker y WASM) se carga con `React.lazy` al abrir un proyecto. La portada ocupa unos 76 KB comprimidos y abre rápido en los ordenadores del centro. Una prueba e2e comprueba que la portada no descarga el `.wasm`.
+
+## ADR-17. Nombre PequeFábrica 3D y licencia CC BY-NC-ND 4.0 (decisión del autor, 14/12/2026)
+
+**Decisión del autor.** La aplicación se llama PequeFábrica 3D, se publica como «© David 2026. Diseñado por David OZC» y tiene licencia CC BY-NC-ND 4.0, con uso gratuito en centros educativos.
+
+**Dónde aparece la autoría:**
+- Fuente única: `src/creditos.ts`.
+- Cabecera en cada archivo de `src/`; una prueba lo exige.
+- Comentario al principio de cada JS y CSS publicado (complemento `aviso-licencia` en `vite.config.ts`).
+- Comentario y metadatos en `index.html` (`author`, `copyright`, `rel=license`).
+- Mensaje en la consola del navegador.
+- Bloque de créditos en la portada y versión compacta en el editor.
+- `LICENSE`, `TERCEROS.md` y `package.json`.
+- Metadato `Application` del 3MF y cabecera del STL.
+
+**Límites:**
+- Los avisos dejan clara la autoría, pero no impiden técnicamente copiar el código.
+- Creative Commons desaconseja sus licencias para software. Además, ND impide distribuir versiones adaptadas, también entre docentes.
+- La licencia no se aplica a los componentes de terceros (MIT, Apache-2.0, OFL), que conservan la suya.
+- Los objetos que diseña cada alumno son suyos. Por eso los archivos exportados solo nombran la aplicación, no reclaman la autoría del diseño.
+
+El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se siguen aceptando los archivos `minifabrica3d-proyecto`.

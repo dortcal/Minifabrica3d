@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Controles grandes y táctiles generados a partir de los `campos` de cada plantilla. */
 import { useId, type ReactNode } from 'react';
 import type { Miniaturas, Poligonos } from '../../motor/miniaturas';

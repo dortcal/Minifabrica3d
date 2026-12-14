@@ -12,7 +12,7 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 6 | **Plantilla piloto: Llavero** (formas, texto, fuente, tamaño, icono, posiciones, anilla, grosor, relieve/grabado) | ALTO (geometría) / MEDIO (UI) | Criterio de éxito final con un niño real | ⏳ |
 | 7 | Imán (alojamiento posterior, vista trasera) y Placa con nombre (colgar/fijar) | MEDIO (+ALTO si hay problemas) | Batería de pruebas superada | ⏳ |
 | 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ⏳ |
-| 9 | Guardar/recuperar: IndexedDB + `.mf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ⏳ |
+| 9 | Guardar/recuperar: IndexedDB + `.pf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ⏳ |
 | 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ⏳ |
 | 11 | Publicación en GitHub Pages (y dominio propio solo con autorización) | MEDIO | Web pública funcionando | ⏳ |
 | 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
@@ -30,5 +30,5 @@ Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 
 
 - Revisión del diseño por el docente y prueba con alumnado (criterio de éxito final).
 - Cotas dibujadas dentro del visor 3D (ahora las medidas se muestran en el panel «Comprobar»).
-- El borrador se conserva mientras la pestaña está abierta; guardarlo en el navegador (IndexedDB) y abrir un `.mf3d.json` es la tarea 9.
+- El borrador se conserva mientras la pestaña está abierta; guardarlo en el navegador (IndexedDB) y abrir un `.pf3d.json` es la tarea 9.
 - Los avisos del motor pueden ser varios a la vez (p. ej. imán + letras finas); valorar agruparlos y ofrecer «Arreglarlo por mí» cuando la corrección sea automática.

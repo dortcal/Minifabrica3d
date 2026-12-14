@@ -1,4 +1,4 @@
-# ARCHITECTURE — Mini Fábrica 3D
+# ARCHITECTURE — PequeFábrica 3D
 
 ## 1. Visión general
 
@@ -22,7 +22,7 @@ Aplicación web **100 % estática** que se ejecuta en el navegador. No hay servi
 │  Exportadores → STL binario · 3MF                                        │
 └──────────────────────────────────────────────────────────────────────────┘
                │
-         Almacenamiento: IndexedDB (diseños) · descarga/carga .mf3d.json
+         Almacenamiento: IndexedDB (diseños) · descarga/carga .pf3d.json
 ```
 
 ## 2. Módulos (carpetas en `src/`)

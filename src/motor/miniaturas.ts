@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Contornos 2D de las formas y los iconos para dibujar las tarjetas de la interfaz.
  * Salen del MISMO kit que construye las piezas: lo que el alumno elige es lo que se fabrica.

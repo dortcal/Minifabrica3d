@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Comprobaciones de fabricabilidad sobre la pieza construida. Ver docs/PRINTABILITY_RULES.md */
 import type { CrossSection } from 'manifold-3d';
 import type { Aviso, Informe, Malla, Pieza } from '../motor/tipos';

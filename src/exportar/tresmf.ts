@@ -1,9 +1,12 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Exportador 3MF (núcleo del estándar, 3MF Core Specification, espacio de nombres 2015/02).
  * Paquete ZIP con: [Content_Types].xml, _rels/.rels y 3D/3dmodel.model.
  * Guarda la unidad (milímetros), el nombre y un color base. Validado con lib3mf en modo estricto.
  */
 import { strToU8, zipSync } from 'fflate';
+import { APLICACION, DISENADO_POR } from '../creditos';
 import type { Malla } from '../motor/tipos';
 
 const escaparXml = (s: string) =>
@@ -22,7 +25,7 @@ export function a3MF(malla: Malla, opciones: { nombre?: string; color?: string }
   partes.push(`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
  <metadata name="Title">${nombre}</metadata>
- <metadata name="Application">Mini Fábrica 3D</metadata>
+ <metadata name="Application">${escaparXml(`${APLICACION} (${DISENADO_POR})`)}</metadata>
  <resources>
   <basematerials id="1"><base name="Color" displaycolor="${color}FF"/></basematerials>
   <object id="2" type="model" name="${nombre}" pid="1" pindex="0">

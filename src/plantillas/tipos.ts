@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Contrato de plantilla: añadir un proyecto nuevo = crear una carpeta con un objeto que cumpla
  * esta interfaz y registrarlo en `registro.ts`. El editor y el motor no cambian.

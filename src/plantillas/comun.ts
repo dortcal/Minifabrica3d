@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Piezas de construcción compartidas por las plantillas con cara decorada (texto + icono). */
 import type { CrossSection } from 'manifold-3d';
 import type { Forma, Icono, Kit } from '../motor/kit';

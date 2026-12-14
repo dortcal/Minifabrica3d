@@ -1,4 +1,4 @@
-# PRODUCT_BRIEF — Mini Fábrica 3D
+# PRODUCT_BRIEF — PequeFábrica 3D
 
 ## Qué es
 Un **taller digital de fabricación** en el navegador para alumnado de 10 a 12 años: elige qué quiere fabricar, lo personaliza con controles sencillos, lo ve en 3D y descarga un archivo listo para el laminador. No es un CAD.

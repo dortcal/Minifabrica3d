@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Canal completo: parámetros → sólido → validación → malla.
  * Todo ocurre dentro de un Arena: al salir no queda memoria WASM reservada.

@@ -22,6 +22,21 @@ test('portada: seis proyectos, tres disponibles', async ({ page }, info) => {
   await expect(page.getByText('Muy pronto')).toHaveCount(3);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });
+  // Autoría y licencia con los logotipos oficiales de Creative Commons
+  const creditos = page.getByTestId('creditos');
+  await expect(creditos).toContainText('Diseñado por David OZC');
+  await expect(creditos).toContainText('© David 2026');
+  await expect(creditos).toContainText('Uso gratuito en centros educativos');
+  await expect(creditos.getByRole('link', { name: /Creative Commons CC BY-NC-ND 4.0/ }).first()).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es');
+  const logos = await creditos.locator('img').evaluateAll((imgs: HTMLImageElement[]) => imgs.map((i) => i.complete && i.naturalWidth > 0));
+  expect(logos).toEqual([true, true, true, true]);
+  await expect(page).toHaveTitle('PequeFábrica 3D');
+  // El código publicado lleva el aviso de licencia
+  const js = await page.evaluate(async () => {
+    const src = (document.querySelector('script[type=module][src]') as HTMLScriptElement).src;
+    return (await fetch(src)).text();
+  });
+  expect(js.slice(0, 400)).toContain('Diseñado por David OZC');
   // La portada no descarga el motor 3D (se carga al abrir un proyecto).
   const recursos = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name));
   expect(recursos.some((r) => r.endsWith('.wasm'))).toBe(false);
@@ -37,6 +52,7 @@ test('llavero completo: personalizar, comprobar proporciones y descargar', async
   await expect(medidas(page)).toContainText('68 mm');
   await expect(medidas(page)).toContainText('22 mm');
   await expect(medidas(page)).toContainText('4,2 mm');
+  await expect(page.getByTestId('creditos')).toContainText('Diseñado por David OZC');
   await page.screenshot({ path: info.outputPath('editor-forma.png') });
 
   // Paso 1: forma con proporción propia

@@ -1,0 +1,3 @@
+Logotipos oficiales de Creative Commons, tomados del paquete @creativecommons/cc-assets 0.1.0
+(publicado por Creative Commons). No tienen licencia CC: se usan según la política de marca de
+Creative Commons (https://creativecommons.org/policies) para indicar la licencia de PequeFábrica 3D.

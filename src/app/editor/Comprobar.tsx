@@ -1,6 +1,9 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Panel «¿Se puede imprimir?»: semáforo, avisos explicados, medidas, color y descargas. */
 import { useState } from 'react';
 import type { Aviso } from '../../motor/tipos';
+import { Creditos } from '../Creditos';
 import type { ResultadoMotor } from '../../worker/cliente';
 import { mm } from './textos';
 
@@ -124,6 +127,7 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
           </p>
         </details>
       )}
+      <Creditos compacto />
     </section>
   );
 }

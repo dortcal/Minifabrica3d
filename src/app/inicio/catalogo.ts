@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Tarjetas de la portada. `plantilla` enlaza con el registro; sin ella, el proyecto está en camino. */
 export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'medalla' | 'figuras' | 'mas';
 

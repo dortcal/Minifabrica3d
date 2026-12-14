@@ -1,3 +1,5 @@
+// PequeFábrica 3D. © David 2026. Diseñado por David OZC.
+// Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /**
  * Visor 3D (Three.js). Solo MUESTRA la malla calculada por el motor; nunca la modifica.
  * Convención: el motor usa z hacia arriba (como las impresoras); Three.js usa y hacia arriba,
