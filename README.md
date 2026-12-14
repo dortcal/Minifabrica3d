@@ -24,7 +24,7 @@ npm run e2e          # pruebas en navegador (Playwright)
 npm run validar      # genera los modelos de referencia y los valida con trimesh + lib3mf
 ```
 
-La publicación en GitHub Pages es manual: pestaña *Actions* → «Publicar en GitHub Pages» (requiere repositorio público).
+Web pública: **https://pequefabrica3d.educadozc.es/** (GitHub Pages con dominio propio; ficha en https://educadozc.es/recursos/pequefabrica3d/). Se publica sola al fusionar en `main` (workflow «Publicar en GitHub Pages», también lanzable a mano). Configuración única: Settings → Pages → Source = «GitHub Actions», Custom domain = `pequefabrica3d.educadozc.es`, «Enforce HTTPS»; y en el DNS un registro CNAME `pequefabrica3d` → `dortcal.github.io`.
 
 ## Prueba de concepto (fase 1)
 `spike/geom.mjs` genera llaveros e imanes reales y los exporta a STL y 3MF. Los modelos de `spike/modelos-prueba/` han sido validados con trimesh, lib3mf (modo estricto) y laminados con PrusaSlicer 2.7.2.

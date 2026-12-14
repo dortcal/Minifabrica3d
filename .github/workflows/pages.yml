@@ -1,15 +1,18 @@
-# Publicación en GitHub Pages. SOLO se ejecuta a mano (pestaña Actions → «Publicar en GitHub Pages»).
-# Requisitos: repositorio público (plan gratuito) y Settings → Pages → Source = «GitHub Actions».
-# Con dominio propio, usar base_url = «/» y configurar el dominio en Settings → Pages.
+# Publicación en GitHub Pages: https://pequefabrica3d.educadozc.es/
+# Se ejecuta al fusionar en main y también a mano (pestaña Actions → «Publicar en GitHub Pages»).
+# Requisitos (una sola vez): Settings → Pages → Source = «GitHub Actions», Custom domain =
+# pequefabrica3d.educadozc.es y «Enforce HTTPS»; en el DNS, registro CNAME pequefabrica3d → dortcal.github.io.
 name: Publicar en GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Ruta base de la web («/minifabrica3d/» en dortcal.github.io, «/» con dominio propio)'
+        description: 'Ruta base de la web («/» con dominio propio, «/minifabrica3d/» en dortcal.github.io)'
         required: true
-        default: '/minifabrica3d/'
+        default: '/'
 
 permissions:
   contents: read
@@ -33,7 +36,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          BASE_URL: ${{ inputs.base_url }}
+          BASE_URL: ${{ inputs.base_url || '/' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:

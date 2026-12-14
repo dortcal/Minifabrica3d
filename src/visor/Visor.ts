@@ -87,12 +87,30 @@ export class Visor {
   }
 
   private colocarVistaInicial() {
-    const caja = this.malla?.geometry.boundingBox;
-    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
-    const d = tam * 1.9;
-    this.camara.position.set(d * 0.35, d * 0.8, d * 0.75);
-    this.controles.target.set(0, 0, 0);
-    this.camara.lookAt(0, 0, 0);
+    this.encuadrar(new THREE.Vector3(0.35, 0.8, 0.75));
+  }
+
+  /**
+   * Pone la cámara mirando al centro de la pieza desde `direccion`, a la distancia justa para que
+   * la pieza entera quepa en el visor, sea ancho o estrecho (en tableta vertical el visor es apaisado
+   * y en ordenador es una columna estrecha).
+   */
+  private encuadrar(direccion: THREE.Vector3) {
+    const centro = new THREE.Vector3();
+    let radio = 30;
+    if (this.malla) {
+      const g = this.malla.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      this.grupo.updateMatrixWorld();
+      centro.copy(g.boundingSphere!.center).applyMatrix4(this.malla.matrixWorld);
+      radio = Math.max(g.boundingSphere!.radius, 10);
+    }
+    const vertical = THREE.MathUtils.degToRad(this.camara.fov);
+    const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * this.camara.aspect);
+    const distancia = (radio * 1.08) / Math.sin(Math.min(vertical, horizontal) / 2);
+    this.camara.position.copy(centro).addScaledVector(direccion.normalize(), distancia);
+    this.controles.target.copy(centro);
+    this.camara.lookAt(centro);
   }
 
   /**
@@ -105,11 +123,11 @@ export class Visor {
     const objetivo = this.controles.target.clone();
     const aspecto = this.camara.aspect;
     const tamano = this.renderer.getSize(new THREE.Vector2());
-    this.colocarVistaInicial();
     this.cama.visible = false;
     this.renderer.setSize(ancho * 2, alto * 2, false);
     this.camara.aspect = ancho / alto;
     this.camara.updateProjectionMatrix();
+    this.colocarVistaInicial();
     this.renderer.render(this.escena, this.camara);
     const lienzo = document.createElement('canvas');
     lienzo.width = ancho;
@@ -130,20 +148,14 @@ export class Visor {
 
   /** Vista desde abajo (para ver, por ejemplo, el hueco del imán). */
   vistaInferior() {
-    const caja = this.malla?.geometry.boundingBox;
-    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
-    this.camara.position.set(0, -tam * 1.8, tam * 0.4);
-    this.controles.target.set(0, 0, 0);
+    this.encuadrar(new THREE.Vector3(0, -1, 0.22));
     this.controles.update();
     this.dibujar();
   }
 
   /** Vista cenital: el diseño visto desde arriba, como un dibujo. */
   vistaSuperior() {
-    const caja = this.malla?.geometry.boundingBox;
-    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
-    this.camara.position.set(0, tam * 2.2, 0.001);
-    this.controles.target.set(0, 0, 0);
+    this.encuadrar(new THREE.Vector3(0, 1, 0.0005));
     this.controles.update();
     this.dibujar();
   }

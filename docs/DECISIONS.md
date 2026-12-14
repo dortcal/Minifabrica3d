@@ -177,3 +177,9 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - Sin mapas de código en producción.
 - El editor funciona sin WebGL (sin vista 3D) y hay una red de seguridad ante errores. Ningún error se envía fuera: solo a la consola local.
 - Dependencia de desarrollo nueva: `@axe-core/playwright` 4.14.1 (MPL-2.0), solo para las pruebas; no llega al sitio publicado.
+
+## ADR-21. Publicación en pequefabrica3d.educadozc.es (tarea 11)
+- **Decisión**: GitHub Pages con dominio propio `pequefabrica3d.educadozc.es`, igual que el resto de programas de educadozc.es (un subdominio por programa). Base `/`. `public/CNAME` y `.nojekyll` se incluyen por coherencia con los otros repositorios.
+- **Despliegue**: el workflow `pages.yml` compila (con pruebas) y publica al fusionar en `main`; también se puede lanzar a mano. A diferencia de los otros programas (HTML sin compilar, «Deploy from a branch»), aquí hay que compilar con Vite, así que la fuente de Pages es «GitHub Actions» y el dominio se escribe en Settings → Pages (con Actions, el archivo CNAME no basta).
+- **Ficha y portada del portal**: entrada `pequefabrica3d` en `catalogo.json` de `dortcal/educadozc`, área Pensamiento computacional, con 13 capturas reales para el escaparate. La ficha solo se fusiona cuando el subdominio responde, porque fusionar el portal lo publica.
+- **Compartir**: etiquetas Open Graph con `vista-previa.jpg` (1200 × 630, recorte real de la portada).
