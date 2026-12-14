@@ -57,6 +57,19 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Playwright: el llavero se guarda solo, aparece en «Mis diseños» con miniatura, se reabre con «Mateo» y un llavero nuevo empieza en blanco; abrir un `.pf3d.json` válido y uno erróneo (aviso en español); borrar en dos pasos («No» lo conserva); diseño inexistente; guía con 6 pasos y 4 programas.
 - 14/14 pruebas e2e en ordenador y tableta; capturas revisadas.
 
+## 4d. Resultado de la tarea 10 (QA, 14/12/2026)
+
+- `tests/estres.test.ts`: 450 diseños al azar con comprobación independiente de malla cerrada y orientada.
+- `e2e/accesibilidad.spec.ts`: axe-core en todas las pantallas, recorrido solo con teclado, zonas táctiles ≥ 44 px, modo sin WebGL, política de seguridad y ausencia de peticiones externas.
+- Totales: Vitest 133/133; Playwright 33/33 (ordenador y tableta); modelos 13/13 con laminado. Detalle en `docs/QA_REPORT.md`.
+
+### Prueba manual pendiente (Firefox, Safari iPad, Chromebook)
+1. Portada: se ven las tarjetas, la escena y los créditos.
+2. Crear un llavero, cambiar forma, texto y color; girar la pieza con el dedo o el ratón.
+3. Descargar 3MF y STL; abrirlos en el laminador de clase.
+4. Volver a la portada: el diseño aparece en «Mis diseños» y se reabre.
+5. Descargar la copia `.pf3d.json`, borrarlo y volver a abrirlo con «Abrir un archivo guardado».
+
 ## 5. Criterios para dar una funcionalidad por terminada
 
 No basta con que aparezca en pantalla: debe tener prueba automática (o justificación de por qué no), funcionar en Chromium y WebKit, y no producir errores en consola.

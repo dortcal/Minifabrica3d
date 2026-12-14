@@ -13,7 +13,7 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 7 | Imán (alojamiento posterior, vista trasera) y Placa con nombre (colgar/fijar) | MEDIO (+ALTO si hay problemas) | Batería de pruebas superada | ⏳ |
 | 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ✅ 14/12/2026 (atajos y botones según la documentación oficial; falta comprobarla con los programas instalados) — `#/imprimir` |
 | 9 | Guardar/recuperar: IndexedDB + `.pf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ✅ 14/12/2026 |
-| 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ⏳ |
+| 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ✅ 14/12/2026 — `docs/QA_REPORT.md` (falta prueba manual en Firefox/Safari) |
 | 11 | Publicación en GitHub Pages (y dominio propio solo con autorización) | MEDIO | Web pública funcionando | ⏳ |
 | 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
 

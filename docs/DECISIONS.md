@@ -170,3 +170,10 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 
 - La guía explica el proceso con 6 pasos ilustrados y da pistas por programa solo con lo comprobado en documentación oficial o guías contrastadas: PrusaSlicer y OrcaSlicer `Ctrl+I` (importar) y `Ctrl+R` (laminar); Bambu Studio, icono del cubo con «+» y botón de laminar arriba a la derecha; Cura, icono de carpeta o menú Archivo y botón de laminar abajo a la derecha. Arrastrar el archivo a la ventana funciona en los cuatro.
 - No se dan temperaturas, alturas de capa ni soportes (los decide el docente según su impresora).
+
+## ADR-20. Robustez y seguridad de la versión publicada (tarea 10)
+
+- Política de seguridad (CSP) por `<meta>` porque GitHub Pages no permite cabeceras propias. Se inyecta solo al compilar.
+- Sin mapas de código en producción.
+- El editor funciona sin WebGL (sin vista 3D) y hay una red de seguridad ante errores. Ningún error se envía fuera: solo a la consola local.
+- Dependencia de desarrollo nueva: `@axe-core/playwright` 4.14.1 (MPL-2.0), solo para las pruebas; no llega al sitio publicado.

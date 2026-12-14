@@ -58,7 +58,8 @@ export function normalizarParametros<P extends object>(pl: Plantilla<P>, entrada
   const p = { ...pl.valoresIniciales } as Record<string, unknown>;
   const ini = pl.valoresIniciales as Record<string, unknown>;
   for (const [k, v] of Object.entries(entrada)) {
-    if (!(k in ini)) continue;
+    // Solo claves propias de la plantilla: «__proto__», «constructor»… de un archivo se ignoran.
+    if (!Object.prototype.hasOwnProperty.call(ini, k)) continue;
     if (typeof ini[k] === 'number') {
       const n = Number(v);
       if (Number.isFinite(n)) p[k] = n;
