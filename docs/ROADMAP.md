@@ -5,8 +5,8 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | # | Tarea | Esfuerzo | Criterio de «terminado» | Estado |
 |---|---|---|---|---|
 | 1 | Auditoría de viabilidad y arquitectura | ALTO | Decisiones justificadas + prueba de concepto validada en laminador | ✅ 14/12/2026 |
-| 2 | Andamiaje del repositorio: Vite + React + TS estricto, ESLint, Vitest, Playwright, CI, Pages (sin publicar) | MEDIO | `npm run build/test` en verde en CI | ⏳ |
-| 3 | **Motor geométrico v1** en worker: kit (formas, texto, agujero, alojamiento), STL, 3MF, validador, tests con modelos de referencia | ALTO | Tests geométricos + archivos de prueba que abren en PrusaSlicer | ⏳ |
+| 2 | Andamiaje del repositorio: Vite + React + TS estricto, oxlint, Vitest, Playwright, CI, Pages (sin publicar) | MEDIO | `npm run build/test` en verde en CI | ✅ 14/12/2026 |
+| 3 | **Motor geométrico v1** en worker: kit (formas, texto, agujero, alojamiento), STL, 3MF, validador, tests con modelos de referencia | ALTO | Tests geométricos + archivos de prueba que abren en PrusaSlicer | ✅ 14/12/2026 (geometría de llavero, imán y placa incluida) |
 | 4 | Propuesta visual: identidad, portada con 6 tarjetas ilustradas, maqueta del editor (ordenador y tablet) | MEDIO | Prototipo navegable revisado por el docente | ⏳ |
 | 5 | Editor genérico + Visor 3D (órbita, zoom, vista inicial, cotas, cara inferior) | MEDIO | Controles declarativos funcionando con 1 plantilla | ⏳ |
 | 6 | **Plantilla piloto: Llavero** (formas, texto, fuente, tamaño, icono, posiciones, anilla, grosor, relieve/grabado) | ALTO (geometría) / MEDIO (UI) | Criterio de éxito final con un niño real | ⏳ |
@@ -18,3 +18,10 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
 
 Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 → 9 → 8 → 10 → 11.
+
+## Pendientes detectados en la tarea 3 (para las tareas 5-7)
+
+- **Proporciones al cambiar de forma:** un corazón o una estrella estirados a 60 × 22 mm quedan mal. Al elegir la forma, el editor debe proponer medidas proporcionadas (o bloquear la proporción).
+- Icono «arriba» en formas estrechas (corazón) sale pequeño: revisar la zona útil por forma.
+- Tamaño del paquete principal (~212 KB comprimido, sobre todo Three.js): dividir en trozos al cargar el editor.
+- Banco de pruebas (`src/app/BancoPruebas.tsx`) es provisional: se sustituirá por la interfaz del alumnado.

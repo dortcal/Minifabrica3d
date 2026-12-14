@@ -1,0 +1,138 @@
+/**
+ * Visor 3D (Three.js). Solo MUESTRA la malla calculada por el motor; nunca la modifica.
+ * Convención: el motor usa z hacia arriba (como las impresoras); Three.js usa y hacia arriba,
+ * así que se gira el grupo de la escena, no la geometría.
+ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Malla } from '../motor/tipos';
+
+export class Visor {
+  private renderer: THREE.WebGLRenderer;
+  private escena = new THREE.Scene();
+  private camara = new THREE.PerspectiveCamera(35, 1, 0.5, 5000);
+  private controles: OrbitControls;
+  private grupo = new THREE.Group();
+  private malla: THREE.Mesh | null = null;
+  private material: THREE.MeshStandardMaterial;
+  private observador: ResizeObserver;
+  private cama: THREE.GridHelper;
+
+  private contenedor: HTMLElement;
+
+  constructor(contenedor: HTMLElement, color = '#ff7a1a') {
+    this.contenedor = contenedor;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    contenedor.appendChild(this.renderer.domElement);
+    this.renderer.domElement.setAttribute('aria-label', 'Vista 3D de tu diseño. Arrastra para girar, rueda o pellizca para acercar.');
+    this.renderer.domElement.setAttribute('role', 'img');
+
+    this.grupo.rotation.x = -Math.PI / 2;
+    this.escena.add(this.grupo);
+    this.escena.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+    const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+    sol.position.set(60, 120, 80);
+    this.escena.add(sol);
+    const contra = new THREE.DirectionalLight(0xffffff, 0.6);
+    contra.position.set(-80, 40, -60);
+    this.escena.add(contra);
+    const inferior = new THREE.DirectionalLight(0xffffff, 1.4); // para ver bien la cara de abajo
+    inferior.position.set(20, -120, 30);
+    this.escena.add(inferior);
+
+    this.cama = new THREE.GridHelper(200, 20, 0x9aa7b8, 0xd5dbe3);
+    this.escena.add(this.cama);
+
+    this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
+    this.controles = new OrbitControls(this.camara, this.renderer.domElement);
+    this.controles.enableDamping = true;
+    this.controles.addEventListener('change', () => this.dibujar());
+
+    this.observador = new ResizeObserver(() => this.ajustarTamano());
+    this.observador.observe(contenedor);
+    this.ajustarTamano();
+    this.animar();
+  }
+
+  setColor(color: string) {
+    this.material.color.set(color);
+    this.dibujar();
+  }
+
+  setMalla(m: Malla, reencuadrar = false) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(m.posiciones, 3));
+    g.setIndex(new THREE.BufferAttribute(m.indices, 1));
+    g.computeBoundingBox();
+    const primera = !this.malla;
+    if (this.malla) {
+      this.malla.geometry.dispose();
+      this.malla.geometry = g;
+    } else {
+      this.malla = new THREE.Mesh(g, this.material);
+      this.grupo.add(this.malla);
+    }
+    if (primera || reencuadrar) this.vistaInicial();
+    this.dibujar();
+  }
+
+  /** Coloca la cámara en una vista en perspectiva que muestra bien el relieve. */
+  vistaInicial() {
+    const caja = this.malla?.geometry.boundingBox;
+    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
+    const d = tam * 1.9;
+    this.camara.position.set(d * 0.35, d * 0.8, d * 0.75);
+    this.controles.target.set(0, 0, 0);
+    this.controles.update();
+    this.dibujar();
+  }
+
+  /** Vista desde abajo (para ver, por ejemplo, el hueco del imán). */
+  vistaInferior() {
+    const caja = this.malla?.geometry.boundingBox;
+    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
+    this.camara.position.set(0, -tam * 1.8, tam * 0.4);
+    this.controles.target.set(0, 0, 0);
+    this.controles.update();
+    this.dibujar();
+  }
+
+  private ajustarTamano() {
+    const { clientWidth: w, clientHeight: h } = this.contenedor;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camara.aspect = w / h;
+    this.camara.updateProjectionMatrix();
+    this.dibujar();
+  }
+
+  private pendiente = false;
+  private dibujar() {
+    if (this.pendiente) return;
+    this.pendiente = true;
+    requestAnimationFrame(() => {
+      this.pendiente = false;
+      // La rejilla de la cama tapa la vista desde abajo: se oculta cuando la cámara está por debajo.
+      this.cama.visible = this.camara.position.y > this.controles.target.y;
+      this.renderer.render(this.escena, this.camara);
+    });
+  }
+
+  private idAnimacion = 0;
+  private animar = () => {
+    this.idAnimacion = requestAnimationFrame(this.animar);
+    if (this.controles.update()) this.dibujar();
+  };
+
+  destruir() {
+    cancelAnimationFrame(this.idAnimacion);
+    this.observador.disconnect();
+    this.controles.dispose();
+    this.malla?.geometry.dispose();
+    this.material.dispose();
+    this.cama.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}

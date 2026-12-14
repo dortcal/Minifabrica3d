@@ -1,0 +1,47 @@
+/**
+ * Batería de modelos de referencia. Además de comprobar invariantes, escribe los archivos en
+ * `salida/modelos/` para validarlos externamente (scripts/validar_modelos.py: trimesh, lib3mf y PrusaSlicer).
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { ManifoldToplevel } from 'manifold-3d';
+import { procesar } from '../src/motor/procesar';
+import { PLANTILLAS } from '../src/plantillas/registro';
+import { aSTLBinario } from '../src/exportar/stl';
+import { a3MF } from '../src/exportar/tresmf';
+import { entorno } from './entorno';
+
+export const BATERIA: [string, string, Record<string, unknown>][] = [
+  ['llavero-relieve-lucia', 'llavero', { texto: 'LUCÍA' }],
+  ['llavero-grabado-nandu', 'llavero', { texto: 'Ñandú', fuente: 'divertida', acabado: 'grabado', alturaRelieve: 1 }],
+  ['llavero-nombre-largo', 'llavero', { texto: 'Maximiliano' }],
+  ['llavero-huecos-boa8', 'llavero', { texto: 'BOA 8', fuente: 'divertida' }],
+  ['llavero-corazon-icono', 'llavero', { forma: 'corazon', ancho: 45, alto: 40, texto: 'Ana', icono: 'estrella', posicionIcono: 'arriba', posicionAnilla: 'arriba' }],
+  ['llavero-estrella-solo-icono', 'llavero', { forma: 'estrella', ancho: 45, alto: 45, texto: '', icono: 'rayo' }],
+  ['llavero-nube-clara', 'llavero', { forma: 'nube', ancho: 60, alto: 35, texto: 'Pablo', fuente: 'clara', icono: 'luna', posicionIcono: 'derecha' }],
+  ['iman-hola', 'iman', { texto: '¡Hola!' }],
+  ['iman-corazon-d12', 'iman', { forma: 'corazon', ancho: 60, alto: 55, texto: 'MAMÁ', iman: 'd12x3', icono: 'flor' }],
+  ['iman-hexagono-grabado', 'iman', { forma: 'hexagono', texto: 'J', alturaLetra: 25, acabado: 'grabado', alturaRelieve: 1 }],
+  ['placa-aula-colgar', 'placa', {}],
+  ['placa-dos-lineas-tornillos', 'placa', { texto: 'BIBLIOTECA\nSILENCIO', alto: 55, fijacion: 'tornillos', icono: 'ninguno' }],
+  ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
+];
+
+let wasm: ManifoldToplevel;
+beforeAll(async () => { ({ wasm } = await entorno()); });
+
+describe('batería de modelos de referencia', () => {
+  const dir = new URL('../salida/modelos/', import.meta.url);
+  mkdirSync(dir, { recursive: true });
+  const resumen: Record<string, unknown> = {};
+
+  it.each(BATERIA)('%s', (nombre, plantilla, params) => {
+    const r = procesar(wasm, PLANTILLAS[plantilla], params);
+    expect(r.informe.avisos.filter((a) => a.gravedad === 'bloqueo')).toEqual([]);
+    expect(r.informe.piezas).toBe(1);
+    writeFileSync(new URL(`${nombre}.stl`, dir), aSTLBinario(r.malla, nombre));
+    writeFileSync(new URL(`${nombre}.3mf`, dir), a3MF(r.malla, { nombre }));
+    resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };
+    writeFileSync(new URL('resumen.json', dir), JSON.stringify(resumen, null, 1));
+  });
+});

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Tipos, lint, pruebas y compilación
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Pruebas en navegador (Playwright)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modelos-y-capturas
+          path: |
+            salida/modelos
+            salida/e2e
+          retention-days: 14
+
+  validacion-externa:
+    name: Validación independiente de los modelos (lib3mf + PrusaSlicer)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Generar batería de modelos de referencia
+        run: npm run modelos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar validadores
+        run: |
+          pip install trimesh lib3mf networkx
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends prusa-slicer xvfb
+      - name: Validar y laminar
+        run: python3 -I scripts/validar_modelos.py salida/modelos --laminar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validacion-externa
+          path: salida/modelos
+          retention-days: 14

@@ -1,0 +1,46 @@
+:root {
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color: #1d2a44;
+  background: #fff8ef;
+  --naranja: #ff7a1a;
+  --tinta: #1d2a44;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input, textarea { font: inherit; }
+button {
+  min-height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--tinta);
+  background: #fff; color: var(--tinta); font-weight: 700; cursor: pointer;
+}
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #2b6fff; outline-offset: 2px; }
+.banco {
+  display: grid; height: 100vh; gap: 12px; padding: 12px;
+  grid-template-columns: 320px 1fr; grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'cab cab' 'panel visor' 'panel informe';
+}
+.banco__cabecera { grid-area: cab; display: flex; justify-content: space-between; align-items: center; }
+.banco__cabecera h1 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 1.6rem; }
+.banco__cabecera small { font-size: .9rem; font-weight: 400; opacity: .7; }
+.banco__panel { grid-area: panel; overflow: auto; background: #fff; border-radius: 16px; padding: 12px; }
+.campo { display: grid; gap: 4px; margin-bottom: 12px; }
+.campo label { display: flex; justify-content: space-between; font-weight: 700; }
+.campo input[type=range] { width: 100%; min-height: 32px; accent-color: var(--naranja); }
+.campo input[type=text], .campo textarea, .campo select { min-height: 40px; border-radius: 10px; border: 2px solid #c9d1dc; padding: 4px 8px; }
+.banco__visor { grid-area: visor; position: relative; background: linear-gradient(#eef4ff, #fff); border-radius: 16px; overflow: hidden; min-height: 300px; }
+.lienzo { position: absolute; inset: 0; touch-action: none; }
+.lienzo canvas { width: 100%; height: 100%; display: block; }
+.banco__vistas { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+.banco__estado { position: absolute; right: 12px; top: 12px; background: #fff; padding: 6px 12px; border-radius: 999px; }
+.banco__informe { grid-area: informe; background: #fff; border-radius: 16px; padding: 12px; }
+.banco__informe ul { margin: 6px 0; padding-left: 18px; }
+.banco__descargas { display: flex; gap: 8px; flex-wrap: wrap; }
+.semaforo { font-weight: 700; margin: 0 0 4px; }
+.semaforo--ok { color: #0f7a3d; }
+.semaforo--ko { color: #b3261e; }
+.aviso--bloqueo { color: #b3261e; }
+.aviso--aviso { color: #8a5300; }
+@media (max-width: 900px) {
+  .banco { height: auto; grid-template-columns: 1fr; grid-template-areas: 'cab' 'visor' 'informe' 'panel'; }
+  .banco__visor { height: 55vh; }
+}

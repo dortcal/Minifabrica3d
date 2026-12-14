@@ -33,6 +33,13 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - PrusaSlicer 2.7.2 CLI: 7/7 archivos laminados (5 STL + 2 3MF), `manifold = yes`, `number_of_parts = 1`, tiempos estimados 19–28 min.
 - **Pendiente (externo):** abrir los archivos en Cura, Bambu Studio y OrcaSlicer, e **imprimir físicamente** al menos el llavero y el imán (comprobar ajuste de la anilla e imán real).
 
-## 4. Criterios para dar una funcionalidad por terminada
+## 4. Resultado de la tarea 3 (motor v1, 14/12/2026)
+
+- Vitest: **60 pruebas** (geometría 2D, las 3 plantillas con todas las formas, iconos, imanes y fijaciones, límites de parámetros, fugas de memoria WASM, STL, 3MF, archivo de proyecto, rendimiento).
+- Batería de **13 modelos de referencia** (`npm run modelos`): 13/13 válidos con trimesh y lib3mf estricto y **laminados con PrusaSlicer 2.7.2** (STL y 3MF).
+- Playwright (Chrome 160, ordenador 1366×800 y tablet 820×1180): **6/6**. Genera, actualiza al escribir, descarga STL/3MF/JSON reales y los verifica, vista inferior del imán, bloqueo si el imán no cabe, placa de dos líneas, sin errores de consola.
+- Tiempo de regeneración medido en navegador: 30–110 ms.
+
+## 5. Criterios para dar una funcionalidad por terminada
 
 No basta con que aparezca en pantalla: debe tener prueba automática (o justificación de por qué no), funcionar en Chromium y WebKit, y no producir errores en consola.

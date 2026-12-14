@@ -1,0 +1,98 @@
+/** Plantilla piloto: llavero personalizado con anilla. */
+import type { Forma, Icono } from '../../motor/kit';
+import type { FuenteId } from '../../motor/fuentes';
+import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
+
+export interface ParamsLlavero {
+  forma: Forma;
+  ancho: number;
+  alto: number;
+  grosor: number;
+  texto: string;
+  fuente: FuenteId;
+  alturaLetra: number;
+  acabado: 'relieve' | 'grabado';
+  alturaRelieve: number;
+  icono: Icono;
+  posicionIcono: PosicionIcono;
+  diametroAgujero: number;
+  posicionAnilla: 'izquierda' | 'arriba';
+}
+
+/** Material mínimo alrededor del agujero de la anilla (mm). */
+export const ANILLO_MINIMO = 2.5;
+
+export const llavero: Plantilla<ParamsLlavero> = {
+  id: 'llavero',
+  version: 1,
+  nombre: 'Mi llavero',
+  descripcion: 'Un llavero con tu nombre y un agujero para la anilla.',
+  valoresIniciales: {
+    forma: 'rectangulo', ancho: 60, alto: 22, grosor: 3,
+    texto: 'LUCÍA', fuente: 'redonda', alturaLetra: 10,
+    acabado: 'relieve', alturaRelieve: 1.2,
+    icono: 'ninguno', posicionIcono: 'izquierda',
+    diametroAgujero: 5, posicionAnilla: 'izquierda',
+  },
+  campos: [
+    { clave: 'forma', tipo: 'opcion', etiqueta: 'Forma', opciones: OPCIONES_FORMA, grupo: 'forma' },
+    { clave: 'texto', tipo: 'texto', etiqueta: 'Tu nombre o palabra', maxLongitud: 16, grupo: 'texto' },
+    { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
+    { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
+    { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
+    { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
+      { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, { valor: 'arriba', etiqueta: 'Arriba' }], grupo: 'decoracion' },
+    { clave: 'ancho', tipo: 'numero', etiqueta: 'Largo', unidad: 'mm', paso: 1, grupo: 'medidas' },
+    { clave: 'alto', tipo: 'numero', etiqueta: 'Alto', unidad: 'mm', paso: 1, grupo: 'medidas' },
+    { clave: 'grosor', tipo: 'numero', etiqueta: 'Grosor', unidad: 'mm', paso: 0.2, grupo: 'medidas' },
+    { clave: 'diametroAgujero', tipo: 'numero', etiqueta: 'Agujero de la anilla', unidad: 'mm', paso: 0.5, grupo: 'medidas' },
+    { clave: 'posicionAnilla', tipo: 'opcion', etiqueta: 'Dónde va la anilla', opciones: [
+      { valor: 'izquierda', etiqueta: 'A un lado' }, { valor: 'arriba', etiqueta: 'Arriba' }], grupo: 'medidas' },
+    { clave: 'acabado', tipo: 'opcion', etiqueta: 'Letras', opciones: OPCIONES_ACABADO, grupo: 'acabado' },
+    { clave: 'alturaRelieve', tipo: 'numero', etiqueta: 'Profundidad de las letras', unidad: 'mm', paso: 0.2, grupo: 'acabado' },
+  ],
+  rangos: (p) => ({
+    ancho: { min: 30, max: 90 },
+    alto: { min: 15, max: 50 },
+    grosor: { min: p.acabado === 'grabado' ? 2.4 : 2, max: 6 },
+    alturaLetra: { min: 5, max: Math.max(5, Math.round(p.alto * 0.8)) },
+    alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
+    diametroAgujero: { min: 3, max: 8 },
+  }),
+  fuentesNecesarias: (p) => [p.fuente],
+  build(p, { kit, fuente }) {
+    let contorno = kit.formaBase(p.forma, p.ancho, p.alto);
+
+    // Lengüeta con el agujero: un círculo unido a la base mediante un puente que llega al centro,
+    // así queda siempre unida sea cual sea la forma.
+    const radioAgujero = p.diametroAgujero / 2;
+    const radioLengueta = radioAgujero + ANILLO_MINIMO;
+    const enLado = p.posicionAnilla === 'izquierda';
+    const distancia = (enLado ? p.ancho : p.alto) / 2 + radioAgujero + 0.5;
+    const [hx, hy] = enLado ? [-distancia, 0] : [0, distancia];
+    const puente = enLado
+      ? kit.CS.square([distancia, 2 * radioLengueta], false).translate([-distancia, -radioLengueta])
+      : kit.CS.square([2 * radioLengueta, distancia], false).translate([-radioLengueta, 0]);
+    contorno = kit.CS.union([contorno, puente, kit.circulo(radioLengueta, hx, hy)]);
+
+    let solido = kit.extruir(contorno, p.grosor);
+    solido = kit.agujero(solido, p.diametroAgujero, hx, hy);
+
+    const cara = componerCara(kit, {
+      zona: zonaUtil(p.forma, p.ancho, p.alto), fuente: fuente(p.fuente), texto: p.texto,
+      alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
+    });
+    // La decoración nunca puede salirse de la base (quedaría en el aire).
+    const decoracion = kit.CS.union([cara.texto, cara.icono]).intersect(kit.formaBase(p.forma, p.ancho, p.alto).offset(-1, 'Round'));
+    solido = p.acabado === 'relieve'
+      ? kit.relieve(solido, decoracion, p.grosor, p.alturaRelieve)
+      : kit.grabado(solido, decoracion, p.grosor, p.alturaRelieve);
+
+    return {
+      solido,
+      detalles: [{ nombre: 'texto', perfil: cara.texto }, { nombre: 'dibujo', perfil: cara.icono }],
+      avisos: cara.avisos,
+    };
+  },
+};

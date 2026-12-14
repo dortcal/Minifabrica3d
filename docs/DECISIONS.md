@@ -101,3 +101,23 @@ Siempre que se pueda, **se corrige automáticamente** (limitar valores en los co
 ## ADR-09. Privacidad y dependencias
 
 Sin cuentas, sin analítica, sin CDNs externos en tiempo de ejecución (fuentes, iconos y WASM servidos desde el propio sitio), sin IA externa. Iconos decorativos: diseño propio o Phosphor Icons (MIT, variante «fill»). Dependabot + `npm audit` en CI. Licencias permitidas: MIT, Apache-2.0, BSD, ISC, OFL (fuentes).
+
+---
+
+## ADR-10. Memoria WASM: «Arena» con instrumentación automática (tarea 3)
+
+**Contexto.** Los objetos de Manifold viven en memoria WASM y el recolector de basura de JavaScript no los libera. El modelo se regenera con cada pulsación: cualquier fuga acabaría bloqueando la pestaña tras unos minutos de uso en clase.
+
+**Decisión.** `src/motor/memoria.ts` envuelve una sola vez los métodos de `CrossSection` y `Manifold` para registrar todo objeto creado en el «Arena» activo; `conArena()` los libera todos al terminar. Una prueba comprueba que se liberan exactamente tantos objetos como se crean.
+
+## ADR-11. Lint con oxlint (tarea 3)
+
+La plantilla oficial de Vite 8 ya usa oxlint (MIT): mucho más rápido que ESLint y sin configuración. Se mantiene.
+
+## ADR-12. Iconos procedurales en v1 (tarea 3)
+
+Los dibujos (corazón, estrella, rayo, luna, flor, balón) se generan por código: sin licencias externas y con grosores controlados. Phosphor Icons (MIT) queda como ampliación cuando haga falta un catálogo mayor (requiere un analizador de trazados SVG).
+
+## ADR-13. Publicación solo manual (tarea 3)
+
+El flujo `pages.yml` solo se ejecuta a mano (`workflow_dispatch`). Así nunca se publica nada sin decisión explícita del docente, y el repositorio puede seguir siendo privado mientras se desarrolla.

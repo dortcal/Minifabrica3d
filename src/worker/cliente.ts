@@ -1,0 +1,60 @@
+/** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
+import type { Informe, Malla } from '../motor/tipos';
+import type { Peticion, Respuesta } from './mensajes';
+
+export interface ResultadoMotor {
+  parametros: Record<string, unknown>;
+  malla: Malla;
+  informe: Informe;
+  milisegundos: number;
+}
+
+type PeticionSinId = Peticion extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
+
+export class ClienteMotor {
+  private worker = new Worker(new URL('./motor.worker.ts', import.meta.url), { type: 'module' });
+  private siguienteId = 1;
+  private ultimoProcesar = 0;
+  private pendientes = new Map<number, { ok: (r: Respuesta) => void; ko: (e: Error) => void }>();
+  readonly listo: Promise<void>;
+
+  constructor() {
+    let marcarListo!: () => void;
+    this.listo = new Promise((r) => (marcarListo = r));
+    this.worker.onmessage = (e: MessageEvent<Respuesta>) => {
+      const r = e.data;
+      if (r.tipo === 'listo') return marcarListo();
+      const p = this.pendientes.get(r.id);
+      if (!p) return;
+      this.pendientes.delete(r.id);
+      if (r.tipo === 'error') p.ko(new Error(r.mensaje));
+      else p.ok(r);
+    };
+  }
+
+  private enviar(p: PeticionSinId): Promise<Respuesta> {
+    const id = this.siguienteId++;
+    if (p.tipo === 'procesar') this.ultimoProcesar = id;
+    return new Promise((ok, ko) => {
+      this.pendientes.set(id, { ok, ko });
+      this.worker.postMessage({ ...p, id } as Peticion);
+    });
+  }
+
+  /** Devuelve null si mientras tanto se pidió un modelo más reciente. */
+  async procesar(plantilla: string, parametros: Record<string, unknown>): Promise<ResultadoMotor | null> {
+    const pr = this.enviar({ tipo: 'procesar', plantilla, parametros });
+    const id = this.siguienteId - 1;
+    const r = await pr;
+    if (r.tipo !== 'resultado' || id !== this.ultimoProcesar) return null;
+    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, informe: r.informe, milisegundos: r.milisegundos };
+  }
+
+  async exportar(formato: 'stl' | '3mf', nombre: string, color?: string): Promise<Blob> {
+    const r = await this.enviar({ tipo: 'exportar', formato, nombre, color });
+    if (r.tipo !== 'archivo') throw new Error('Respuesta inesperada del motor');
+    return new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: r.mime });
+  }
+
+  terminar() { this.worker.terminate(); }
+}

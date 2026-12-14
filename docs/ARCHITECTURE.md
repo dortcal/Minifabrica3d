@@ -82,6 +82,19 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 - Carga inicial < 1,5 MB comprimido (Three ≈ 170 KB, Manifold ≈ 226 KB, fuentes ≈ 30–60 KB cada una cargadas bajo demanda).
 - Mallas < 30.000 triángulos en plantillas estándar.
 
-## 7. Despliegue
+## 7. Estado de la implementación (tarea 3)
+
+| Módulo | Archivos |
+|---|---|
+| Motor | `src/motor/{manifold,memoria,kit,geometria2d,fuentes,procesar,tipos}.ts` |
+| Plantillas | `src/plantillas/{tipos,comun,registro}.ts`, `llavero/`, `iman/`, `placa/` |
+| Validación | `src/validacion/{config,inspeccionar}.ts` |
+| Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
+| Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |
+| Visor | `src/visor/Visor.ts` |
+| UI provisional | `src/app/BancoPruebas.tsx` (banco de pruebas, no es la interfaz final) |
+| Pruebas | `tests/` (Vitest), `e2e/` (Playwright), `scripts/validar_modelos.py` |
+
+## 8. Despliegue
 
 `vite build` → `dist/` → GitHub Actions (Pages oficial). `base` por variable de entorno. Rutas con hash. Ver ADR-08.

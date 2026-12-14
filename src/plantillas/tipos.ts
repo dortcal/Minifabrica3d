@@ -1,0 +1,99 @@
+/**
+ * Contrato de plantilla: añadir un proyecto nuevo = crear una carpeta con un objeto que cumpla
+ * esta interfaz y registrarlo en `registro.ts`. El editor y el motor no cambian.
+ */
+import type { Kit } from '../motor/kit';
+import type { Fuente, FuenteId } from '../motor/fuentes';
+import type { Aviso, Pieza } from '../motor/tipos';
+
+export type Campo<P> =
+  | { clave: keyof P & string; tipo: 'numero'; etiqueta: string; unidad?: 'mm'; paso: number; grupo: GrupoId }
+  | { clave: keyof P & string; tipo: 'texto'; etiqueta: string; maxLongitud: number; multilinea?: boolean; grupo: GrupoId }
+  | { clave: keyof P & string; tipo: 'opcion'; etiqueta: string; opciones: readonly { valor: string; etiqueta: string }[]; grupo: GrupoId }
+  | { clave: keyof P & string; tipo: 'interruptor'; etiqueta: string; grupo: GrupoId };
+
+export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'medidas' | 'acabado' | 'iman' | 'fijacion';
+
+export type Rango = { min: number; max: number };
+
+export interface ContextoBuild {
+  kit: Kit;
+  fuente: (id: FuenteId) => Fuente;
+}
+
+export interface Plantilla<P extends object> {
+  id: string;
+  /** Versión del esquema de parámetros (para migrar proyectos guardados). */
+  version: number;
+  nombre: string;
+  descripcion: string;
+  valoresIniciales: P;
+  campos: Campo<P>[];
+  /** Rangos válidos de cada parámetro numérico; pueden depender de otros parámetros. */
+  rangos: (p: P) => Partial<Record<keyof P, Rango>>;
+  /** Fuentes que necesita con estos parámetros (para precargarlas). */
+  fuentesNecesarias: (p: P) => FuenteId[];
+  build: (p: P, ctx: ContextoBuild) => Pieza;
+  /** Avisos propios de la plantilla (además de las reglas generales). */
+  reglas?: (p: P) => Aviso[];
+}
+
+/** Ajusta cada número a su rango y repara valores no válidos (NaN, tipos incorrectos). */
+export function normalizarParametros<P extends object>(pl: Plantilla<P>, entrada: Partial<P>): P {
+  const p = { ...pl.valoresIniciales } as Record<string, unknown>;
+  const ini = pl.valoresIniciales as Record<string, unknown>;
+  for (const [k, v] of Object.entries(entrada)) {
+    if (!(k in ini)) continue;
+    if (typeof ini[k] === 'number') {
+      const n = Number(v);
+      if (Number.isFinite(n)) p[k] = n;
+    } else if (typeof ini[k] === typeof v) {
+      p[k] = v;
+    }
+  }
+  for (const campo of pl.campos) {
+    if (campo.tipo === 'opcion' && !campo.opciones.some((o) => o.valor === p[campo.clave])) p[campo.clave] = ini[campo.clave];
+    if (campo.tipo === 'texto') p[campo.clave] = String(p[campo.clave]).slice(0, campo.maxLongitud);
+  }
+  // Los rangos pueden depender de otros valores: se aplican dos veces para estabilizar.
+  for (let i = 0; i < 2; i++) {
+    const r = pl.rangos(p as P) as Record<string, Rango | undefined>;
+    for (const [k, rango] of Object.entries(r)) {
+      if (!rango) continue;
+      p[k] = Math.min(rango.max, Math.max(rango.min, p[k] as number));
+    }
+  }
+  return p as P;
+}
+
+export const OPCIONES_FUENTE = [
+  { valor: 'redonda', etiqueta: 'Redonda' },
+  { valor: 'divertida', etiqueta: 'Divertida' },
+  { valor: 'clara', etiqueta: 'Clara' },
+] as const;
+
+export const OPCIONES_ICONO = [
+  { valor: 'ninguno', etiqueta: 'Sin dibujo' },
+  { valor: 'corazon', etiqueta: 'Corazón' },
+  { valor: 'estrella', etiqueta: 'Estrella' },
+  { valor: 'rayo', etiqueta: 'Rayo' },
+  { valor: 'luna', etiqueta: 'Luna' },
+  { valor: 'flor', etiqueta: 'Flor' },
+  { valor: 'balon', etiqueta: 'Balón' },
+] as const;
+
+export const OPCIONES_FORMA = [
+  { valor: 'rectangulo', etiqueta: 'Rectángulo' },
+  { valor: 'capsula', etiqueta: 'Cápsula' },
+  { valor: 'circulo', etiqueta: 'Círculo' },
+  { valor: 'corazon', etiqueta: 'Corazón' },
+  { valor: 'estrella', etiqueta: 'Estrella' },
+  { valor: 'hexagono', etiqueta: 'Hexágono' },
+  { valor: 'escudo', etiqueta: 'Escudo' },
+  { valor: 'nube', etiqueta: 'Nube' },
+] as const;
+
+export const OPCIONES_ACABADO = [
+  { valor: 'relieve', etiqueta: 'Letras que sobresalen' },
+  { valor: 'grabado', etiqueta: 'Letras hundidas' },
+] as const;
