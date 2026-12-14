@@ -79,6 +79,14 @@ a { color: inherit; }
 .boton--suave { box-shadow: none; border-color: var(--linea); }
 .boton--suave:active:not(:disabled) { transform: none; box-shadow: none; background: var(--fondo); }
 
+/* ---------- Volver ---------- */
+.volver {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px 0 10px;
+  border-radius: 999px; border: 2px solid var(--linea); background: var(--papel);
+  font-family: var(--fuente-titulos); font-weight: 600; text-decoration: none;
+}
+.volver svg { width: 22px; height: 22px; }
+
 /* ---------- Portada ---------- */
 .inicio { max-width: 1180px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 40px; }
 .inicio__barra { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; min-height: 56px; }
@@ -166,6 +174,67 @@ a.tarjeta__enlace:active { transform: translateY(4px); box-shadow: 0 1px 0 var(-
 }
 .pie { margin-top: 56px; display: flex; flex-direction: column; gap: 16px; }
 .pie__privacidad { margin: 0; color: var(--tinta-suave); }
+
+/* ---------- Mis diseños: la balda donde esperan las piezas a medio hacer ---------- */
+.mis-disenos { margin: 8px 0 44px; }
+.mis-disenos__cabecera { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+.mis-disenos h2 { font-size: 1.8rem; }
+.mis-disenos__cabecera p { margin: 0; color: var(--tinta-suave); }
+.mis-disenos__lista {
+  list-style: none; margin: 0 0 18px; padding: 0 0 14px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 16px;
+  border-bottom: 8px solid var(--tinta); border-radius: 0 0 6px 6px;
+}
+.diseno { position: relative; }
+.diseno__enlace {
+  display: flex; flex-direction: column; height: 100%; padding: 10px 10px 12px; text-decoration: none;
+  background: var(--papel); border: 2px solid var(--tinta); border-radius: var(--radio);
+  transition: transform .12s ease;
+}
+a.diseno__enlace:hover { transform: translateY(-3px); }
+.diseno__foto {
+  display: block; aspect-ratio: 4 / 3; margin-bottom: 8px; border-radius: 10px; overflow: hidden;
+  background: color-mix(in srgb, var(--pieza) 18%, var(--papel));
+}
+.diseno__foto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.diseno__sin-foto { display: block; width: 46%; aspect-ratio: 1; margin: 14% auto; border-radius: 30%; background: var(--pieza); opacity: .55; }
+.diseno__nombre {
+  font-family: var(--fuente-titulos); font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 40px;
+}
+.diseno__fecha { font-size: .85rem; color: var(--tinta-suave); padding-right: 40px; }
+.diseno__borrar {
+  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: var(--tinta-suave); cursor: pointer;
+}
+.diseno__borrar:hover { border-color: var(--linea); color: var(--rojo-ko); }
+.diseno__borrar svg { width: 24px; height: 24px; }
+.diseno__confirmar {
+  position: absolute; inset: auto 6px 6px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px; border-radius: 12px; background: var(--tinta); color: #fff; font-weight: 700; font-size: .95rem;
+}
+.diseno__confirmar span { flex: 1 0 100%; }
+.diseno__confirmar button { flex: 1; min-height: 44px; border-radius: 10px; border: 2px solid #fff; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+.diseno__confirmar .diseno__si { background: var(--rojo-ko); border-color: var(--rojo-ko); }
+.mis-disenos__abrir { cursor: pointer; }
+.mis-disenos__abrir:focus-within { outline: 4px solid var(--foco); outline-offset: 3px; }
+.mis-disenos__aviso { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radio); background: #fde7e7; color: #8f1d1d; font-weight: 700; }
+.mis-disenos--vacio {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 36px 0 0;
+  padding: 16px 20px; border: 2px dashed #8e97b8; border-radius: var(--radio-grande);
+}
+.mis-disenos--vacio p { margin: 0; flex: 1 1 22em; color: var(--tinta-suave); }
+.mis-disenos--vacio .mis-disenos__aviso { flex-basis: 100%; }
+
+/* Enlace a la guía de impresión: la misma «mesa oscura» que la escena de la portada. */
+.aviso-guia {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 36px; padding: 20px 24px;
+  border-radius: var(--radio-grande); text-decoration: none; color: #fff;
+  background-color: var(--tinta); background-image: radial-gradient(rgb(255 255 255 / .14) 1.5px, transparent 1.6px); background-size: 18px 18px;
+  box-shadow: 0 6px 0 #0e1436; transition: transform .12s ease;
+}
+.aviso-guia:hover { transform: translateY(-2px); }
+.aviso-guia__titulo { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.5rem; color: var(--amarillo); }
 
 /* ---------- Créditos y licencia ---------- */
 .creditos {

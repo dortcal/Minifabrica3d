@@ -81,13 +81,51 @@ export class Visor {
 
   /** Coloca la cámara en una vista en perspectiva que muestra bien el relieve. */
   vistaInicial() {
+    this.colocarVistaInicial();
+    this.controles.update();
+    this.dibujar();
+  }
+
+  private colocarVistaInicial() {
     const caja = this.malla?.geometry.boundingBox;
     const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
     const d = tam * 1.9;
     this.camara.position.set(d * 0.35, d * 0.8, d * 0.75);
     this.controles.target.set(0, 0, 0);
+    this.camara.lookAt(0, 0, 0);
+  }
+
+  /**
+   * Imagen pequeña del diseño (para «Mis diseños»), siempre desde la vista inicial y sin la cama,
+   * aunque el alumno esté mirando la pieza desde otro ángulo.
+   */
+  captura(ancho = 240, alto = 180): string | null {
+    if (!this.malla) return null;
+    const pos = this.camara.position.clone();
+    const objetivo = this.controles.target.clone();
+    const aspecto = this.camara.aspect;
+    const tamano = this.renderer.getSize(new THREE.Vector2());
+    this.colocarVistaInicial();
+    this.cama.visible = false;
+    this.renderer.setSize(ancho * 2, alto * 2, false);
+    this.camara.aspect = ancho / alto;
+    this.camara.updateProjectionMatrix();
+    this.renderer.render(this.escena, this.camara);
+    const lienzo = document.createElement('canvas');
+    lienzo.width = ancho;
+    lienzo.height = alto;
+    lienzo.getContext('2d')?.drawImage(this.renderer.domElement, 0, 0, ancho, alto);
+    // Se deja todo como estaba.
+    this.renderer.setSize(tamano.x, tamano.y, false);
+    this.camara.aspect = aspecto;
+    this.camara.position.copy(pos);
+    this.controles.target.copy(objetivo);
+    this.camara.updateProjectionMatrix();
     this.controles.update();
+    this.cama.visible = true;
+    this.renderer.render(this.escena, this.camara);
     this.dibujar();
+    return lienzo.toDataURL('image/webp', 0.8);
   }
 
   /** Vista desde abajo (para ver, por ejemplo, el hueco del imán). */

@@ -49,6 +49,7 @@ export const iman: Plantilla<ParamsIman> = {
   id: 'iman',
   version: 1,
   nombre: 'Mi imán para la nevera',
+  nombreCorto: 'Imán',
   descripcion: 'Un imán decorado con un hueco por detrás para pegar un imán pequeño.',
   valoresIniciales: {
     forma: 'circulo', ancho: 50, alto: 50, grosor: 4.5,

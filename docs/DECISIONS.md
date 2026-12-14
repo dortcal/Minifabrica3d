@@ -157,3 +157,16 @@ El editor (Three.js, worker y WASM) se carga con `React.lazy` al abrir un proyec
 - Los objetos que diseña cada alumno son suyos. Por eso los archivos exportados solo nombran la aplicación, no reclaman la autoría del diseño.
 
 El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se siguen aceptando los archivos `minifabrica3d-proyecto`.
+
+## ADR-18. «Mis diseños» en IndexedDB con guardado automático (tarea 9)
+
+- Cada cambio se guarda solo (800 ms después del último cambio, cuando el motor ha terminado) en IndexedDB mediante idb-keyval (Apache-2.0, ~600 B). Lo que se guarda pasa por el mismo validador que un archivo `.pf3d.json`, así que un dato corrupto no puede romper el editor.
+- Se guarda también al descargar, aunque el alumno no haya cambiado nada. Miniatura WebP de 240×180 hecha con el propio visor.
+- Límite de 60 diseños por navegador; se pide almacenamiento persistente (`navigator.storage.persist`), que el navegador puede negar.
+- Limitación conocida: los datos viven en un solo navegador y Safari puede borrarlos tras 7 días sin visitar la web. Por eso se mantiene «Descargar una copia de mi diseño» y la portada ofrece «Abrir un archivo guardado».
+- Sin cuentas ni servidor: nada sale del equipo.
+
+## ADR-19. Guía de impresión sin ajustes ni nombres de menú inventados (tarea 8)
+
+- La guía explica el proceso con 6 pasos ilustrados y da pistas por programa solo con lo comprobado en documentación oficial o guías contrastadas: PrusaSlicer y OrcaSlicer `Ctrl+I` (importar) y `Ctrl+R` (laminar); Bambu Studio, icono del cubo con «+» y botón de laminar arriba a la derecha; Cura, icono de carpeta o menú Archivo y botón de laminar abajo a la derecha. Arrastrar el archivo a la ventana funciona en los cuatro.
+- No se dan temperaturas, alturas de capa ni soportes (los decide el docente según su impresora).

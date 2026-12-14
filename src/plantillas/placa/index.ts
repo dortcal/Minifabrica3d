@@ -31,6 +31,7 @@ export const placa: Plantilla<ParamsPlaca> = {
   id: 'placa',
   version: 1,
   nombre: 'Mi placa con nombre',
+  nombreCorto: 'Placa',
   descripcion: 'Una placa con tu nombre para la puerta, la mesa o la mochila.',
   valoresIniciales: {
     forma: 'rectangulo', ancho: 120, alto: 40, grosor: 3.5,

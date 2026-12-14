@@ -82,7 +82,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 - Carga inicial < 1,5 MB comprimido (Three ≈ 170 KB, Manifold ≈ 226 KB, fuentes ≈ 30–60 KB cada una cargadas bajo demanda).
 - Mallas < 30.000 triángulos en plantillas estándar.
 
-## 7. Estado de la implementación (tareas 3-5)
+## 7. Estado de la implementación (tareas 3-9)
 
 | Módulo | Archivos |
 |---|---|
@@ -91,8 +91,9 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
 | Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
 | Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |
-| Visor | `src/visor/Visor.ts` |
-| Interfaz | `src/app/App.tsx` (rutas con hash), `inicio/` (portada), `editor/` (editor por pasos, se carga aparte con Three.js y el worker). Ver `docs/DESIGN.md` |
+| Visor | `src/visor/Visor.ts` (incluye `captura()` para las miniaturas de «Mis diseños») |
+| Almacén | `src/almacen/disenos.ts` (lógica pura: validar, guardar, listar, importar, límite de 60) y `navegador.ts` (IndexedDB con idb-keyval, respaldo en memoria) |
+| Interfaz | `src/app/App.tsx` (rutas con hash), `inicio/` (portada), `inicio/` incluye «Mis diseños»; `editor/` (editor por pasos con guardado automático, se carga aparte con Three.js y el worker); `imprimir/` (guía «¡Vamos a imprimirlo!»). Rutas: `#/`, `#/crear/<plantilla>`, `#/diseno/<id>`, `#/imprimir`. Ver `docs/DESIGN.md` |
 | Pruebas | `tests/` (Vitest), `e2e/` (Playwright), `scripts/validar_modelos.py` |
 
 ## 8. Despliegue

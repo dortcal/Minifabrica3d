@@ -4,24 +4,34 @@ import { lazy, Suspense, useEffect } from 'react';
 import { APLICACION } from '../creditos';
 import { PLANTILLAS } from '../plantillas/registro';
 import { Inicio } from './inicio/Inicio';
-import { useRuta } from './ruta';
+import { useRuta, type Ruta } from './ruta';
 
 // El editor arrastra Three.js y el motor: se descarga solo cuando hace falta.
 const Editor = lazy(() => import('./editor/Editor'));
+const Imprimir = lazy(() => import('./imprimir/Imprimir'));
+
+function titulo(ruta: Ruta): string {
+  if (ruta.pagina === 'editor' && PLANTILLAS[ruta.plantilla]) return `${PLANTILLAS[ruta.plantilla].nombre} | ${APLICACION}`;
+  if (ruta.pagina === 'diseno') return `Mi diseño | ${APLICACION}`;
+  if (ruta.pagina === 'imprimir') return `¡Vamos a imprimirlo! | ${APLICACION}`;
+  return APLICACION;
+}
 
 export function App() {
   const ruta = useRuta();
-  const plantilla = ruta.pagina === 'editor' ? PLANTILLAS[ruta.plantilla] : undefined;
+  const clave = ruta.pagina === 'editor' ? `p-${ruta.plantilla}` : ruta.pagina === 'diseno' ? `d-${ruta.id}` : ruta.pagina;
 
   useEffect(() => {
-    document.title = plantilla ? `${plantilla.nombre} | ${APLICACION}` : APLICACION;
+    document.title = titulo(ruta);
     window.scrollTo(0, 0);
-  }, [plantilla]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
 
-  if (!plantilla) return <Inicio />;
-  return (
-    <Suspense fallback={<div className="cargando" role="status">Preparando el taller…</div>}>
-      <Editor key={plantilla.id} plantillaId={plantilla.id} />
-    </Suspense>
-  );
+  let pagina;
+  if (ruta.pagina === 'editor' && PLANTILLAS[ruta.plantilla]) pagina = <Editor key={clave} plantillaId={ruta.plantilla} />;
+  else if (ruta.pagina === 'diseno') pagina = <Editor key={clave} disenoId={ruta.id} />;
+  else if (ruta.pagina === 'imprimir') pagina = <Imprimir />;
+  else return <Inicio />;
+
+  return <Suspense fallback={<div className="cargando" role="status">Preparando el taller…</div>}>{pagina}</Suspense>;
 }
