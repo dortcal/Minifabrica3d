@@ -1,0 +1,103 @@
+# DECISIONS — Registro de decisiones técnicas (ADR)
+
+Formato: contexto → decisión → alternativas descartadas → consecuencias. Fecha de la auditoría: 14/12/2026.
+Versiones comprobadas en el registro npm ese día.
+
+---
+
+## ADR-01. Motor geométrico: `manifold-3d` (WASM)
+
+**Contexto.** Necesitamos uniones y restas (texto en relieve, grabado, agujeros, alojamiento del imán) que produzcan **siempre** sólidos cerrados e imprimibles. Es el punto más crítico del producto.
+
+**Decisión.** `manifold-3d` 4.0.0 (Apache-2.0, publicado el 09/12/2026, mantenimiento muy activo; es el motor booleano que usan OpenSCAD y Blender).
+
+**Evidencia (prueba de concepto, `spike/geom.mjs`).**
+- 5 modelos (llaveros en relieve y grabado, nombre largo, letras con huecos «B O A 8», imán con «¡Hola!»): `status = NoError`, 1 sola pieza, entre 17 y 43 ms por modelo en Node.
+- Validación independiente: trimesh → estancos y con orientación coherente, 0 triángulos degenerados; lib3mf (modo estricto) → `IsManifoldAndOriented = true`, 0 avisos.
+- **PrusaSlicer 2.7.2 los laminó todos sin errores** (`manifold = yes`, `number_of_parts = 1`, volúmenes idénticos a los calculados por nuestro motor).
+- WASM: 588 KB (226 KB comprimido), **sin hilos ni SharedArrayBuffer** → funciona en GitHub Pages sin cabeceras especiales.
+
+**Descartadas.**
+- `three-bvh-csg` (MIT, 0.0.x): rápido para efectos visuales, pero no garantiza mallas cerradas. Inaceptable para exportar.
+- `@jscad/modeling` (MIT): sólido y maduro, pero mucho más lento en booleanos con texto y menos robusto ante coplanaridades.
+- CSG propio: descartado por las instrucciones del proyecto y por riesgo.
+
+**Consecuencias.** El motor trabaja en un Web Worker (ver ADR-05). Three.js solo **muestra** la malla que entrega Manifold: lo que se ve es exactamente lo que se exporta.
+
+---
+
+## ADR-02. Plantillas 2,5D: perfiles 2D + extrusión + booleanos
+
+**Decisión.** Todas las plantillas iniciales (llavero, imán, placa, medalla, ficha) se construyen como **perfiles 2D (`CrossSection`) extruidos** y combinados con booleanos 3D. Las «formas 3D» usan primitivas (cubo, cilindro, esfera) también en Manifold.
+
+**Por qué.** Garantiza base plana en z = 0 (orientación correcta para imprimir sin soportes) y permite validar grosores en 2D, que es mucho más fiable que hacerlo sobre la malla 3D (ver ADR-07).
+
+---
+
+## ADR-03. Texto a geometría: `opentype.js` + normalización propia de contornos
+
+**Decisión.** `opentype.js` 2.0.2 (MIT) obtiene los contornos de la fuente; los aplanamos a polígonos y **normalizamos la orientación por profundidad de anidamiento** (par = relleno, impar = hueco) antes de crear el `CrossSection`.
+
+**Por qué la normalización.** El constructor de `CrossSection` usa la regla de relleno *Positive*. Las fuentes TrueType y PostScript orientan sus contornos al revés entre sí; sin normalizar, los huecos de «O», «A», «8» se rellenarían o desaparecerían letras. Probado con Fredoka y Baloo 2: correcto, incluidos «Ñ», «Í», «ú», «¡».
+
+**Fuentes.** Solo fuentes con licencia OFL, **empaquetadas dentro de la web** (Fontsource), nunca cargadas desde Google Fonts (privacidad del alumnado). Candidatas: Fredoka, Baloo 2, Atkinson Hyperlegible (lectura fácil) y una de tipo «stencil/redonda» a evaluar. Cada fuente se valida con el test de grosor antes de ofrecerse.
+
+---
+
+## ADR-04. Exportación: STL binario propio + 3MF propio (núcleo del estándar)
+
+**STL.** Escritor binario propio (≈30 líneas) directamente desde la malla de Manifold: cabecera de 80 bytes con «units=mm», normales calculadas por triángulo. Evita conversiones intermedias. El `STLExporter` de Three.js sería válido, pero obliga a pasar por `BufferGeometry` sin ventaja.
+
+**3MF.** Escritor propio que genera el núcleo del estándar 3MF (Core 2015/02) con `unit="millimeter"`, metadatos y un color base (`basematerials`), empaquetado en ZIP con `fflate` (MIT).
+- No es una exportación «ficticia»: se ha validado con **lib3mf 2.5.0 (biblioteca oficial del 3MF Consortium) en modo estricto** y con PrusaSlicer.
+- Descartadas: `@jscadui/3mf-export` (sin actualizaciones desde 2023), `manifold-cad` (trae un entorno completo que no necesitamos), `lib3mf` WASM (pesado para el navegador).
+- **Pendiente de verificación externa:** apertura en Cura, Bambu Studio y OrcaSlicer (no ejecutables en este entorno). El color puede ignorarse en algunos laminadores; no es un fallo.
+
+**Formato por defecto.** 3MF recomendado (conserva milímetros y la pieza como sólido); STL siempre disponible por compatibilidad universal. La interfaz explica la diferencia en una frase.
+
+---
+
+## ADR-05. Interfaz: React 19 + Vite 8 + TypeScript estricto; Three.js «a mano»
+
+**Decisión.** React + Vite + TypeScript. Visor 3D con **Three.js 0.187 directamente** (clase `Visor` imperativa envuelta en un componente), no React Three Fiber.
+
+**Por qué no R3F.** La malla se genera fuera de React (en el worker) y se sustituye entera en cada cambio; R3F aportaría poco y añadiría capas y dependencias. Un `Visor` aislado se prueba mejor y no mezcla UI con 3D.
+
+**Estado.** `zustand` (MIT, 1 KB) con historial propio para deshacer/rehacer sobre los **parámetros** (no sobre la malla).
+
+**Worker.** Manifold corre en un Web Worker: la interfaz nunca se congela al escribir el nombre. Se regenera con *debounce* (~120 ms) y se descarta el resultado si ya hay uno más nuevo.
+
+---
+
+## ADR-06. Almacenamiento: IndexedDB + archivo de proyecto `.mf3d.json`
+
+**Decisión.** Diseños guardados en IndexedDB (`idb-keyval`, Apache-2.0), con `navigator.storage.persist()`. **La copia de seguridad real es el archivo de proyecto** descargable y reabrible.
+
+**Por qué.** Safari puede borrar los datos de una web si el sitio no se usa durante un tiempo (política de desalojo de WebKit; la persistencia solo se concede por heurística). En iPads de centro esto es un riesgo real. Por eso la interfaz dice claramente «Guardado en este dispositivo» y anima a descargar el proyecto.
+
+El proyecto guarda **parámetros, no mallas**: pesa pocos KB, incluye `version` de esquema y `plantilla`, y se migra si cambia el formato.
+
+---
+
+## ADR-07. Validación de fabricabilidad en dos capas
+
+1. **Topológica (malla final):** `status()`, nº de piezas (`decompose()`), volumen > 0, caja envolvente vs. límites de la impresora, z mínima = 0, triángulos degenerados.
+2. **Geométrica (perfiles 2D):** detección de zonas finas por **apertura morfológica** (erosionar t/2 y dilatar t/2; lo que desaparece es más fino que t). Probado: texto de 4 mm → 79 % del área por debajo de 0,8 mm (se avisa); 6 mm → 2,6 %; 12 mm → 0 %.
+   Además: distancia mínima entre agujero y borde (anillo), profundidad de grabado vs. grosor de base, relieve mínimo.
+
+Siempre que se pueda, **se corrige automáticamente** (limitar valores en los controles) en vez de avisar después.
+
+---
+
+## ADR-08. Publicación: sitio estático en GitHub Pages con GitHub Actions
+
+- `vite build` con `base` configurable (subruta `/<repo>/` o raíz si hay dominio propio).
+- Despliegue con las acciones oficiales `actions/upload-pages-artifact` + `actions/deploy-pages`.
+- Sin enrutador con historial del navegador (usaremos rutas con `#`) para evitar errores 404 al recargar en Pages.
+- **GitHub Pages gratuito exige repositorio público** (el plan Free solo incluye Pages en repos públicos). El dominio propio solo se configura con autorización explícita.
+
+---
+
+## ADR-09. Privacidad y dependencias
+
+Sin cuentas, sin analítica, sin CDNs externos en tiempo de ejecución (fuentes, iconos y WASM servidos desde el propio sitio), sin IA externa. Iconos decorativos: diseño propio o Phosphor Icons (MIT, variante «fill»). Dependabot + `npm audit` en CI. Licencias permitidas: MIT, Apache-2.0, BSD, ISC, OFL (fuentes).

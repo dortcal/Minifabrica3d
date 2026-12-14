@@ -1,0 +1,38 @@
+# TEST_PLAN — Plan de pruebas
+
+## 1. Niveles
+
+| Nivel | Herramienta | Qué cubre | Cuándo |
+|---|---|---|---|
+| Unitarias | Vitest (Node; Manifold WASM funciona en Node) | Kit geométrico, texto, normalización de contornos, reglas, exportadores, migraciones de proyecto | Cada commit (CI) |
+| Geometría de referencia | Vitest + modelos «dorados» | Volumen, caja envolvente, nº de piezas, género (nº de agujeros), nº de triángulos dentro de márgenes | Cada commit |
+| Validación independiente | Python: trimesh + lib3mf (estricto) | STL estanco y orientado; 3MF válido según la biblioteca oficial | CI |
+| Laminador | PrusaSlicer CLI (`--export-gcode --info`) | El laminador acepta el archivo: `manifold = yes`, 1 pieza | CI (Ubuntu) o local |
+| E2E | Playwright (Chromium, WebKit, Firefox; viewport tablet 1024×768 y 820×1180) | Navegación, controles → modelo actualizado, descarga real de STL/3MF, guardar/recuperar, errores de consola | PR y antes de publicar |
+| Accesibilidad | axe-core en Playwright + revisión manual de teclado | Contraste, etiquetas, foco, objetivos táctiles ≥ 44 px | PR |
+| Rendimiento | Playwright + `performance.now` | Tiempo de regeneración, carga inicial | Antes de publicar |
+| Usuarios | Sesión con alumnado 10–12 años | Criterio de éxito del producto | Antes de la v1.0 |
+
+## 2. Batería de modelos de prueba (inicial, en `spike/modelos-prueba/`)
+
+| Caso | Riesgo que cubre |
+|---|---|
+| Llavero relieve «LUCÍA» (Fredoka) | Tildes, unión texto-base |
+| Llavero grabado «Ñandú» (Baloo 2) | Resta, Ñ y diacríticos |
+| Llavero «Maximiliano» | Texto largo → escalado automático |
+| Llavero «BOA 8» | Letras con huecos internos (orientación de contornos) |
+| Imán «¡Hola!» con hueco 10 × 2 mm | Alojamiento abierto, signos de apertura |
+
+Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben filtrarse con aviso), 1 letra, 30 letras, texto de 4 mm (aviso de grosor), icono + texto solapados, agujero máximo, todas las formas de base.
+
+## 3. Resultado de la auditoría (14/12/2026)
+
+- Manifold: 5/5 `NoError`, 1 pieza, 17–43 ms.
+- trimesh: 5/5 estancos, orientación coherente, 0 degenerados.
+- lib3mf 2.5.0 estricto: 5/5 `manifold y orientado`, 0 avisos, unidad = milímetros.
+- PrusaSlicer 2.7.2 CLI: 7/7 archivos laminados (5 STL + 2 3MF), `manifold = yes`, `number_of_parts = 1`, tiempos estimados 19–28 min.
+- **Pendiente (externo):** abrir los archivos en Cura, Bambu Studio y OrcaSlicer, e **imprimir físicamente** al menos el llavero y el imán (comprobar ajuste de la anilla e imán real).
+
+## 4. Criterios para dar una funcionalidad por terminada
+
+No basta con que aparezca en pantalla: debe tener prueba automática (o justificación de por qué no), funcionar en Chromium y WebKit, y no producir errores en consola.

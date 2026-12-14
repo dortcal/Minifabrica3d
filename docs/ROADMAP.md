@@ -1,0 +1,20 @@
+# ROADMAP — Fases y prioridades
+
+Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, validación, auditorías. **MEDIO** = UI, documentación, plantillas ordinarias, despliegue.
+
+| # | Tarea | Esfuerzo | Criterio de «terminado» | Estado |
+|---|---|---|---|---|
+| 1 | Auditoría de viabilidad y arquitectura | ALTO | Decisiones justificadas + prueba de concepto validada en laminador | ✅ 14/12/2026 |
+| 2 | Andamiaje del repositorio: Vite + React + TS estricto, ESLint, Vitest, Playwright, CI, Pages (sin publicar) | MEDIO | `npm run build/test` en verde en CI | ⏳ |
+| 3 | **Motor geométrico v1** en worker: kit (formas, texto, agujero, alojamiento), STL, 3MF, validador, tests con modelos de referencia | ALTO | Tests geométricos + archivos de prueba que abren en PrusaSlicer | ⏳ |
+| 4 | Propuesta visual: identidad, portada con 6 tarjetas ilustradas, maqueta del editor (ordenador y tablet) | MEDIO | Prototipo navegable revisado por el docente | ⏳ |
+| 5 | Editor genérico + Visor 3D (órbita, zoom, vista inicial, cotas, cara inferior) | MEDIO | Controles declarativos funcionando con 1 plantilla | ⏳ |
+| 6 | **Plantilla piloto: Llavero** (formas, texto, fuente, tamaño, icono, posiciones, anilla, grosor, relieve/grabado) | ALTO (geometría) / MEDIO (UI) | Criterio de éxito final con un niño real | ⏳ |
+| 7 | Imán (alojamiento posterior, vista trasera) y Placa con nombre (colgar/fijar) | MEDIO (+ALTO si hay problemas) | Batería de pruebas superada | ⏳ |
+| 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ⏳ |
+| 9 | Guardar/recuperar: IndexedDB + `.mf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ⏳ |
+| 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ⏳ |
+| 11 | Publicación en GitHub Pages (y dominio propio solo con autorización) | MEDIO | Web pública funcionando | ⏳ |
+| 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
+
+Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 → 9 → 8 → 10 → 11.

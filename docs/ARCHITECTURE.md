@@ -1,0 +1,87 @@
+# ARCHITECTURE — Mini Fábrica 3D
+
+## 1. Visión general
+
+Aplicación web **100 % estática** que se ejecuta en el navegador. No hay servidor, cuentas ni base de datos.
+
+```
+┌──────────────────────── Hilo principal (React) ────────────────────────┐
+│  Pantallas: Inicio · Editor · ¡Vamos a imprimirlo! · Mis diseños        │
+│        │ parámetros (JSON)                       ▲ malla + informe       │
+│        ▼                                          │                       │
+│  Store (zustand + historial deshacer/rehacer)     │                       │
+│        │                                          │                       │
+│        ▼                                          │                       │
+│  Visor (Three.js) ◄────── malla (Float32/Uint32) ─┘                       │
+└──────────────┬──────────────────────────────────────────────────────────┘
+               │ postMessage({plantilla, params, version})
+┌──────────────▼──────────── Web Worker de geometría ─────────────────────┐
+│  Motor (manifold-3d WASM) ← Plantilla.build(params, kit)                 │
+│  Texto (opentype.js) · Iconos (SVG → polígonos)                          │
+│  Validador → InformeImprimible                                           │
+│  Exportadores → STL binario · 3MF                                        │
+└──────────────────────────────────────────────────────────────────────────┘
+               │
+         Almacenamiento: IndexedDB (diseños) · descarga/carga .mf3d.json
+```
+
+## 2. Módulos (carpetas en `src/`)
+
+| Carpeta | Responsabilidad | No debe saber nada de… |
+|---|---|---|
+| `app/` | Rutas (hash), layout, tema, i18n (es) | geometría |
+| `ui/` | Componentes reutilizables: tarjetas, deslizadores, selector de color/forma, avisos | plantillas concretas |
+| `plantillas/<id>/` | **Una carpeta por proyecto**: `definicion.ts` (metadatos + controles), `build.ts` (geometría), `ayuda.ts` (consejos y retos), `miniatura.svg` | React, Three.js |
+| `motor/` | Inicialización de Manifold, *kit* de construcción (formas base, texto, iconos, agujeros, alojamientos), utilidades 2D | UI |
+| `validacion/` | Reglas de fabricabilidad, informe con mensajes para niños | UI |
+| `exportar/` | `stl.ts`, `tresmf.ts`, `proyecto.ts` (JSON) | UI |
+| `visor/` | Clase `Visor` (escena, luces, cámara, controles de órbita, cotas, vista inicial) | plantillas |
+| `almacen/` | IndexedDB, migraciones de esquema | geometría |
+| `educacion/` | Guía de laminadores, glosario, retos | geometría |
+| `worker/` | Puente hilo principal ↔ motor (mensajes tipados, cancelación) | React |
+
+## 3. Contrato de plantilla (punto clave de ampliación)
+
+Añadir un proyecto = añadir una carpeta en `plantillas/` y registrarla. El editor no cambia.
+
+```ts
+export interface Plantilla<P extends object> {
+  id: string;                         // 'llavero'
+  version: number;                    // para migrar proyectos guardados
+  nombre: string;                     // 'Mi llavero'
+  descripcion: string;
+  miniatura: string;                  // SVG ilustrado para la portada
+  valoresIniciales: P;
+  controles: GrupoControles<P>[];     // describe la UI de forma declarativa
+  limites: (p: P) => Partial<Record<keyof P, {min: number; max: number}>>; // dependientes entre sí
+  build: (p: P, kit: KitGeometria) => Pieza;   // se ejecuta en el worker
+  reglas?: ReglaExtra<P>[];           // validaciones propias (p. ej. imán: hueco < grosor)
+  consejos?: Consejo<P>[];            // mensajes educativos contextuales
+}
+```
+
+Los controles son **declarativos** (`deslizador`, `texto`, `opciones`, `forma`, `icono`, `posicion`, `interruptor`). El editor los dibuja; así cada plantilla tiene sus herramientas sin tocar el núcleo.
+
+`KitGeometria` expone operaciones de alto nivel en milímetros: `baseConForma(forma, ancho, alto, grosor)`, `texto(cadena, fuente, tamaño)`, `icono(id, tamaño)`, `relieve(pieza, perfil, altura)`, `grabado(pieza, perfil, profundidad)`, `agujero(pieza, x, y, diametro)`, `alojamiento(pieza, diametro, profundidad)`, `anillaColgar(...)`.
+
+## 4. Flujo de una modificación
+
+1. El alumno mueve un control → el store actualiza parámetros (se limitan a valores válidos).
+2. *Debounce* ~120 ms → mensaje al worker con un número de versión.
+3. El worker construye la pieza, valida y devuelve `{malla, informe, dimensiones}`; se descartan respuestas antiguas.
+4. El visor sustituye la malla; el panel muestra medidas y semáforo de impresión.
+5. Exportar reutiliza la **misma malla** que se está viendo.
+
+## 5. Unidades y coordenadas
+
+Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada en XY. Three.js usa Y arriba: el visor rota la escena, nunca la geometría exportada.
+
+## 6. Rendimiento (objetivo)
+
+- Regeneración < 100 ms en portátil escolar medio para llavero/imán/placa (medido: 17–43 ms en Node).
+- Carga inicial < 1,5 MB comprimido (Three ≈ 170 KB, Manifold ≈ 226 KB, fuentes ≈ 30–60 KB cada una cargadas bajo demanda).
+- Mallas < 30.000 triángulos en plantillas estándar.
+
+## 7. Despliegue
+
+`vite build` → `dist/` → GitHub Actions (Pages oficial). `base` por variable de entorno. Rutas con hash. Ver ADR-08.

@@ -1,0 +1,56 @@
+== iman_HOLA.3mf
+size_x = 50.000000
+size_y = 50.000000
+size_z = 5.200000
+manifold = yes
+number_of_parts =  1
+volume = 7894.260254
+; estimated printing time (normal mode) = 28m 9s
+== iman_HOLA.stl
+size_x = 50.000000
+size_y = 50.000000
+size_z = 5.200000
+manifold = yes
+number_of_parts =  1
+volume = 7894.244141
+; estimated printing time (normal mode) = 28m 10s
+== llavero_grabado_Ñandú.stl
+size_x = 67.000000
+size_y = 22.000000
+size_z = 3.000000
+manifold = yes
+number_of_parts =  1
+volume = 3903.080322
+; estimated printing time (normal mode) = 19m 27s
+== llavero_letras_con_huecos_BOA8.stl
+size_x = 67.000000
+size_y = 22.000000
+size_z = 4.200000
+manifold = yes
+number_of_parts =  1
+volume = 4258.881348
+; estimated printing time (normal mode) = 18m 58s
+== llavero_nombre_largo.stl
+size_x = 67.000000
+size_y = 22.000000
+size_z = 4.200000
+manifold = yes
+number_of_parts =  1
+volume = 4262.777344
+; estimated printing time (normal mode) = 19m 11s
+== llavero_relieve_LUCIA.3mf
+size_x = 67.000000
+size_y = 22.000000
+size_z = 4.200000
+manifold = yes
+number_of_parts =  1
+volume = 4283.237793
+; estimated printing time (normal mode) = 18m 57s
+== llavero_relieve_LUCIA.stl
+size_x = 67.000000
+size_y = 22.000000
+size_z = 4.200000
+manifold = yes
+number_of_parts =  1
+volume = 4283.226074
+; estimated printing time (normal mode) = 19m 5s
