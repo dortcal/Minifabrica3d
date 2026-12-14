@@ -11,8 +11,8 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 5 | Editor genérico + Visor 3D (órbita, zoom, vista inicial, cotas, cara inferior) | MEDIO | Controles declarativos funcionando con 1 plantilla | ✅ 14/12/2026 (funciona con las 3 plantillas) |
 | 6 | **Plantilla piloto: Llavero** (formas, texto, fuente, tamaño, icono, posiciones, anilla, grosor, relieve/grabado) | ALTO (geometría) / MEDIO (UI) | Criterio de éxito final con un niño real | ⏳ |
 | 7 | Imán (alojamiento posterior, vista trasera) y Placa con nombre (colgar/fijar) | MEDIO (+ALTO si hay problemas) | Batería de pruebas superada | ⏳ |
-| 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ⏳ |
-| 9 | Guardar/recuperar: IndexedDB + `.pf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ⏳ |
+| 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ✅ 14/12/2026 (atajos y botones según la documentación oficial; falta comprobarla con los programas instalados) — `#/imprimir` |
+| 9 | Guardar/recuperar: IndexedDB + `.pf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ✅ 14/12/2026 |
 | 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ⏳ |
 | 11 | Publicación en GitHub Pages (y dominio propio solo con autorización) | MEDIO | Web pública funcionando | ⏳ |
 | 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
@@ -30,5 +30,11 @@ Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 
 
 - Revisión del diseño por el docente y prueba con alumnado (criterio de éxito final).
 - Cotas dibujadas dentro del visor 3D (ahora las medidas se muestran en el panel «Comprobar»).
-- El borrador se conserva mientras la pestaña está abierta; guardarlo en el navegador (IndexedDB) y abrir un `.pf3d.json` es la tarea 9.
+- ~~Guardar el diseño en el navegador y abrir un `.pf3d.json`~~: resuelto en la tarea 9.
 - Los avisos del motor pueden ser varios a la vez (p. ej. imán + letras finas); valorar agruparlos y ofrecer «Arreglarlo por mí» cuando la corrección sea automática.
+
+## Pendientes detectados en las tareas 8-9
+
+- Probar la guía con Cura, PrusaSlicer, Bambu Studio y OrcaSlicer instalados (en español) y, si se quiere, añadir capturas reales de cada programa. Los nombres de botones en español no se han dado por seguros: la guía usa iconos, posiciones y atajos de teclado comprobados.
+- Safari puede borrar los datos de una web que no se visita en 7 días: la copia `.pf3d.json` es la garantía. Explicarlo al profesorado.
+- «Mis diseños» guarda como máximo 60 diseños por navegador (se borran los más antiguos). En ordenadores compartidos todos los alumnos ven los mismos diseños.

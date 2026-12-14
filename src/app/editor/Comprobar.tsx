@@ -3,6 +3,7 @@
 /** Panel «¿Se puede imprimir?»: semáforo, avisos explicados, medidas, color y descargas. */
 import { useState } from 'react';
 import type { Aviso } from '../../motor/tipos';
+import { enlaceImprimir } from '../ruta';
 import { Creditos } from '../Creditos';
 import type { ResultadoMotor } from '../../worker/cliente';
 import { mm } from './textos';
@@ -103,8 +104,11 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
           <b>3MF</b> guarda las medidas en milímetros y el color. <b>STL</b> lo abren todos los programas, pero sin color.
         </p>
         <button type="button" className="boton boton--suave" disabled={!resultado} onClick={onGuardar}>
-          Guardar mi diseño para seguir otro día
+          Descargar una copia de mi diseño
         </button>
+        <p className="descargas__nota">
+          Tu diseño se guarda solo en <b>Mis diseños</b>, pero únicamente en este navegador. Con la copia puedes seguir en otro ordenador.
+        </p>
       </div>
 
       {descargado && (
@@ -115,6 +119,7 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
             <li>Elige la impresora y el material que te diga tu profe.</li>
             <li>Pide que lo revisen antes de imprimir.</li>
           </ol>
+          <a className="despues__guia" href={enlaceImprimir}>Ver la guía «¡Vamos a imprimirlo!»</a>
         </div>
       )}
 

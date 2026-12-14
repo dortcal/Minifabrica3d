@@ -9,7 +9,9 @@ import { proporcionFija } from '../../plantillas/proporciones';
 import { aplicarCambio, normalizarParametros, type Campo, type GrupoId, type Plantilla, type Rango } from '../../plantillas/tipos';
 import type { Forma } from '../../motor/formas';
 import type { Miniaturas } from '../../motor/miniaturas';
-import { crearProyecto, proyectoAJSON } from '../../exportar/proyecto';
+import { proyectoAJSON } from '../../exportar/proyecto';
+import { Disenos, nuevoId, type Diseno } from '../../almacen/disenos';
+import { misDisenos } from '../../almacen/navegador';
 import { ClienteMotor, type ResultadoMotor } from '../../worker/cliente';
 import { Visor } from '../../visor/Visor';
 import { descargar, nombreSeguro } from '../descargar';
@@ -24,14 +26,48 @@ type Params = Record<string, unknown>;
 // Un único worker para toda la visita (StrictMode monta los efectos dos veces).
 let motorGlobal: ClienteMotor | null = null;
 const obtenerMotor = () => (motorGlobal ??= new ClienteMotor());
-// Lo que el alumno lleva hecho en cada proyecto se conserva mientras no cierre la pestaña.
-const borradores = new Map<string, { params: Params; color: string }>();
+type EstadoGuardado = 'nuevo' | 'pendiente' | 'guardando' | 'guardado' | 'error';
+const ESPERA_GUARDADO = 800;
 
-export default function Editor({ plantillaId }: { plantillaId: string }) {
+/**
+ * Página del editor. Con `plantillaId` empieza un diseño nuevo; con `disenoId` abre uno de
+ * «Mis diseños». En los dos casos, cada cambio se guarda solo en este navegador.
+ */
+export default function PaginaEditor(props: { plantillaId: string } | { disenoId: string }) {
+  const disenoId = 'disenoId' in props ? props.disenoId : null;
+  const [abierto, setAbierto] = useState<Diseno | null | 'cargando'>(disenoId ? 'cargando' : null);
+  useEffect(() => {
+    if (!disenoId) return;
+    misDisenos().obtener(disenoId).then(setAbierto, () => setAbierto(null));
+  }, [disenoId]);
+
+  if (disenoId) {
+    if (abierto === 'cargando') return <div className="cargando" role="status">Abriendo tu diseño…</div>;
+    if (!abierto || !PLANTILLAS[abierto.plantilla]) {
+      return (
+        <div className="cargando">
+          <div className="no-encontrado">
+            <h1>No encontramos este diseño</h1>
+            <p>Puede que se haya borrado o que esté guardado en otro navegador.</p>
+            <a className="boton boton--principal" href={enlaceInicio}>Ir a la portada</a>
+          </div>
+        </div>
+      );
+    }
+    return <Editor key={abierto.id} plantillaId={abierto.plantilla} diseno={abierto} />;
+  }
+  const plantillaId = (props as { plantillaId: string }).plantillaId;
+  return <Editor key={plantillaId} plantillaId={plantillaId} diseno={null} />;
+}
+
+function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno | null }) {
   const plantilla = PLANTILLAS[plantillaId] as Plantilla<Params>;
   const motor = useMemo(obtenerMotor, []);
-  const [params, setParams] = useState<Params>(() => borradores.get(plantillaId)?.params ?? normalizarParametros(plantilla, {}));
-  const [color, setColor] = useState<string>(() => borradores.get(plantillaId)?.color ?? FILAMENTOS[0].hex);
+  const id = useMemo(() => diseno?.id ?? nuevoId(), [diseno]);
+  const [params, setParams] = useState<Params>(() => diseno?.parametros ?? normalizarParametros(plantilla, {}));
+  const [color, setColor] = useState<string>(() => diseno?.color ?? FILAMENTOS[0].hex);
+  const [guardado, setGuardado] = useState<EstadoGuardado>(diseno ? 'guardado' : 'nuevo');
+  const creado = useRef(diseno?.creado);
   const [paso, setPaso] = useState(0);
   const [resultado, setResultado] = useState<ResultadoMotor | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +86,26 @@ export default function Editor({ plantillaId }: { plantillaId: string }) {
   }, []);
   useEffect(() => { visorRef.current?.setColor(color); }, [color]);
   useEffect(() => { motor.miniaturas().then(setMiniaturas, () => setMiniaturas(null)); }, [motor]);
-  useEffect(() => { borradores.set(plantillaId, { params, color }); }, [plantillaId, params, color]);
+
+  // Guardado automático en «Mis diseños» (solo cuando el alumno ha cambiado algo).
+  const cambiarColor = (c: string) => { setColor(c); setGuardado('pendiente'); };
+  useEffect(() => {
+    if (guardado !== 'pendiente' || calculando || !resultado || error) return;
+    const t = setTimeout(async () => {
+      setGuardado('guardando');
+      try {
+        const g = await misDisenos().guardar({
+          id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado.parametros, color,
+          miniatura: visorRef.current?.captura() ?? undefined, creado: creado.current,
+        });
+        creado.current = g.creado;
+        setGuardado((e) => (e === 'guardando' ? 'guardado' : e));
+      } catch {
+        setGuardado('error');
+      }
+    }, ESPERA_GUARDADO);
+    return () => clearTimeout(t);
+  });
 
   useEffect(() => {
     setCalculando(true);
@@ -71,15 +126,24 @@ export default function Editor({ plantillaId }: { plantillaId: string }) {
   }, [motor, plantillaId, params]);
 
   const rangos = plantilla.rangos(params) as Record<string, Rango | undefined>;
-  const cambiar = (clave: string, valor: unknown) => setParams((p) => aplicarCambio(plantilla, p, clave, valor));
+  const cambiar = (clave: string, valor: unknown) => {
+    setParams((p) => aplicarCambio(plantilla, p, clave, valor));
+    setGuardado('pendiente');
+  };
   const nombre = String(params.texto ?? plantilla.nombre).split('\n')[0].trim() || plantilla.nombre;
+  const nombreDiseno = `${plantilla.nombreCorto}: ${nombre}`;
   const archivo = nombreSeguro(`${plantillaId}-${nombre}`);
 
   const onDescargar = async (formato: 'stl' | '3mf') => {
     descargar(await motor.exportar(formato, nombre, color), `${archivo}.${formato}`);
+    // Lo que se descarga también queda en «Mis diseños», aunque no se haya cambiado nada.
+    setGuardado((e) => (e === 'nuevo' ? 'pendiente' : e));
   };
   const onGuardar = () => {
-    const json = proyectoAJSON(crearProyecto(plantillaId, nombre, resultado?.parametros ?? params));
+    const json = proyectoAJSON(Disenos.aProyecto({
+      id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado?.parametros ?? params, color,
+      creado: creado.current ?? new Date().toISOString(), modificado: new Date().toISOString(),
+    }));
     descargar(new Blob([json], { type: 'application/json' }), `${archivo}.pf3d.json`);
   };
   const irADescargar = () => {
@@ -99,6 +163,12 @@ export default function Editor({ plantillaId }: { plantillaId: string }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Proyectos
         </a>
+        <p className={`guardado guardado--${guardado}`} role="status" data-testid="guardado">
+          {guardado === 'nuevo' && 'Se guardará solo cuando cambies algo'}
+          {(guardado === 'pendiente' || guardado === 'guardando') && 'Guardando…'}
+          {guardado === 'guardado' && 'Guardado en Mis diseños'}
+          {guardado === 'error' && 'No se ha podido guardar: descarga una copia'}
+        </p>
         <Marca pequena />
       </header>
 
@@ -146,7 +216,7 @@ export default function Editor({ plantillaId }: { plantillaId: string }) {
         <p className="escenario__ayuda">Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
-      <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={setColor} onDescargar={onDescargar} onGuardar={onGuardar} />
+      <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} onDescargar={onDescargar} onGuardar={onGuardar} />
     </div>
   );
 }

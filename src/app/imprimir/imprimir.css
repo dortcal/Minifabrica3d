@@ -1,0 +1,58 @@
+/* PequeFábrica 3D. © David 2026. Diseñado por David OZC. Licencia CC BY-NC-ND 4.0. */
+.guia { max-width: 1000px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 40px; }
+.guia__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.guia__portada { padding: clamp(24px, 5vw, 48px) 0 28px; }
+.guia__portada h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -.02em; margin-bottom: 14px; }
+.guia__portada p { font-size: 1.2rem; max-width: 36em; margin: 0; color: var(--tinta-suave); }
+
+/* Los pasos cuelgan de un «hilo» de filamento que va del primero al último. */
+.guia__pasos { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 18px; }
+.guia__pasos::before {
+  content: ''; position: absolute; left: 89px; top: 40px; bottom: 40px; width: 6px; border-radius: 3px;
+  background: linear-gradient(var(--naranja), var(--amarillo), var(--rosa), var(--turquesa), var(--azul), var(--violeta));
+}
+.paso-guia {
+  position: relative; display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 22px;
+  padding: 14px 22px 14px 0;
+}
+.paso-guia__dibujo {
+  width: 180px; height: 160px; padding: 8px; border-radius: var(--radio-grande);
+  background: color-mix(in srgb, var(--color) 20%, var(--papel)); border: 2px solid var(--tinta);
+}
+.dibujo__texto { font-family: var(--fuente-titulos); font-weight: 700; font-size: 20px; fill: #1b2350; }
+.paso-guia__texto { position: relative; padding: 18px 22px 18px 64px; background: var(--papel); border: 2px solid var(--tinta); border-radius: var(--radio-grande); box-shadow: var(--sombra-bloque); }
+.paso-guia__num {
+  position: absolute; left: 16px; top: 16px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--color); border: 2px solid var(--tinta); font-family: var(--fuente-titulos); font-weight: 700; color: var(--tinta);
+}
+.paso-guia h2 { font-size: 1.4rem; margin: 4px 0 6px; }
+.paso-guia p { margin: 0; }
+
+.guia__programas, .guia__formatos, .guia__docente { margin-top: 44px; }
+.guia__programas h2, .guia__formatos h2 { font-size: 1.8rem; margin-bottom: 8px; }
+.guia__nota { margin: 0 0 16px; color: var(--tinta-suave); }
+.programas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .programas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .programas { grid-template-columns: 1fr; } }
+.atajo { white-space: nowrap; }
+.programa { padding: 16px 18px; background: var(--papel); border: 2px solid var(--tinta); border-radius: var(--radio); }
+.programa h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.programa ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 6px; border-radius: 6px; text-align: center;
+  border: 2px solid var(--tinta); border-bottom-width: 4px; background: var(--fondo); font-family: var(--fuente-texto); font-size: .9em; font-weight: 700;
+}
+.guia__formatos dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.guia__formatos dl > div { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--papel); border-radius: var(--radio); border: 2px solid var(--linea); }
+.guia__formatos dt { flex: none; padding: 2px 10px; border-radius: 8px; background: var(--tinta); color: #fff; font-family: var(--fuente-titulos); font-weight: 700; }
+.guia__formatos dd { margin: 0; }
+.guia__docente { padding: 18px 22px; border-radius: var(--radio-grande); border: 2px dashed #8e97b8; }
+.guia__docente h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.guia__docente p { margin: 0; color: var(--tinta-suave); }
+
+@media (max-width: 640px) {
+  .guia__pasos::before { display: none; }
+  .paso-guia { grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .paso-guia__dibujo { width: 100%; height: 130px; border-radius: var(--radio-grande) var(--radio-grande) 0 0; border-bottom: 0; }
+  .paso-guia__texto { border-radius: 0 0 var(--radio-grande) var(--radio-grande); }
+}

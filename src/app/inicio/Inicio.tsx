@@ -3,11 +3,13 @@
 import type { CSSProperties } from 'react';
 import { Creditos } from '../Creditos';
 import { Marca } from '../Marca';
-import { enlaceEditor } from '../ruta';
+import { enlaceEditor, enlaceImprimir } from '../ruta';
 import { PROYECTOS } from './catalogo';
+import { MisDisenos, SinDisenos, useMisDisenos } from './MisDisenos';
 import { EscenaImpresion, Ilustracion } from './Ilustraciones';
 
 export function Inicio() {
+  const [lista, setLista] = useMisDisenos();
   return (
     <div className="inicio">
       <header className="inicio__barra">
@@ -33,6 +35,10 @@ export function Inicio() {
           </div>
         </section>
 
+        {lista && lista.length > 0 && (
+          <MisDisenos lista={lista} alBorrar={(id) => setLista((l) => l?.filter((d) => d.id !== id) ?? null)} />
+        )}
+
         <section className="proyectos" aria-labelledby="titulo-proyectos">
           <h2 id="titulo-proyectos">Proyectos</h2>
           <ul className="proyectos__lista">
@@ -57,6 +63,13 @@ export function Inicio() {
             })}
           </ul>
         </section>
+
+        {lista && lista.length === 0 && <SinDisenos />}
+
+        <a className="aviso-guia" href={enlaceImprimir} data-testid="enlace-guia">
+          <span className="aviso-guia__titulo">¡Vamos a imprimirlo!</span>
+          <span>Qué hacer con tu archivo cuando lo descargues: la guía paso a paso.</span>
+        </a>
       </main>
 
       <footer className="pie">

@@ -89,16 +89,79 @@ test('llavero completo: personalizar, comprobar proporciones y descargar', async
     else expect(bytes.subarray(0, 2).toString()).toBe('PK');
   }
   await expect(page.getByRole('heading', { name: '¿Y ahora?' })).toBeVisible();
-  const [proyecto] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Guardar mi diseño/ }).click()]);
+  const [proyecto] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar una copia de mi diseño' }).click()]);
   const json = JSON.parse(await readFile((await proyecto.path())!, 'utf8'));
   expect(json.parametros).toMatchObject({ texto: 'Mateo', forma: 'corazon', fuente: 'divertida', ancho: 50 });
   await page.screenshot({ path: info.outputPath('editor-final.png'), fullPage: true });
 
-  // Volver a la portada y regresar conserva el diseño
+  await expect(page.getByRole('link', { name: 'Ver la guía «¡Vamos a imprimirlo!»' })).toBeVisible();
+
+  // Se guarda solo en «Mis diseños» y se puede reabrir desde la portada
+  await expect(page.getByTestId('guardado')).toHaveText('Guardado en Mis diseños', { timeout: 10_000 });
   await page.getByRole('link', { name: 'Proyectos' }).click();
-  await page.getByTestId('proyecto-llavero').click();
+  const mis = page.getByTestId('mis-disenos');
+  await expect(mis.getByRole('link', { name: /Llavero: Mateo/ })).toBeVisible();
+  await expect(mis.locator('img')).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('portada-mis-disenos.png'), fullPage: true });
+  await mis.getByRole('link', { name: /Llavero: Mateo/ }).click();
+  await expect(page).toHaveURL(/#\/diseno\//);
   await page.getByRole('button', { name: 'Texto', exact: true }).click();
   await expect(page.getByLabel('Tu nombre o palabra')).toHaveValue('Mateo');
+  await expect(page.getByTestId('guardado')).toHaveText('Guardado en Mis diseños');
+  // Un proyecto nuevo de llavero empieza en blanco, no con el diseño anterior
+  await page.goto('./#/crear/llavero');
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await expect(page.getByLabel('Tu nombre o palabra')).not.toHaveValue('Mateo');
+  expect(errores).toEqual([]);
+});
+
+test('abrir una copia guardada, archivo erróneo y borrar en dos pasos', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await expect(page.getByText('¿Tienes una copia de un diseño en un archivo?')).toBeVisible();
+  const entrada = page.getByTestId('abrir-archivo');
+
+  await entrada.setInputFiles({ name: 'nota.json', mimeType: 'application/json', buffer: Buffer.from('{"hola":1}') });
+  await expect(page.getByRole('alert')).toHaveText(/no es un diseño de PequeFábrica 3D/);
+
+  const copia = {
+    formato: 'pequefabrica3d-proyecto', version: 1, plantilla: 'iman', versionPlantilla: 1,
+    nombre: 'Imán: Lola', fecha: '2026-12-01T10:00:00.000Z', color: '#12b5a6', parametros: { texto: 'Lola' },
+  };
+  await entrada.setInputFiles({ name: 'iman-lola.pf3d.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copia)) });
+  await expect(page).toHaveURL(/#\/diseno\//);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi imán para la nevera');
+  await esperarModelo(page);
+  await page.getByRole('link', { name: 'Proyectos' }).click();
+
+  const mis = page.getByTestId('mis-disenos');
+  await expect(mis.getByRole('link', { name: /Imán: Lola/ })).toBeVisible();
+  await mis.getByRole('button', { name: 'Borrar Imán: Lola' }).click();
+  await mis.getByRole('button', { name: 'No' }).click();
+  await expect(mis.getByRole('link', { name: /Imán: Lola/ })).toBeVisible();
+  await mis.getByRole('button', { name: 'Borrar Imán: Lola' }).click();
+  await mis.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByTestId('mis-disenos')).toHaveCount(0);
+  await expect(page.getByText('¿Tienes una copia de un diseño en un archivo?')).toBeVisible();
+
+  await page.goto('./#/diseno/no-existe');
+  await expect(page.getByRole('heading', { name: 'No encontramos este diseño' })).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+test('guía «¡Vamos a imprimirlo!»', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await page.getByTestId('enlace-guia').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¡Vamos a imprimirlo!');
+  await expect(page.getByTestId('pasos-impresion').locator(':scope > li')).toHaveCount(6);
+  for (const p of ['Ultimaker Cura', 'PrusaSlicer', 'Bambu Studio', 'OrcaSlicer']) {
+    await expect(page.getByRole('heading', { name: p, level: 3 })).toBeVisible();
+  }
+  await expect(page).toHaveTitle(/¡Vamos a imprimirlo!/);
+  await page.screenshot({ path: info.outputPath('guia.png'), fullPage: true });
+  await page.getByRole('link', { name: 'Portada' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
   expect(errores).toEqual([]);
 });
 

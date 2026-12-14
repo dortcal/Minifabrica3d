@@ -28,6 +28,8 @@ export interface Plantilla<P extends object> {
   /** Versión del esquema de parámetros (para migrar proyectos guardados). */
   version: number;
   nombre: string;
+  /** Nombre breve para listas (p. ej. «Llavero»). */
+  nombreCorto: string;
   descripcion: string;
   valoresIniciales: P;
   campos: Campo<P>[];

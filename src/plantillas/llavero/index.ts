@@ -30,6 +30,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
   id: 'llavero',
   version: 1,
   nombre: 'Mi llavero',
+  nombreCorto: 'Llavero',
   descripcion: 'Un llavero con tu nombre y un agujero para la anilla.',
   valoresIniciales: {
     forma: 'rectangulo', ancho: 60, alto: 22, grosor: 3,

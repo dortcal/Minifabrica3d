@@ -51,6 +51,12 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
   - Ruta desconocida.
 - Capturas revisadas a mano en las dos resoluciones.
 
+## 4c. Resultado de las tareas 8-9 (guardar y guía, 14/12/2026)
+
+- Vitest (`tests/disenos.test.ts`): guardar normaliza los parámetros, conserva la fecha de creación, ordena por fecha, límite de 60, importar crea un id nuevo y rechaza archivos ajenos o miniaturas que no son imágenes.
+- Playwright: el llavero se guarda solo, aparece en «Mis diseños» con miniatura, se reabre con «Mateo» y un llavero nuevo empieza en blanco; abrir un `.pf3d.json` válido y uno erróneo (aviso en español); borrar en dos pasos («No» lo conserva); diseño inexistente; guía con 6 pasos y 4 programas.
+- 14/14 pruebas e2e en ordenador y tableta; capturas revisadas.
+
 ## 5. Criterios para dar una funcionalidad por terminada
 
 No basta con que aparezca en pantalla: debe tener prueba automática (o justificación de por qué no), funcionar en Chromium y WebKit, y no producir errores en consola.
