@@ -40,6 +40,17 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Playwright (Chrome 160, ordenador 1366×800 y tablet 820×1180): **6/6**. Genera, actualiza al escribir, descarga STL/3MF/JSON reales y los verifica, vista inferior del imán, bloqueo si el imán no cabe, placa de dos líneas, sin errores de consola.
 - Tiempo de regeneración medido en navegador: 30–110 ms.
 
+## 4b. Resultado de las tareas 4-5 (portada y editor, 14/12/2026)
+
+- Vitest: proporciones de cada forma comparadas con su perfil real, `aplicarCambio` (forma fija, forma libre, rangos) y miniaturas sin fugas de memoria WASM.
+- Playwright (`e2e/app.spec.ts`, ordenador 1366×800 y tableta 820×1180):
+  - Portada: 6 tarjetas, 3 disponibles, sin cargar WASM.
+  - Llavero completo: forma, texto, tipo de letra, tamaño proporcional, color, descargas 3MF/STL/proyecto y vuelta a la portada sin perder el diseño.
+  - Imán: vista inferior y bloqueo cuando el imán no cabe.
+  - Placa con dos líneas.
+  - Ruta desconocida.
+- Capturas revisadas a mano en las dos resoluciones.
+
 ## 5. Criterios para dar una funcionalidad por terminada
 
 No basta con que aparezca en pantalla: debe tener prueba automática (o justificación de por qué no), funcionar en Chromium y WebKit, y no producir errores en consola.

@@ -1,0 +1,19 @@
+/** Tarjetas de la portada. `plantilla` enlaza con el registro; sin ella, el proyecto está en camino. */
+export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'medalla' | 'figuras' | 'mas';
+
+export interface ProyectoPortada {
+  id: IdIlustracion;
+  titulo: string;
+  frase: string;
+  color: string;
+  plantilla?: string;
+}
+
+export const PROYECTOS: ProyectoPortada[] = [
+  { id: 'llavero', titulo: 'Llavero', frase: 'Con tu nombre y un agujero para la anilla.', color: 'var(--naranja)', plantilla: 'llavero' },
+  { id: 'iman', titulo: 'Imán para la nevera', frase: 'Con un hueco detrás para pegar el imán.', color: 'var(--turquesa)', plantilla: 'iman' },
+  { id: 'placa', titulo: 'Placa con nombre', frase: 'Para la puerta de tu cuarto o de la clase.', color: 'var(--azul)', plantilla: 'placa' },
+  { id: 'medalla', titulo: 'Medallas y fichas', frase: 'Para juegos, premios y torneos.', color: 'var(--amarillo)' },
+  { id: 'figuras', titulo: 'Figuras', frase: 'Cubos, cilindros y esferas para combinar.', color: 'var(--rosa)' },
+  { id: 'mas', titulo: 'Y mucho más', frase: 'Marcapáginas, letras gigantes, sellos…', color: 'var(--violeta)' },
+];

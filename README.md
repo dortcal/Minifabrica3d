@@ -2,7 +2,7 @@
 
 Taller digital para que alumnado de 10 a 12 años diseñe objetos sencillos (llaveros, imanes, placas…) y los descargue listos para imprimir en 3D. Funciona en el navegador, sin cuentas ni servidores; nada sale del dispositivo.
 
-> Estado: **motor geométrico v1 terminado** (llavero, imán y placa generan STL/3MF validados en PrusaSlicer). La interfaz para el alumnado es la siguiente fase; de momento hay un banco de pruebas técnico.
+> Estado: **portada y editor por pasos funcionando** para llavero, imán y placa, con visor 3D, comprobación de fabricabilidad y descarga STL/3MF validada en PrusaSlicer. Identidad visual en `docs/DESIGN.md`.
 
 ## Cómo funciona (para el alumnado)
 1. Elige qué quieres fabricar. 2. Personalízalo (forma, nombre, decoración, medidas). 3. Míralo en 3D desde todos los lados. 4. Comprueba que se puede imprimir. 5. Descárgalo (3MF o STL). 6. Ábrelo en el laminador del centro (Cura, PrusaSlicer, Bambu Studio, OrcaSlicer…).
@@ -18,7 +18,7 @@ React + Vite + TypeScript · Three.js (visor) · manifold-3d (sólidos y boolean
 
 ```bash
 npm install
-npm run dev          # banco de pruebas en http://localhost:5173
+npm run dev          # aplicación en http://localhost:5173
 npm test             # pruebas del motor (Vitest)
 npm run e2e          # pruebas en navegador (Playwright)
 npm run validar      # genera los modelos de referencia y los valida con trimesh + lib3mf

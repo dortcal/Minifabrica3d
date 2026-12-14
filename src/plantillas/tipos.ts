@@ -36,6 +36,17 @@ export interface Plantilla<P extends object> {
   build: (p: P, ctx: ContextoBuild) => Pieza;
   /** Avisos propios de la plantilla (además de las reglas generales). */
   reglas?: (p: P) => Aviso[];
+  /**
+   * Ajustes automáticos cuando el alumno cambia un valor (p. ej. mantener la proporción de un
+   * corazón). Recibe los parámetros ya cambiados y los anteriores; devuelve solo lo que corrige.
+   */
+  alCambiar?: (clave: keyof P & string, p: P, anterior: P) => Partial<P>;
+}
+
+/** Aplica un cambio del alumno: ajustes de la plantilla + normalización (rangos, opciones). */
+export function aplicarCambio<P extends object>(pl: Plantilla<P>, actual: P, clave: keyof P & string, valor: unknown): P {
+  const cambiado = { ...actual, [clave]: valor } as P;
+  return normalizarParametros(pl, { ...cambiado, ...pl.alCambiar?.(clave, cambiado, actual) });
 }
 
 /** Ajusta cada número a su rango y repara valores no válidos (NaN, tipos incorrectos). */

@@ -121,3 +121,17 @@ Los dibujos (corazón, estrella, rayo, luna, flor, balón) se generan por códig
 ## ADR-13. Publicación solo manual (tarea 3)
 
 El flujo `pages.yml` solo se ejecuta a mano (`workflow_dispatch`). Así nunca se publica nada sin decisión explícita del docente, y el repositorio puede seguir siendo privado mientras se desarrolla.
+
+## ADR-14. Editor por pasos generado desde la plantilla (tarea 5)
+
+**Decisión.** El editor no conoce ninguna plantilla. Los pasos son los `grupo` de sus campos, y los controles salen del tipo de cada campo. Las reglas propias de un proyecto, como mantener la proporción del corazón, viven en la plantilla con el gancho opcional `alCambiar`. `aplicarCambio()` une ese ajuste con la normalización de rangos, y la interfaz solo guarda parámetros válidos.
+
+**Motivo.** Así se puede añadir un proyecto sin tocar el editor (principio de la sección 13 de las instrucciones). Además, la lógica que decide la forma de la pieza se puede probar sin navegador (`tests/proporciones.test.ts`).
+
+## ADR-15. Miniaturas calculadas por el motor (tarea 5)
+
+Las tarjetas de formas y dibujos se dibujan con los contornos que devuelve el propio kit en el worker, no con SVG hechos a mano. Lo que el alumno elige es exactamente lo que se fabrica, y una forma nueva aparece en el selector sin dibujarla dos veces.
+
+## ADR-16. Portada ligera y editor bajo demanda (tarea 5)
+
+El editor (Three.js, worker y WASM) se carga con `React.lazy` al abrir un proyecto. La portada ocupa unos 76 KB comprimidos y abre rápido en los ordenadores del centro. Una prueba e2e comprueba que la portada no descarga el `.wasm`.

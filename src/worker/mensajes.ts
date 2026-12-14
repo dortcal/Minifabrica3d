@@ -1,12 +1,15 @@
 /** Protocolo tipado entre la interfaz y el worker de geometría. */
+import type { Miniaturas } from '../motor/miniaturas';
 import type { Informe } from '../motor/tipos';
 
 export type Peticion =
   | { tipo: 'procesar'; id: number; plantilla: string; parametros: Record<string, unknown> }
-  | { tipo: 'exportar'; id: number; formato: 'stl' | '3mf'; nombre: string; color?: string };
+  | { tipo: 'exportar'; id: number; formato: 'stl' | '3mf'; nombre: string; color?: string }
+  | { tipo: 'miniaturas'; id: number };
 
 export type Respuesta =
   | { tipo: 'listo' }
   | { tipo: 'resultado'; id: number; parametros: Record<string, unknown>; posiciones: Float32Array; indices: Uint32Array; informe: Informe; milisegundos: number }
   | { tipo: 'archivo'; id: number; bytes: Uint8Array; mime: string; extension: string }
+  | { tipo: 'miniaturas'; id: number; miniaturas: Miniaturas }
   | { tipo: 'error'; id: number; mensaje: string };

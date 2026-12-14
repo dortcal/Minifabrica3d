@@ -1,0 +1,125 @@
+/** Controles grandes y táctiles generados a partir de los `campos` de cada plantilla. */
+import { useId, type ReactNode } from 'react';
+import type { Miniaturas, Poligonos } from '../../motor/miniaturas';
+import type { Campo, Rango } from '../../plantillas/tipos';
+import { decimalesDePaso, mm } from './textos';
+
+type Params = Record<string, unknown>;
+
+export function Miniatura({ poligonos, etiqueta }: { poligonos?: Poligonos; etiqueta?: string }) {
+  if (!poligonos) return <span className="miniatura miniatura--cargando" aria-hidden="true" />;
+  if (poligonos.length === 0) {
+    return <svg className="miniatura" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" strokeWidth="1" opacity=".4" /></svg>;
+  }
+  const xs = poligonos.flat().map((p) => p[0]);
+  const ys = poligonos.flat().map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const m = Math.max(x1 - x0, y1 - y0) * 0.06;
+  const d = poligonos.map((pol) => `M${pol.map(([x, y]) => `${x},${-y}`).join('L')}Z`).join('');
+  return (
+    <svg className="miniatura" viewBox={`${x0 - m} ${-y1 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}`} aria-hidden={etiqueta ? undefined : true} role={etiqueta ? 'img' : undefined} aria-label={etiqueta}>
+      <path d={d} fillRule="evenodd" fill="currentColor" />
+    </svg>
+  );
+}
+
+const FAMILIA_FUENTE: Record<string, string> = {
+  redonda: "'Fredoka', sans-serif",
+  divertida: "'Baloo 2', sans-serif",
+  clara: "'Atkinson Hyperlegible', sans-serif",
+};
+
+function DibujoAcabado({ valor }: { valor: string }) {
+  // Corte de la pieza visto de lado: letras por encima o metidas dentro.
+  return (
+    <svg className="miniatura miniatura--ancha" viewBox="0 0 60 30" aria-hidden="true">
+      {valor === 'relieve'
+        ? <><rect x="4" y="16" width="52" height="10" rx="2" fill="currentColor" opacity=".45" /><rect x="16" y="8" width="8" height="9" fill="currentColor" /><rect x="30" y="8" width="8" height="9" fill="currentColor" /></>
+        : <path d="M4 12h12v6h8v-6h6v6h8v-6h18v14H4z" fill="currentColor" />}
+    </svg>
+  );
+}
+
+function visualOpcion(clave: string, valor: string, miniaturas: Miniaturas | null): ReactNode {
+  if (clave === 'forma') return <Miniatura poligonos={miniaturas?.formas[valor as keyof Miniaturas['formas']]} />;
+  if (clave === 'icono') return <Miniatura poligonos={miniaturas?.iconos[valor as keyof Miniaturas['iconos']]} />;
+  if (clave === 'fuente') return <span className="muestra-fuente" style={{ fontFamily: FAMILIA_FUENTE[valor] }} aria-hidden="true">Abc</span>;
+  if (clave === 'acabado') return <DibujoAcabado valor={valor} />;
+  return null;
+}
+
+interface PropsCampo {
+  campo: Campo<Params>;
+  valor: unknown;
+  rango?: Rango;
+  miniaturas: Miniaturas | null;
+  onCambio: (valor: unknown) => void;
+}
+
+export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCampo) {
+  const id = useId();
+  switch (campo.tipo) {
+    case 'opcion': {
+      const conDibujo = ['forma', 'icono', 'fuente', 'acabado'].includes(campo.clave);
+      return (
+        <fieldset className="control">
+          <legend className="control__etiqueta">{campo.etiqueta}</legend>
+          <div className={conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
+            {campo.opciones.map((o) => (
+              <label key={o.valor} className="opcion">
+                <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
+                <span className="opcion__caja">
+                  {visualOpcion(campo.clave, o.valor, miniaturas)}
+                  <span className="opcion__nombre">{o.etiqueta}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      );
+    }
+    case 'numero': {
+      const n = Number(valor);
+      const min = rango?.min ?? 0;
+      const max = rango?.max ?? 100;
+      const dec = decimalesDePaso(campo.paso);
+      const redondear = (v: number) => Number((Math.round(v / campo.paso) * campo.paso).toFixed(dec + 1));
+      return (
+        <div className="control">
+          <div className="control__cabecera">
+            <label className="control__etiqueta" htmlFor={id}>{campo.etiqueta}</label>
+            <output className="control__valor" htmlFor={id}>{mm(n, dec)}</output>
+          </div>
+          <div className="deslizador">
+            <button type="button" className="boton-redondo" aria-label={`Menos: ${campo.etiqueta}`} disabled={n <= min} onClick={() => onCambio(Math.max(min, redondear(n - campo.paso)))}>−</button>
+            <input id={id} type="range" min={min} max={max} step={campo.paso} value={n} onChange={(e) => onCambio(Number(e.target.value))} />
+            <button type="button" className="boton-redondo" aria-label={`Más: ${campo.etiqueta}`} disabled={n >= max} onClick={() => onCambio(Math.min(max, redondear(n + campo.paso)))}>+</button>
+          </div>
+        </div>
+      );
+    }
+    case 'texto': {
+      const s = String(valor);
+      return (
+        <div className="control">
+          <div className="control__cabecera">
+            <label className="control__etiqueta" htmlFor={id}>{campo.etiqueta}</label>
+            <span className="control__contador">{s.length} de {campo.maxLongitud}</span>
+          </div>
+          {campo.multilinea
+            ? <textarea id={id} className="entrada-texto" rows={2} maxLength={campo.maxLongitud} value={s} onChange={(e) => onCambio(e.target.value)} spellCheck={false} />
+            : <input id={id} className="entrada-texto" type="text" maxLength={campo.maxLongitud} value={s} onChange={(e) => onCambio(e.target.value)} spellCheck={false} autoComplete="off" />}
+          {campo.multilinea && <p className="control__ayuda">Pulsa Intro para escribir en otra línea.</p>}
+        </div>
+      );
+    }
+    case 'interruptor':
+      return (
+        <label className="control interruptor">
+          <input type="checkbox" role="switch" checked={Boolean(valor)} onChange={(e) => onCambio(e.target.checked)} />
+          <span className="interruptor__pista" aria-hidden="true" />
+          <span className="control__etiqueta">{campo.etiqueta}</span>
+        </label>
+      );
+  }
+}

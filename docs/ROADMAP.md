@@ -7,8 +7,8 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 1 | Auditoría de viabilidad y arquitectura | ALTO | Decisiones justificadas + prueba de concepto validada en laminador | ✅ 14/12/2026 |
 | 2 | Andamiaje del repositorio: Vite + React + TS estricto, oxlint, Vitest, Playwright, CI, Pages (sin publicar) | MEDIO | `npm run build/test` en verde en CI | ✅ 14/12/2026 |
 | 3 | **Motor geométrico v1** en worker: kit (formas, texto, agujero, alojamiento), STL, 3MF, validador, tests con modelos de referencia | ALTO | Tests geométricos + archivos de prueba que abren en PrusaSlicer | ✅ 14/12/2026 (geometría de llavero, imán y placa incluida) |
-| 4 | Propuesta visual: identidad, portada con 6 tarjetas ilustradas, maqueta del editor (ordenador y tablet) | MEDIO | Prototipo navegable revisado por el docente | ⏳ |
-| 5 | Editor genérico + Visor 3D (órbita, zoom, vista inicial, cotas, cara inferior) | MEDIO | Controles declarativos funcionando con 1 plantilla | ⏳ |
+| 4 | Propuesta visual: identidad, portada con 6 tarjetas ilustradas, maqueta del editor (ordenador y tablet) | MEDIO | Prototipo navegable revisado por el docente | ✅ 14/12/2026 (pendiente de revisión docente) — `docs/DESIGN.md` |
+| 5 | Editor genérico + Visor 3D (órbita, zoom, vista inicial, cotas, cara inferior) | MEDIO | Controles declarativos funcionando con 1 plantilla | ✅ 14/12/2026 (funciona con las 3 plantillas) |
 | 6 | **Plantilla piloto: Llavero** (formas, texto, fuente, tamaño, icono, posiciones, anilla, grosor, relieve/grabado) | ALTO (geometría) / MEDIO (UI) | Criterio de éxito final con un niño real | ⏳ |
 | 7 | Imán (alojamiento posterior, vista trasera) y Placa con nombre (colgar/fijar) | MEDIO (+ALTO si hay problemas) | Batería de pruebas superada | ⏳ |
 | 8 | «¡Vamos a imprimirlo!»: guía visual Cura / PrusaSlicer / Bambu Studio / OrcaSlicer | MEDIO | Revisada contra versiones actuales de cada laminador | ⏳ |
@@ -21,7 +21,14 @@ Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 
 
 ## Pendientes detectados en la tarea 3 (para las tareas 5-7)
 
-- **Proporciones al cambiar de forma:** un corazón o una estrella estirados a 60 × 22 mm quedan mal. Al elegir la forma, el editor debe proponer medidas proporcionadas (o bloquear la proporción).
+- ~~Proporciones al cambiar de forma~~: resuelto en la tarea 5 (`alCambiar` + `proporciones.ts`).
 - Icono «arriba» en formas estrechas (corazón) sale pequeño: revisar la zona útil por forma.
-- Tamaño del paquete principal (~212 KB comprimido, sobre todo Three.js): dividir en trozos al cargar el editor.
-- Banco de pruebas (`src/app/BancoPruebas.tsx`) es provisional: se sustituirá por la interfaz del alumnado.
+- ~~Tamaño del paquete principal~~: la portada pesa 76 KB comprimidos; el editor (Three.js) se descarga aparte (144 KB).
+- ~~Banco de pruebas provisional~~: sustituido por la portada y el editor.
+
+## Pendientes detectados en las tareas 4-5
+
+- Revisión del diseño por el docente y prueba con alumnado (criterio de éxito final).
+- Cotas dibujadas dentro del visor 3D (ahora las medidas se muestran en el panel «Comprobar»).
+- El borrador se conserva mientras la pestaña está abierta; guardarlo en el navegador (IndexedDB) y abrir un `.mf3d.json` es la tarea 9.
+- Los avisos del motor pueden ser varios a la vez (p. ej. imán + letras finas); valorar agruparlos y ofrecer «Arreglarlo por mí» cuando la corrección sea automática.

@@ -2,6 +2,7 @@
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
 import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
 export interface ParamsLlavero {
@@ -60,6 +61,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
     diametroAgujero: { min: 3, max: 8 },
   }),
+  alCambiar: (clave, p, anterior) => ajustarProporcion(clave, p, anterior, llavero.valoresIniciales),
   fuentesNecesarias: (p) => [p.fuente],
   build(p, { kit, fuente }) {
     let contorno = kit.formaBase(p.forma, p.ancho, p.alto);

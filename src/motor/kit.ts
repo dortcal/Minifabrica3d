@@ -8,11 +8,8 @@ import { seguir } from './memoria';
 import type { Fuente } from './fuentes';
 import type { Contorno, Vec2 } from './tipos';
 
-export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube'] as const;
-export type Forma = (typeof FORMAS)[number];
-
-export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon'] as const;
-export type Icono = (typeof ICONOS)[number];
+import type { Forma, Icono } from './formas';
+export { FORMAS, ICONOS, type Forma, type Icono } from './formas';
 
 const SOLAPE = 0.02; // solape vertical para que relieves y base formen un único sólido
 const SEG = 64;      // segmentos por círculo completo
@@ -89,12 +86,21 @@ export class Kit {
     switch (forma) {
       case 'rectangulo': return this.rectanguloRedondeado(ancho, alto, radioEsquina);
       case 'capsula': return this.rectanguloRedondeado(ancho, alto, Math.min(ancho, alto) / 2);
-      case 'circulo': return this.encajarExacto(this.circulo(50), ancho, alto);
-      case 'corazon': return this.encajarExacto(this.perfilCorazon(), ancho, alto);
-      case 'estrella': return this.encajarExacto(this.perfilEstrella(5, 0.5).offset(2.5, 'Round', 2, SEG), ancho, alto);
-      case 'hexagono': return this.encajarExacto(this.poligonoRegular(6).offset(3, 'Round', 2, SEG), ancho, alto);
-      case 'escudo': return this.encajarExacto(this.perfilEscudo(), ancho, alto);
-      case 'nube': return this.encajarExacto(this.perfilNube(), ancho, alto);
+      default: return this.encajarExacto(this.perfilForma(forma), ancho, alto);
+    }
+  }
+
+  /** Perfil de una forma sin estirar, en su proporción natural (ver PROPORCION_NATURAL). */
+  perfilForma(forma: Forma): CrossSection {
+    switch (forma) {
+      case 'rectangulo': return this.rectanguloRedondeado(80, 50, 6);
+      case 'capsula': return this.rectanguloRedondeado(90, 40, 20);
+      case 'circulo': return this.circulo(50);
+      case 'corazon': return this.perfilCorazon();
+      case 'estrella': return this.perfilEstrella(5, 0.5).offset(2.5, 'Round', 2, SEG);
+      case 'hexagono': return this.poligonoRegular(6).offset(3, 'Round', 2, SEG);
+      case 'escudo': return this.perfilEscudo();
+      case 'nube': return this.perfilNube();
     }
   }
 

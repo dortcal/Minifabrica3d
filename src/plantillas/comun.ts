@@ -82,7 +82,7 @@ export function componerCara(kit: Kit, o: OpcionesCara): Cara {
     if (escala < 0.98 && !perfil.isEmpty()) {
       avisos.push({
         codigo: 'TXT_REDUCIDO', gravedad: 'info',
-        mensaje: `Tu texto no cabía y lo hemos hecho un poco más pequeño (letras de ${alturaLetraReal.toFixed(1)} mm).`,
+        mensaje: `Tu texto no cabía y lo hemos hecho un poco más pequeño (letras de ${alturaLetraReal.toFixed(1).replace(".", ",")} mm).`,
       });
     }
     texto = perfil.translate([cajaTexto.cx, cajaTexto.cy]);

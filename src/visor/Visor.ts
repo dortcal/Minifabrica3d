@@ -98,6 +98,16 @@ export class Visor {
     this.dibujar();
   }
 
+  /** Vista cenital: el diseño visto desde arriba, como un dibujo. */
+  vistaSuperior() {
+    const caja = this.malla?.geometry.boundingBox;
+    const tam = caja ? Math.max(caja.max.x - caja.min.x, caja.max.y - caja.min.y, 20) : 60;
+    this.camara.position.set(0, tam * 2.2, 0.001);
+    this.controles.target.set(0, 0, 0);
+    this.controles.update();
+    this.dibujar();
+  }
+
   private ajustarTamano() {
     const { clientWidth: w, clientHeight: h } = this.contenedor;
     if (!w || !h) return;

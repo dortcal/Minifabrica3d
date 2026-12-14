@@ -1,0 +1,23 @@
+/**
+ * Catálogo de formas e iconos (datos puros, sin WASM): lo usan el motor y también la interfaz.
+ */
+export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube'] as const;
+export type Forma = (typeof FORMAS)[number];
+
+export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon'] as const;
+export type Icono = (typeof ICONOS)[number];
+
+/**
+ * Relación ancho / alto con la que cada forma se ve bien (medida sobre su perfil sin estirar;
+ * una prueba comprueba que coincide). `null` = la forma admite cualquier proporción.
+ */
+export const PROPORCION_NATURAL: Record<Forma, number | null> = {
+  rectangulo: null,
+  capsula: null,
+  circulo: 1,
+  corazon: 1.106,
+  estrella: 1.049,
+  hexagono: 0.874,
+  escudo: 0.912,
+  nube: 1.569,
+};

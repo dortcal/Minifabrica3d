@@ -2,6 +2,7 @@
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
 import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
 /** Imanes de neodimio de disco habituales en el mercado: diámetro × altura (mm). */
@@ -82,6 +83,7 @@ export const iman: Plantilla<ParamsIman> = {
       holgura: { min: 0.1, max: 0.6 },
     };
   },
+  alCambiar: (clave, p, anterior) => ajustarProporcion(clave, p, anterior, iman.valoresIniciales),
   fuentesNecesarias: (p) => [p.fuente],
   reglas: (p) => p.forma === 'estrella'
     ? [{ codigo: 'IMAN_FORMA', gravedad: 'info', mensaje: 'En la estrella el hueco del imán va en el centro, que es la parte más ancha.' }]

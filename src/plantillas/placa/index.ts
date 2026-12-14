@@ -2,6 +2,7 @@
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
 import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
 export interface ParamsPlaca {
@@ -60,6 +61,7 @@ export const placa: Plantilla<ParamsPlaca> = {
     alturaLetra: { min: 6, max: Math.max(6, Math.round(p.alto * 0.7)) },
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
   }),
+  alCambiar: (clave, p, anterior) => ajustarProporcion(clave, p, anterior, placa.valoresIniciales),
   fuentesNecesarias: (p) => [p.fuente],
   build(p, { kit, fuente }) {
     let contorno = kit.formaBase(p.forma, p.ancho, p.alto);

@@ -1,4 +1,5 @@
 /** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
+import type { Miniaturas } from '../motor/miniaturas';
 import type { Informe, Malla } from '../motor/tipos';
 import type { Peticion, Respuesta } from './mensajes';
 
@@ -54,6 +55,15 @@ export class ClienteMotor {
     const r = await this.enviar({ tipo: 'exportar', formato, nombre, color });
     if (r.tipo !== 'archivo') throw new Error('Respuesta inesperada del motor');
     return new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: r.mime });
+  }
+
+  private cacheMiniaturas: Promise<Miniaturas> | null = null;
+  /** Contornos de formas e iconos para las tarjetas (se calculan una sola vez). */
+  miniaturas(): Promise<Miniaturas> {
+    return (this.cacheMiniaturas ??= this.enviar({ tipo: 'miniaturas' }).then((r) => {
+      if (r.tipo !== 'miniaturas') throw new Error('Respuesta inesperada del motor');
+      return r.miniaturas;
+    }));
   }
 
   terminar() { this.worker.terminate(); }

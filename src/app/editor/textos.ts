@@ -1,0 +1,36 @@
+/** Textos de la interfaz del editor: nombres de los pasos, consejos y formato de números. */
+import type { GrupoId } from '../../plantillas/tipos';
+
+export const NOMBRE_PASO: Record<GrupoId, string> = {
+  forma: 'Forma',
+  texto: 'Texto',
+  decoracion: 'Dibujo',
+  medidas: 'Tamaño',
+  acabado: 'Letras',
+  iman: 'Imán',
+  fijacion: 'Colgar',
+};
+
+export const CONSEJO: Record<GrupoId, string> = {
+  forma: 'El corazón, la estrella y la nube guardan su forma: si cambias el largo, el alto cambia solo.',
+  texto: 'Las palabras cortas se leen mejor. Si no caben, las letras se hacen más pequeñas solas.',
+  decoracion: 'Un dibujo sencillo sale mejor en la impresora que uno con muchos detalles.',
+  medidas: 'Más grueso es más fuerte, pero tarda más en imprimirse.',
+  acabado: 'Las letras que sobresalen se notan con el dedo. Las hundidas parecen grabadas.',
+  iman: 'Mide tu imán con una regla antes de elegirlo. La holgura deja un poquito de sitio para que entre.',
+  fijacion: 'Para colgarla en un clavo, elige el agujero de arriba. Para atornillarla, los dos agujeros.',
+};
+
+const formato = (decimales: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+
+export const decimalesDePaso = (paso: number) => (paso >= 1 ? 0 : paso >= 0.1 ? 1 : 2);
+export const mm = (valor: number, decimales = 1) => `${formato(decimales).format(valor)} mm`;
+
+/** Comparación con objetos conocidos para que el tamaño se entienda (medidas aproximadas). */
+export function comparaTamano(mayorMm: number): string {
+  if (mayorMm <= 30) return 'más o menos como una moneda de 2 euros';
+  if (mayorMm <= 60) return 'más o menos como una goma de borrar';
+  if (mayorMm <= 95) return 'más o menos como una tarjeta';
+  if (mayorMm <= 160) return 'más o menos como un móvil';
+  return 'más grande que un móvil';
+}

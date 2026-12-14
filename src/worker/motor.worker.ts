@@ -9,6 +9,7 @@ import divertida from '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff?u
 import clara from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff?url';
 import { cargarFuente, type FuenteId } from '../motor/fuentes';
 import { iniciarManifold } from '../motor/manifold';
+import { miniaturas } from '../motor/miniaturas';
 import { procesar } from '../motor/procesar';
 import type { Malla } from '../motor/tipos';
 import { PLANTILLAS } from '../plantillas/registro';
@@ -44,6 +45,8 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       const bytes = p.formato === 'stl' ? aSTLBinario(ultimaMalla, p.nombre) : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
       responder({ tipo: 'archivo', id: p.id, bytes, extension: p.formato,
         mime: p.formato === 'stl' ? 'model/stl' : 'model/3mf' }, [bytes.buffer]);
+    } else if (p.tipo === 'miniaturas') {
+      responder({ tipo: 'miniaturas', id: p.id, miniaturas: miniaturas(await wasm) });
     }
   } catch (err) {
     responder({ tipo: 'error', id: p.id, mensaje: err instanceof Error ? err.message : String(err) });
