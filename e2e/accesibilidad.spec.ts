@@ -154,7 +154,9 @@ test('la versión publicada tiene política de seguridad y no la incumple', asyn
   const violaciones: string[] = [];
   page.on('console', (m) => { if (/Content.Security.Policy|Refused to/i.test(m.text())) violaciones.push(m.text()); });
   const peticiones: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4173/') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) peticiones.push(r.url()); });
+  // Mismo origen que la web probada (sirve también con la ruta /minifabrica3d/ de GitHub Pages).
+  const origen = new URL(test.info().project.use.baseURL ?? 'http://localhost:4173/').origin;
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== origen && u.protocol !== 'data:' && u.protocol !== 'blob:') peticiones.push(r.url()); });
   await page.goto('./');
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').count()).toBe(1);
   await page.goto('./#/crear/iman');
