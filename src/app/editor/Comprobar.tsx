@@ -137,6 +137,7 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
             <li>Abre el archivo en el programa de impresión de tu clase (Cura, PrusaSlicer, Bambu Studio u OrcaSlicer).</li>
             <li>Elige la impresora y el material que te diga tu profe.</li>
             {color2 !== null && <li>Dos colores: la base va con el filamento 1 y las letras y dibujos con el 2. Si el programa pregunta si es un objeto con varias partes, contesta que sí.</li>}
+            {color2 !== null && <li>El programa no sabe qué colores hay en la impresora: pulsa el cuadradito de color del filamento 1 y del 2 y elige los de verdad.</li>}
             <li>Pide que lo revisen antes de imprimir.</li>
             {piezas.map((p, i) => <li key={i}>Al terminar, mete en el hueco de atrás un imán redondo de {mm(p.diametro, p.diametro % 1 ? 1 : 0)} × {mm(p.grosor, p.grosor % 1 ? 1 : 0)}.</li>)}
           </ol>

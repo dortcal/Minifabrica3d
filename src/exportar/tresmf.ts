@@ -8,7 +8,10 @@
  * A dos colores (a3MFDosColores) el modelo lleva dos cuerpos (base y decoración), cada uno con su
  * color, agrupados en un único objeto con <components>. Así lo entiende cada laminador:
  * - Bambu Studio y OrcaSlicer: un objeto con dos partes. Además leen Metadata/model_settings.config,
- *   donde se asigna el filamento 1 a la base y el 2 a la decoración.
+ *   donde se asigna el filamento 1 a la base y el 2 a la decoración. El COLOR de cada filamento no se
+ *   puede fijar desde aquí: sin Metadata/project_settings.config (que cambiaría la impresora y los
+ *   perfiles del aula) OrcaSlicer crea el filamento 2 con un color automático parecido al 1.
+ *   Por eso el nombre de cada parte lleva su número de filamento y la app pide elegir los colores.
  * - PrusaSlicer: carga las dos partes y pregunta si son «un objeto con varias partes»; al decir que sí,
  *   numera los extrusores 1 y 2 en ese orden.
  * - Cura: un grupo con dos piezas; se elige el extrusor de cada una.
@@ -75,8 +78,8 @@ export function a3MF(malla: Malla, opciones: { nombre?: string; color?: string }
   </object>`, '<item objectid="2"/>'));
 }
 
-export const NOMBRE_PARTE_BASE = 'Base';
-export const NOMBRE_PARTE_DETALLE = 'Letras y dibujos';
+export const NOMBRE_PARTE_BASE = 'Base · filamento 1';
+export const NOMBRE_PARTE_DETALLE = 'Letras y dibujos · filamento 2';
 
 /** 3MF a dos colores: un objeto con dos partes (base = filamento 1, decoración = filamento 2). */
 export function a3MFDosColores(partes: PartesColor, opciones: { nombre?: string; color?: string; color2?: string } = {}): Uint8Array {

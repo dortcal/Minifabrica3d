@@ -118,8 +118,8 @@ describe('3MF a dos colores', () => {
     const vertices = (r.partes!.base.posiciones.length + r.partes!.detalle.posiciones.length) / 3;
     expect(xml.match(/<vertex /g)!.length).toBe(vertices);
     const ajustes = strFromU8(archivos['Metadata/model_settings.config']);
-    expect(ajustes).toMatch(/<part id="2"[^>]*>\s*<metadata key="name" value="Base"\/>\s*<metadata key="extruder" value="1"\/>/);
-    expect(ajustes).toMatch(/<part id="3"[^>]*>\s*<metadata key="name" value="Letras y dibujos"\/>\s*<metadata key="extruder" value="2"\/>/);
+    expect(ajustes).toMatch(/<part id="2"[^>]*>\s*<metadata key="name" value="Base · filamento 1"\/>\s*<metadata key="extruder" value="1"\/>/);
+    expect(ajustes).toMatch(/<part id="3"[^>]*>\s*<metadata key="name" value="Letras y dibujos · filamento 2"\/>\s*<metadata key="extruder" value="2"\/>/);
     expect(strFromU8(archivos['[Content_Types].xml'])).toContain('Extension="config"');
   });
 });
