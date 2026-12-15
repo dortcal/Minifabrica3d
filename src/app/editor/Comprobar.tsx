@@ -28,11 +28,14 @@ interface Props {
   error: string | null;
   color: string;
   onColor: (hex: string) => void;
+  /** Color de la decoración; null = diseño de un solo color. */
+  color2: string | null;
+  onColor2: (hex: string | null) => void;
   onDescargar: (formato: 'stl' | '3mf') => Promise<void>;
   onGuardar: () => void;
 }
 
-export function Comprobar({ resultado, calculando, error, color, onColor, onDescargar, onGuardar }: Props) {
+export function Comprobar({ resultado, calculando, error, color, onColor, color2, onColor2, onDescargar, onGuardar }: Props) {
   const [descargado, setDescargado] = useState(false);
   const informe = resultado?.informe;
   const listo = Boolean(informe?.imprimible) && !calculando && !error;
@@ -80,16 +83,24 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
       )}
 
       <fieldset className="colores">
-        <legend>Color del filamento</legend>
-        <div className="colores__lista">
-          {FILAMENTOS.map((f) => (
-            <label key={f.hex} className="color" title={f.nombre}>
-              <input type="radio" name="filamento" value={f.hex} checked={color === f.hex} onChange={() => onColor(f.hex)} />
-              <span className="color__muestra" style={{ background: f.hex }} />
-              <span className="visualmente-oculto">{f.nombre}</span>
-            </label>
-          ))}
+        <legend>Colores</legend>
+        <div className="numero-colores" role="radiogroup" aria-label="¿Cuántos colores?">
+          <label className="numero-colores__opcion">
+            <input type="radio" name="numero-colores" checked={color2 === null} onChange={() => onColor2(null)} />
+            <span>Un color</span>
+          </label>
+          <label className="numero-colores__opcion">
+            <input type="radio" name="numero-colores" checked={color2 !== null} onChange={() => onColor2(segundoPorDefecto(color))} />
+            <span>Dos colores</span>
+          </label>
         </div>
+        <Paleta nombre="filamento" titulo={color2 === null ? 'Color de la pieza' : 'Color de la base'} valor={color} onCambio={onColor} />
+        {color2 !== null && (
+          <>
+            <Paleta nombre="filamento2" titulo="Color de las letras y dibujos" valor={color2} onCambio={onColor2} />
+            <ConsejoDosColores informe={informe} igual={color2 === color} />
+          </>
+        )}
         <p className="colores__nota">El color real depende del filamento que tenga la impresora.</p>
       </fieldset>
 
@@ -101,7 +112,9 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
           Descargar STL
         </button>
         <p className="descargas__nota">
-          <b>3MF</b> guarda las medidas en milímetros y el color. <b>STL</b> lo abren todos los programas, pero sin color.
+          {color2 === null
+            ? <><b>3MF</b> guarda las medidas en milímetros y el color. <b>STL</b> lo abren todos los programas, pero sin color.</>
+            : <><b>3MF</b> guarda las dos partes, cada una con su color. <b>STL</b> es una sola pieza, sin colores.</>}
         </p>
         <button type="button" className="boton boton--suave" disabled={!resultado} onClick={onGuardar}>
           Descargar una copia de mi diseño
@@ -117,6 +130,7 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
           <ol>
             <li>Abre el archivo en el programa de impresión de tu clase (Cura, PrusaSlicer, Bambu Studio u OrcaSlicer).</li>
             <li>Elige la impresora y el material que te diga tu profe.</li>
+            {color2 !== null && <li>Dos colores: la base va con el filamento 1 y las letras y dibujos con el 2. Si el programa pregunta si es un objeto con varias partes, contesta que sí.</li>}
             <li>Pide que lo revisen antes de imprimir.</li>
           </ol>
           <a className="despues__guia" href={enlaceImprimir}>Ver la guía «¡Vamos a imprimirlo!»</a>
@@ -134,5 +148,47 @@ export function Comprobar({ resultado, calculando, error, color, onColor, onDesc
       )}
       <Creditos compacto />
     </section>
+  );
+}
+
+function Paleta({ nombre, titulo, valor, onCambio }: { nombre: string; titulo: string; valor: string; onCambio: (hex: string) => void }) {
+  return (
+    <div className="paleta" role="radiogroup" aria-label={titulo}>
+      <p className="paleta__titulo" aria-hidden="true">{titulo}</p>
+      <div className="colores__lista">
+        {FILAMENTOS.map((f) => (
+          <label key={f.hex} className="color" title={f.nombre}>
+            <input type="radio" name={nombre} value={f.hex} checked={valor === f.hex} onChange={() => onCambio(f.hex)} />
+            <span className="color__muestra" style={{ background: f.hex }} />
+            <span className="visualmente-oculto">{f.nombre}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Segundo color inicial: negro, o blanco si la base ya es negra (como en una camiseta de equipo). */
+export function segundoPorDefecto(base: string): string {
+  const negro = FILAMENTOS.find((f) => f.nombre === 'Negro')!.hex;
+  const blanco = FILAMENTOS.find((f) => f.nombre === 'Blanco')!.hex;
+  return base === negro ? blanco : negro;
+}
+
+/** Explica cómo se imprime a dos colores según la impresora que haya en clase. */
+function ConsejoDosColores({ informe, igual }: { informe: ResultadoMotor['informe'] | undefined; igual: boolean }) {
+  const cambio = informe?.dosColores?.alturaCambio;
+  return (
+    <div className="dos-colores" data-testid="dos-colores">
+      {igual && <p>Has elegido el mismo color dos veces: elige otro para que se note la diferencia.</p>}
+      {informe?.dosColores && (
+        <>
+          <p><b>Impresora de varios colores:</b> descarga el 3MF y cada parte saldrá con su filamento.</p>
+          {cambio != null
+            ? <p><b>Impresora de un color:</b> también se puede. Pide a tu profe que pause la impresión para cambiar el filamento a los <b>{mm(cambio, cambio % 1 ? 1 : 0)}</b>, donde empiezan las letras.</p>
+            : <p>Las letras hundidas se rellenan con el segundo color y quedan lisas. Para esto hace falta una impresora de varios colores.</p>}
+        </>
+      )}
+    </div>
   );
 }

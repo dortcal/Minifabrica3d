@@ -53,7 +53,7 @@ jobs:
           python-version: '3.12'
       - name: Instalar validadores
         run: |
-          pip install trimesh lib3mf networkx
+          pip install trimesh lib3mf networkx manifold3d
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends prusa-slicer xvfb
       - name: Validar y laminar

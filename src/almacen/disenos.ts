@@ -14,6 +14,8 @@ export interface Diseno {
   nombre: string;
   parametros: Record<string, unknown>;
   color?: string;
+  /** Color de la decoración: si existe, el diseño es a dos colores. */
+  color2?: string;
   creado: string;
   modificado: string;
   /** Vista previa pequeña (data:image/webp o png). */
@@ -42,9 +44,9 @@ function validar(dato: unknown): Diseno | null {
   const d = dato as Partial<Diseno> | null;
   if (!d || typeof d.id !== 'string') return null;
   try {
-    const p = leerProyecto(JSON.stringify({ formato: 'pequefabrica3d-proyecto', version: 1, plantilla: d.plantilla, nombre: d.nombre, parametros: d.parametros, color: d.color, modificado: d.modificado }));
+    const p = leerProyecto(JSON.stringify({ formato: 'pequefabrica3d-proyecto', version: 1, plantilla: d.plantilla, nombre: d.nombre, parametros: d.parametros, color: d.color, color2: d.color2, modificado: d.modificado }));
     return {
-      id: d.id, plantilla: p.plantilla, nombre: p.nombre, parametros: p.parametros, color: p.color,
+      id: d.id, plantilla: p.plantilla, nombre: p.nombre, parametros: p.parametros, color: p.color, color2: p.color2,
       creado: typeof d.creado === 'string' ? d.creado : p.modificado, modificado: p.modificado,
       miniatura: esMiniatura(d.miniatura) ? d.miniatura : undefined,
     };
@@ -84,11 +86,11 @@ export class Disenos {
   /** Importa un archivo .pf3d.json como diseño nuevo. Lanza ErrorProyecto si no es válido. */
   async importar(texto: string, ahora = new Date()): Promise<Diseno> {
     const p = leerProyecto(texto);
-    return this.guardar({ id: nuevoId(), plantilla: p.plantilla, nombre: p.nombre, parametros: p.parametros, color: p.color }, ahora);
+    return this.guardar({ id: nuevoId(), plantilla: p.plantilla, nombre: p.nombre, parametros: p.parametros, color: p.color, color2: p.color2 }, ahora);
   }
 
   static aProyecto(d: Diseno): Proyecto {
-    return crearProyecto(d.plantilla, d.nombre, d.parametros, { fecha: new Date(d.modificado), color: d.color });
+    return crearProyecto(d.plantilla, d.nombre, d.parametros, { fecha: new Date(d.modificado), color: d.color, color2: d.color2 });
   }
 }
 

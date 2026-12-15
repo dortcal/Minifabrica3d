@@ -3,12 +3,14 @@
 /** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
 import type { Miniaturas } from '../motor/miniaturas';
 import type { Plano } from '../motor/procesar';
-import type { Informe, Malla } from '../motor/tipos';
+import type { Informe, Malla, PartesColor } from '../motor/tipos';
 import type { Peticion, Respuesta } from './mensajes';
 
 export interface ResultadoMotor {
   parametros: Record<string, unknown>;
   malla: Malla;
+  /** Solo a dos colores: base y decoración por separado. */
+  partes?: PartesColor;
   informe: Informe;
   plano?: Plano;
   efectivos?: Record<string, number>;
@@ -48,16 +50,16 @@ export class ClienteMotor {
   }
 
   /** Devuelve null si mientras tanto se pidió un modelo más reciente. */
-  async procesar(plantilla: string, parametros: Record<string, unknown>): Promise<ResultadoMotor | null> {
-    const pr = this.enviar({ tipo: 'procesar', plantilla, parametros });
+  async procesar(plantilla: string, parametros: Record<string, unknown>, dosColores = false): Promise<ResultadoMotor | null> {
+    const pr = this.enviar({ tipo: 'procesar', plantilla, parametros, dosColores });
     const id = this.siguienteId - 1;
     const r = await pr;
     if (r.tipo !== 'resultado' || id !== this.ultimoProcesar) return null;
-    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos };
+    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, partes: r.partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos };
   }
 
-  async exportar(formato: 'stl' | '3mf', nombre: string, color?: string): Promise<Blob> {
-    const r = await this.enviar({ tipo: 'exportar', formato, nombre, color });
+  async exportar(formato: 'stl' | '3mf', nombre: string, color?: string, color2?: string): Promise<Blob> {
+    const r = await this.enviar({ tipo: 'exportar', formato, nombre, color, color2 });
     if (r.tipo !== 'archivo') throw new Error('Respuesta inesperada del motor');
     return new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: r.mime });
   }

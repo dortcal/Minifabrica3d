@@ -62,4 +62,23 @@ export interface Informe {
   piezas: number;
   /** Número de agujeros pasantes (género topológico). */
   agujeros: number;
+  /** Solo en diseños a dos colores. */
+  dosColores?: InformeColores;
+}
+
+export interface InformeColores {
+  /** Volumen de la decoración (segundo color), en mm³. */
+  volumenDetalleMm3: number;
+  /**
+   * Altura (mm) a la que termina la base y empieza la decoración. Solo existe si la decoración
+   * está entera por encima de la base (letras que sobresalen): entonces se puede imprimir con un
+   * solo cabezal cambiando el filamento a esa altura. Con letras incrustadas es null.
+   */
+  alturaCambio: number | null;
+}
+
+/** Las dos partes de un diseño a dos colores: juntas forman exactamente la pieza entera. */
+export interface PartesColor {
+  base: Malla;
+  detalle: Malla;
 }

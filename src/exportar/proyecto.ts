@@ -19,12 +19,14 @@ export interface Proyecto {
   parametros: Record<string, unknown>;
   /** Color de filamento elegido para la vista previa y el 3MF (#rrggbb). Opcional. */
   color?: string;
+  /** Color de la decoración. Si existe, el diseño es a dos colores. Opcional. */
+  color2?: string;
   modificado: string;
 }
 
 const esColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
 
-export function crearProyecto(plantilla: string, nombre: string, parametros: object, extra: { fecha?: Date; color?: string } = {}): Proyecto {
+export function crearProyecto(plantilla: string, nombre: string, parametros: object, extra: { fecha?: Date; color?: string; color2?: string } = {}): Proyecto {
   const fecha = extra.fecha ?? new Date();
   const pl = PLANTILLAS[plantilla];
   if (!pl) throw new Error(`Plantilla desconocida: ${plantilla}`);
@@ -32,6 +34,7 @@ export function crearProyecto(plantilla: string, nombre: string, parametros: obj
     formato: FORMATO_PROYECTO, version: VERSION_FORMATO, plantilla, versionPlantilla: pl.version,
     nombre: nombre.slice(0, 60), parametros: { ...parametros },
     ...(esColor(extra.color) ? { color: extra.color.toLowerCase() } : {}),
+    ...(esColor(extra.color2) ? { color2: extra.color2.toLowerCase() } : {}),
     modificado: fecha.toISOString(),
   };
 }
@@ -57,6 +60,7 @@ export function leerProyecto(texto: string): Proyecto {
     nombre: typeof d.nombre === 'string' ? d.nombre.slice(0, 60) : 'Mi diseño',
     parametros: parametros as Record<string, unknown>,
     ...(esColor(d.color) ? { color: d.color.toLowerCase() } : {}),
+    ...(esColor(d.color2) ? { color2: d.color2.toLowerCase() } : {}),
     modificado: typeof d.modificado === 'string' ? d.modificado : new Date().toISOString(),
   };
 }

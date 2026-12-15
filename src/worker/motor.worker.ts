@@ -14,10 +14,10 @@ import { cargarFuente, type FuenteId } from '../motor/fuentes';
 import { iniciarManifold } from '../motor/manifold';
 import { miniaturas } from '../motor/miniaturas';
 import { procesar } from '../motor/procesar';
-import type { Malla } from '../motor/tipos';
+import type { Malla, PartesColor } from '../motor/tipos';
 import { PLANTILLAS } from '../plantillas/registro';
 import { aSTLBinario } from '../exportar/stl';
-import { a3MF } from '../exportar/tresmf';
+import { a3MF, a3MFDosColores } from '../exportar/tresmf';
 import type { Peticion, Respuesta } from './mensajes';
 
 const URL_FUENTES: Record<FuenteId, string> = { redonda, divertida, clara, deportiva };
@@ -25,6 +25,7 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 const responder = (r: Respuesta, transferir: Transferable[] = []) => ctx.postMessage(r, transferir);
 
 let ultimaMalla: Malla | null = null;
+let ultimasPartes: PartesColor | null = null;
 const wasm = iniciarManifold(wasmUrl);
 
 ctx.onmessage = async (e: MessageEvent<Peticion>) => {
@@ -36,16 +37,25 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       const m = await wasm;
       const fuentes = plantilla.fuentesNecesarias({ ...plantilla.valoresIniciales, ...p.parametros }) as FuenteId[];
       await Promise.all(fuentes.map((id) => cargarFuente(id, async () => (await fetch(URL_FUENTES[id])).arrayBuffer())));
-      const r = procesar(m, plantilla, p.parametros);
+      const r = procesar(m, plantilla, p.parametros, undefined, { dosColores: p.dosColores });
       ultimaMalla = r.malla;
-      // Se envían copias para conservar la malla para exportar.
-      const posiciones = r.malla.posiciones.slice();
-      const indices = r.malla.indices.slice();
-      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos },
-        [posiciones.buffer, indices.buffer]);
+      ultimasPartes = r.partes ?? null;
+      // Se envían copias para conservar las mallas para exportar.
+      const copia = (x: Malla): Malla => ({ posiciones: x.posiciones.slice(), indices: x.indices.slice() });
+      const { posiciones, indices } = copia(r.malla);
+      const partes = r.partes && { base: copia(r.partes.base), detalle: copia(r.partes.detalle) };
+      const transferir: Transferable[] = [posiciones.buffer, indices.buffer];
+      if (partes) for (const x of [partes.base, partes.detalle]) transferir.push(x.posiciones.buffer, x.indices.buffer);
+      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos },
+        transferir);
     } else if (p.tipo === 'exportar') {
       if (!ultimaMalla) throw new Error('Todavía no hay ningún modelo para descargar.');
-      const bytes = p.formato === 'stl' ? aSTLBinario(ultimaMalla, p.nombre) : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
+      // El STL no guarda colores: siempre es la pieza entera. El 3MF lleva las dos partes si las hay.
+      const bytes = p.formato === 'stl'
+        ? aSTLBinario(ultimaMalla, p.nombre)
+        : ultimasPartes
+          ? a3MFDosColores(ultimasPartes, { nombre: p.nombre, color: p.color, color2: p.color2 })
+          : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
       responder({ tipo: 'archivo', id: p.id, bytes, extension: p.formato,
         mime: p.formato === 'stl' ? 'model/stl' : 'model/3mf' }, [bytes.buffer]);
     } else if (p.tipo === 'miniaturas') {

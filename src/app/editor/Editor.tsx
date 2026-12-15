@@ -67,6 +67,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const id = useMemo(() => diseno?.id ?? nuevoId(), [diseno]);
   const [params, setParams] = useState<Params>(() => diseno?.parametros ?? normalizarParametros(plantilla, {}));
   const [color, setColor] = useState<string>(() => diseno?.color ?? FILAMENTOS[0].hex);
+  // Color de la decoración; null = un solo color.
+  const [color2, setColor2] = useState<string | null>(() => diseno?.color2 ?? null);
   const [guardado, setGuardado] = useState<EstadoGuardado>(diseno ? 'guardado' : 'nuevo');
   const creado = useRef(diseno?.creado);
   const [paso, setPaso] = useState(0);
@@ -94,17 +96,20 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     // El color inicial se aplica al crear el visor; los cambios llegan por setColor.
   }, []);
   useEffect(() => { visorRef.current?.setColor(color); }, [color]);
+  useEffect(() => { if (color2) visorRef.current?.setColor2(color2); }, [color2]);
   useEffect(() => { motor.miniaturas().then(setMiniaturas, () => setMiniaturas(null)); }, [motor]);
 
   // Guardado automático en «Mis diseños» (solo cuando el alumno ha cambiado algo).
   const cambiarColor = (c: string) => { setColor(c); setGuardado('pendiente'); };
+  const cambiarColor2 = (c: string | null) => { setColor2(c); setGuardado('pendiente'); };
+  const dosColores = color2 !== null;
   useEffect(() => {
     if (guardado !== 'pendiente' || calculando || !resultado || error) return;
     const t = setTimeout(async () => {
       setGuardado('guardando');
       try {
         const g = await misDisenos().guardar({
-          id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado.parametros, color,
+          id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado.parametros, color, color2: color2 ?? undefined,
           miniatura: visorRef.current?.captura() ?? undefined, creado: creado.current,
         });
         creado.current = g.creado;
@@ -120,11 +125,11 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     setCalculando(true);
     const t = setTimeout(async () => {
       try {
-        const r = await motor.procesar(plantillaId, params);
+        const r = await motor.procesar(plantillaId, params, dosColores);
         if (!r) return; // llegó una petición más reciente
         setResultado(r);
         setError(null);
-        visorRef.current?.setMalla(r.malla);
+        visorRef.current?.setMalla(r.malla, false, r.partes);
         setCalculando(false);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
@@ -132,7 +137,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
       }
     }, 120);
     return () => clearTimeout(t);
-  }, [motor, plantillaId, params]);
+  }, [motor, plantillaId, params, dosColores]);
 
   const rangos = plantilla.rangos(params) as Record<string, Rango | undefined>;
   const cambiar = (clave: string, valor: unknown) => {
@@ -158,13 +163,13 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const archivo = nombreSeguro(`${plantillaId}-${nombre}`);
 
   const onDescargar = async (formato: 'stl' | '3mf') => {
-    descargar(await motor.exportar(formato, nombre, color), `${archivo}.${formato}`);
+    descargar(await motor.exportar(formato, nombre, color, color2 ?? undefined), `${archivo}.${formato}`);
     // Lo que se descarga también queda en «Mis diseños», aunque no se haya cambiado nada.
     setGuardado((e) => (e === 'nuevo' ? 'pendiente' : e));
   };
   const onGuardar = () => {
     const json = proyectoAJSON(Disenos.aProyecto({
-      id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado?.parametros ?? params, color,
+      id, plantilla: plantillaId, nombre: nombreDiseno, parametros: resultado?.parametros ?? params, color, color2: color2 ?? undefined,
       creado: creado.current ?? new Date().toISOString(), modificado: new Date().toISOString(),
     }));
     descargar(new Blob([json], { type: 'application/json' }), `${archivo}.pf3d.json`);
@@ -250,7 +255,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
-      <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} onDescargar={onDescargar} onGuardar={onGuardar} />
+      <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDescargar={onDescargar} onGuardar={onGuardar} />
     </div>
   );
 }

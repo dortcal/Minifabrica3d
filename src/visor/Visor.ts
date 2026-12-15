@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Malla } from '../motor/tipos';
+import type { Malla, PartesColor } from '../motor/tipos';
 
 export class Visor {
   private renderer: THREE.WebGLRenderer;
@@ -17,6 +17,9 @@ export class Visor {
   private grupo = new THREE.Group();
   private malla: THREE.Mesh | null = null;
   private material: THREE.MeshStandardMaterial;
+  /** A dos colores: base y decoración por separado (la pieza entera se oculta pero sirve para encuadrar). */
+  private partes: { base: THREE.Mesh; detalle: THREE.Mesh } | null = null;
+  private material2: THREE.MeshStandardMaterial;
   private observador: ResizeObserver;
   private cama: THREE.GridHelper;
 
@@ -47,6 +50,7 @@ export class Visor {
     this.escena.add(this.cama);
 
     this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
+    this.material2 = new THREE.MeshStandardMaterial({ color: '#2e3038', roughness: 0.55, metalness: 0.05, flatShading: true });
     this.controles = new OrbitControls(this.camara, this.renderer.domElement);
     this.controles.enableDamping = true;
     this.controles.addEventListener('change', () => this.dibujar());
@@ -62,12 +66,24 @@ export class Visor {
     this.dibujar();
   }
 
-  setMalla(m: Malla, reencuadrar = false) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(m.posiciones, 3));
-    g.setIndex(new THREE.BufferAttribute(m.indices, 1));
-    g.computeBoundingBox();
+  /** Color de la decoración en los diseños a dos colores. */
+  setColor2(color: string) {
+    this.material2.color.set(color);
+    this.dibujar();
+  }
+
+  /**
+   * Muestra la pieza. Con `partes` (dos colores) se ven la base y la decoración con su color;
+   * juntas son exactamente la pieza entera.
+   */
+  setMalla(m: Malla, reencuadrar = false, partes?: PartesColor) {
+    const g = geometria(m);
     const primera = !this.malla;
+    this.quitarPartes();
+    if (partes) {
+      this.partes = { base: new THREE.Mesh(geometria(partes.base), this.material), detalle: new THREE.Mesh(geometria(partes.detalle), this.material2) };
+      this.grupo.add(this.partes.base, this.partes.detalle);
+    }
     if (this.malla) {
       this.malla.geometry.dispose();
       this.malla.geometry = g;
@@ -75,8 +91,18 @@ export class Visor {
       this.malla = new THREE.Mesh(g, this.material);
       this.grupo.add(this.malla);
     }
+    this.malla.visible = !partes;
     if (primera || reencuadrar) this.vistaInicial();
     this.dibujar();
+  }
+
+  private quitarPartes() {
+    if (!this.partes) return;
+    for (const p of [this.partes.base, this.partes.detalle]) {
+      this.grupo.remove(p);
+      p.geometry.dispose();
+    }
+    this.partes = null;
   }
 
   /** Coloca la cámara en una vista en perspectiva que muestra bien el relieve. */
@@ -192,9 +218,19 @@ export class Visor {
     this.observador.disconnect();
     this.controles.dispose();
     this.malla?.geometry.dispose();
+    this.quitarPartes();
     this.material.dispose();
+    this.material2.dispose();
     this.cama.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
+}
+
+function geometria(m: Malla): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(m.posiciones, 3));
+  g.setIndex(new THREE.BufferAttribute(m.indices, 1));
+  g.computeBoundingBox();
+  return g;
 }

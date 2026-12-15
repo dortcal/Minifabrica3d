@@ -238,6 +238,47 @@ test('placa con dos líneas', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('placa.png') });
 });
 
+test('llavero a dos colores: elegir colores, aviso de cambio de filamento y 3MF con dos partes', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/llavero');
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await page.getByRole('radio', { name: 'Dos colores' }).check();
+  await esperarModelo(page);
+  const letras = page.getByRole('radiogroup', { name: 'Color de las letras y dibujos' });
+  await expect(letras.getByRole('radio', { name: 'Negro' })).toBeChecked();
+  await page.getByRole('radiogroup', { name: 'Color de la base' }).getByRole('radio', { name: 'Amarillo' }).check();
+  await expect(page.getByTestId('dos-colores')).toContainText('a los 3 mm');
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.screenshot({ path: info.outputPath('dos-colores.png'), fullPage: true });
+
+  // Sin texto ni dibujo no hay nada que pintar del segundo color
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  const texto = await page.getByLabel('Tu nombre o palabra').inputValue();
+  await page.getByLabel('Tu nombre o palabra').fill('');
+  await esperarModelo(page);
+  await expect(page.locator('.avisos')).toContainText('Para usar el segundo color');
+  await page.getByLabel('Tu nombre o palabra').fill(texto || 'Ana');
+  await esperarModelo(page);
+
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar 3MF' }).click()]);
+  const zip = await readFile((await descarga.path())!);
+  expect(zip.subarray(0, 2).toString()).toBe('PK');
+  expect(zip.includes('Metadata/model_settings.config')).toBe(true);
+  // Un STL no guarda colores: sigue siendo una sola pieza
+  const [stl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar STL' }).click()]);
+  const bytes = await readFile((await stl.path())!);
+  expect(bytes.length).toBe(84 + 50 * bytes.readUInt32LE(80));
+
+  // El diseño guardado recuerda los dos colores
+  await expect(page.getByTestId('guardado')).toHaveText('Guardado en Mis diseños', { timeout: 10_000 });
+  await page.reload();
+  await page.goto('./');
+  await page.getByTestId('mis-disenos').getByRole('link').first().click();
+  await expect(page.getByRole('radio', { name: 'Dos colores' })).toBeChecked({ timeout: 20_000 });
+  await expect(page.getByRole('radiogroup', { name: 'Color de la base' }).getByRole('radio', { name: 'Amarillo' })).toBeChecked();
+  expect(errores).toEqual([]);
+});
+
 test('una ruta desconocida lleva a la portada', async ({ page }) => {
   await page.goto('./#/crear/no-existe');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
