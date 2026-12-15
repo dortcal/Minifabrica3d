@@ -136,13 +136,13 @@ describe('imán', () => {
     }
   });
 
-  it('por defecto lleva el hueco de un imán de 25 × 5 mm con 1,2 mm o más de material encima', () => {
+  it('por defecto lleva el hueco de un imán de 20 × 3 mm con 1,2 mm o más de material encima', () => {
     const p = iman.valoresIniciales;
-    expect(IMANES[p.iman]).toMatchObject({ diametro: 25, altura: 5 });
-    expect(p.holgura).toBe(0.3); // hueco de 25,6 mm
-    expect(profundidadHueco(p)).toBeCloseTo(5.2, 6);
+    expect(IMANES[p.iman]).toMatchObject({ diametro: 20, altura: 3 });
+    expect(p.holgura).toBe(0.3); // hueco de 20,6 mm
+    expect(profundidadHueco(p)).toBeCloseTo(3.2, 6);
     expect(p.grosor - profundidadHueco(p)).toBeGreaterThanOrEqual(SUELO_MINIMO);
-    expect(iman.piezasCompradas?.(p)).toEqual([{ tipo: 'iman-disco', diametro: 25, grosor: 5 }]);
+    expect(iman.piezasCompradas?.(p)).toEqual([{ tipo: 'iman-disco', diametro: 20, grosor: 3 }]);
   });
 
   it('si el imán no cabe en la forma, la pieza crece sola hasta que cabe (sin bloqueos)', () => {
@@ -203,7 +203,7 @@ describe('camiseta', () => {
     expect(r.informe.dimensiones.x).toBeCloseTo(80, 1);
     expect(r.informe.dimensiones.y).toBeCloseTo(79, 1);
     expect(r.informe.dimensiones.z).toBeCloseTo(GROSOR_IMAN + 1.2, 2);
-    expect(camiseta.piezasCompradas?.(camiseta.valoresIniciales)).toEqual([{ tipo: 'iman-disco', diametro: 25, grosor: 5 }]);
+    expect(camiseta.piezasCompradas?.(camiseta.valoresIniciales)).toEqual([{ tipo: 'iman-disco', diametro: 20, grosor: 3 }]);
   });
 
   it('al quitar el imán vuelve al grosor ligero, y al ponerlo otra vez se hace gruesa', () => {
@@ -249,7 +249,7 @@ describe('camiseta', () => {
 
   it('con una camiseta grande cabe un dorsal completo con letra deportiva sin avisos', () => {
     const r = procesar(wasm, camiseta, { ancho: 106, alto: 105, nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026' });
-    // A9_GRANDE es solo informativo: con el imán de 25 × 5 la pieza es gruesa y gasta más material.
+    // A9_GRANDE es solo informativo: con el imán la pieza es gruesa y gasta más material.
     expect(r.informe.avisos.filter((a) => a.codigo !== 'A9_GRANDE')).toEqual([]);
     expect(LETRA_MINIMA.deportiva).toBeGreaterThan(LETRA_MINIMA.redonda);
   });
