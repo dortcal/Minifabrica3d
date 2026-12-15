@@ -262,3 +262,18 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .colocador__centro { grid-area: centro; min-height: 48px; padding: 0 16px; }
 .colocador__avisos { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .colocador__avisos:empty { display: none; }
+
+/* ---------- Lo que necesitas (imán) ---------- */
+.pieza-comprada {
+  display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: start;
+  padding: 14px; border-radius: var(--radio); background: #e6f7f5; border: 2px solid var(--turquesa); color: var(--tinta);
+}
+.pieza-comprada p { margin: 0 0 6px; }
+.pieza-comprada__dibujo { width: 132px; height: auto; }
+.pieza-comprada__cota { font: 700 12px var(--fuente-texto); fill: var(--tinta); }
+.pieza-comprada__titulo { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.05rem; }
+.pieza-comprada__medida { font-weight: 700; font-size: 1.05rem; }
+.pieza-comprada__cuidado { font-size: .9rem; color: var(--tinta-suave); }
+.pieza-comprada__ver { margin-top: 4px; }
+.pieza-comprada--compacta { display: block; margin: 0; padding: 10px 12px; }
+@media (max-width: 420px) { .pieza-comprada { grid-template-columns: 1fr; } }

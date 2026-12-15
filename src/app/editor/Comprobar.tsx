@@ -6,6 +6,8 @@ import type { Aviso } from '../../motor/tipos';
 import { enlaceImprimir } from '../ruta';
 import { Creditos } from '../Creditos';
 import type { ResultadoMotor } from '../../worker/cliente';
+import type { PiezaComprada } from '../../plantillas/tipos';
+import { PiezasCompradas } from './PiezasCompradas';
 import { mm } from './textos';
 
 export const FILAMENTOS = [
@@ -23,6 +25,8 @@ const ORDEN: Record<Aviso['gravedad'], number> = { bloqueo: 0, aviso: 1, info: 2
 const NOMBRE_GRAVEDAD: Record<Aviso['gravedad'], string> = { bloqueo: 'Hay que arreglarlo', aviso: 'Ojo', info: 'Para que lo sepas' };
 
 interface Props {
+  /** Piezas que no se imprimen y hacen falta (p. ej. el imán). */
+  piezas: PiezaComprada[];
   resultado: ResultadoMotor | null;
   calculando: boolean;
   error: string | null;
@@ -35,7 +39,7 @@ interface Props {
   onGuardar: () => void;
 }
 
-export function Comprobar({ resultado, calculando, error, color, onColor, color2, onColor2, onDescargar, onGuardar }: Props) {
+export function Comprobar({ piezas, resultado, calculando, error, color, onColor, color2, onColor2, onDescargar, onGuardar }: Props) {
   const [descargado, setDescargado] = useState(false);
   const informe = resultado?.informe;
   const listo = Boolean(informe?.imprimible) && !calculando && !error;
@@ -81,6 +85,8 @@ export function Comprobar({ resultado, calculando, error, color, onColor, color2
         </dl>
         </div>
       )}
+
+      <PiezasCompradas piezas={piezas} compacta />
 
       <fieldset className="colores">
         <legend>Colores</legend>
@@ -132,6 +138,7 @@ export function Comprobar({ resultado, calculando, error, color, onColor, color2
             <li>Elige la impresora y el material que te diga tu profe.</li>
             {color2 !== null && <li>Dos colores: la base va con el filamento 1 y las letras y dibujos con el 2. Si el programa pregunta si es un objeto con varias partes, contesta que sí.</li>}
             <li>Pide que lo revisen antes de imprimir.</li>
+            {piezas.map((p, i) => <li key={i}>Al terminar, mete en el hueco de atrás un imán redondo de {mm(p.diametro, p.diametro % 1 ? 1 : 0)} × {mm(p.grosor, p.grosor % 1 ? 1 : 0)}.</li>)}
           </ol>
           <a className="despues__guia" href={enlaceImprimir}>Ver la guía «¡Vamos a imprimirlo!»</a>
         </div>

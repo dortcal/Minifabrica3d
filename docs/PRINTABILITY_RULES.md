@@ -22,7 +22,7 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | A4 | Grabado | profundidad ≤ grosor base − 1,2 mm | Limitado en el control |
 | A5 | Anilla del llavero | agujero 3–8 mm; anillo de material alrededor ≥ 2,5 mm | Limitado en el control |
 | A6 | Tamaño de texto | ≥ 6 mm de altura de mayúscula | Aviso + sugerencia |
-| A7 | Alojamiento de imán | diámetro = imán + holgura (0,3 mm por defecto); profundidad = altura imán + 0,2 mm; suelo restante ≥ 1,2 mm | Grosor del imán se ajusta solo |
+| A7 | Alojamiento de imán | diámetro = imán + 2 × holgura (0,3 mm por lado por defecto); profundidad = altura imán + 0,2 mm; suelo restante ≥ 1,2 mm; pared alrededor ≥ 2 mm | El grosor y el tamaño de la pieza se ajustan solos (con el imán de 25 × 5: hueco Ø 25,6 × 5,2 mm, grosor de partida 7 mm) |
 | A8 | Pieza muy pequeña | lado menor < 15 mm | «Será difícil de despegar de la cama» |
 | C1 | Dos colores sin texto ni dibujo | — | Informativo: no hay nada que pintar del segundo color |
 | A9 | Tiempo/material elevado | volumen > 40 cm³ | Informativo (para el docente) |
@@ -38,7 +38,7 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 - Los agujeros atraviesan la pieza con 1 mm de margen arriba y abajo (evita caras coplanares).
 - El alojamiento del imán es un **hueco** abierto por la cara inferior; el programa **nunca** genera la geometría del imán.
 - A dos colores, base y «letras y dibujos» son dos sólidos estancos que no se solapan; el grabado se rellena a ras con el segundo color.
-- Imanes de referencia del mercado: discos de neodimio 10 × 2, 10 × 3, 12 × 3, 15 × 3 mm (seleccionables).
+- Imanes de referencia del mercado: discos de neodimio 10 × 2, 10 × 3, 12 × 3, 15 × 3 y **25 × 5 mm (por defecto)**, seleccionables. El editor dice siempre la medida del imán que hay que tener.
 
 ## 4. Información que conserva cada formato
 

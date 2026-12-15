@@ -40,3 +40,27 @@ export function comparaTamano(mayorMm: number): string {
   if (mayorMm <= 160) return 'más o menos como un móvil';
   return 'más grande que un móvil';
 }
+
+/**
+ * Diámetro de las monedas de euro en mm (Reglamento (CE) n.º 975/98). Sirven para que el alumno se
+ * haga una idea del tamaño del imán. Ojo: el euro mide 23,25 mm; la de 2 euros, 25,75 mm.
+ */
+const MONEDAS: { nombre: string; diametro: number }[] = [
+  { nombre: '1 céntimo', diametro: 16.25 }, { nombre: '2 céntimos', diametro: 18.75 },
+  { nombre: '10 céntimos', diametro: 19.75 }, { nombre: '5 céntimos', diametro: 21.25 },
+  { nombre: '20 céntimos', diametro: 22.25 }, { nombre: '1 euro', diametro: 23.25 },
+  { nombre: '50 céntimos', diametro: 24.25 }, { nombre: '2 euros', diametro: 25.75 },
+];
+
+/** «Un poco más pequeño que una moneda de 2 euros» si hay una moneda algo mayor (hasta 1,5 mm); si no, nada. */
+export function comparaMoneda(diametroMm: number): string | null {
+  const moneda = MONEDAS.find((m) => m.diametro >= diametroMm && m.diametro - diametroMm <= 1.5);
+  if (!moneda) return null;
+  return moneda.diametro - diametroMm < 0.3
+    ? `Mide casi lo mismo que una moneda de ${moneda.nombre}.`
+    : `Es un poco más pequeño que una moneda de ${moneda.nombre}.`;
+}
+
+/** Frase corta con la medida del imán redondo que hay que comprar. */
+export const textoImanDisco = (diametro: number, grosor: number) =>
+  `Necesitas un imán redondo de ${mm(diametro, diametro % 1 ? 1 : 0)} de ancho y ${mm(grosor, grosor % 1 ? 1 : 0)} de grueso.`;

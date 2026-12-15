@@ -10,6 +10,10 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Creditos } from '../Creditos';
 import { Marca } from '../Marca';
 import { enlaceInicio } from '../ruta';
+import { IMAN_POR_DEFECTO, IMANES } from '../../plantillas/iman';
+import { comparaMoneda } from '../editor/textos';
+
+const IMAN = IMANES[IMAN_POR_DEFECTO];
 
 const T = '#1b2350';
 
@@ -183,6 +187,15 @@ export default function Imprimir() {
           <dl>
             <div><dt>Impresora de varios colores</dt><dd>Descarga el 3MF. La base va con el filamento 1 y las letras y dibujos con el 2. Si PrusaSlicer pregunta si es «un objeto con varias partes», contesta que sí.</dd></div>
             <div><dt>Impresora de un color</dt><dd>Con letras que sobresalen, tu profe puede pausar la impresión y cambiar el filamento a la altura que te indica PequeFábrica 3D. Con letras hundidas no se puede.</dd></div>
+          </dl>
+        </section>
+
+        <section className="guia__formatos" aria-labelledby="titulo-iman" data-testid="guia-iman">
+          <h2 id="titulo-iman">¿Has hecho un imán?</h2>
+          <dl>
+            <div><dt>Qué imán comprar</dt><dd>Un imán <b>redondo de {IMAN.diametro} mm de ancho y {IMAN.altura} mm de grueso</b>. {comparaMoneda(IMAN.diametro)} Si eliges otro imán en el editor, mira su medida en el paso «Imán».</dd></div>
+            <div><dt>Cómo se pone</dt><dd>Cuando la pieza esté impresa, mete el imán en el hueco de atrás. Pide a un adulto que lo pegue. Cuidado: los imanes fuertes pellizcan los dedos.</dd></div>
+            <div><dt>Qué pegamento usar</dt><dd><b>Pegamento epoxi de dos componentes</b> (de secado rápido, unos 5 minutos): rellena el hueco y aguanta el tirón al despegarlo de la nevera. Si no hay, sirve <b>cianoacrilato en gel</b> («superglue» en gel). La cola blanca, la barra y la silicona caliente no sirven. Lo pone un adulto, con guantes y la ventana abierta; espera al menos 30 minutos antes de usarlo.</dd></div>
           </dl>
         </section>
 

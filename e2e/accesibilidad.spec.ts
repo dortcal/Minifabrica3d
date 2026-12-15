@@ -57,16 +57,15 @@ test('portada con Mis diseños, borrar y guía', async ({ page }) => {
   await auditar(page);
 });
 
-test('semáforo con errores y avisos', async ({ page }) => {
+test('semáforo con avisos y tarjeta del imán', async ({ page }) => {
+  // El imán que no cabe ya no bloquea (la pieza crece sola): se audita el semáforo con avisos.
   await page.goto('./#/crear/iman');
   await esperarModelo(page);
   await page.getByRole('radio', { name: 'Estrella' }).check();
-  await page.getByRole('button', { name: 'Imán', exact: true }).click();
-  await page.getByRole('radio', { name: 'Disco 15 × 3 mm' }).check();
-  await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
-  await page.getByLabel('Ancho', { exact: true }).fill('28');
   await esperarModelo(page);
-  await expect(page.getByTestId('semaforo')).toHaveText(/Hay que arreglar algo/);
+  await page.getByRole('button', { name: 'Imán', exact: true }).click();
+  await expect(page.locator('.panel').getByTestId('iman-necesario')).toBeVisible();
+  await expect(page.locator('.avisos')).toBeVisible();
   await auditar(page);
 });
 

@@ -12,7 +12,7 @@ import { CAMISETA } from '../../motor/camiseta';
 import type { FuenteId } from '../../motor/fuentes';
 import type { Kit } from '../../motor/kit';
 import type { Aviso } from '../../motor/tipos';
-import { HOLGURA_PROFUNDIDAD, IMANES, SUELO_MINIMO, type ImanId } from '../iman';
+import { GROSOR_IMAN, HOLGURA_IMAN, HOLGURA_PROFUNDIDAD, IMAN_POR_DEFECTO, IMANES, PARED_IMAN, SUELO_MINIMO, type ImanId } from '../iman';
 import { OPCIONES_ACABADO, OPCIONES_FUENTE, type Plantilla } from '../tipos';
 
 export interface ParamsCamiseta {
@@ -37,10 +37,11 @@ export const PROPORCION_CAMISETA = 1.01;
 const ANCHO_BORDE = 1.6;
 /** Grosor de las franjas: una fracción del tamaño, nunca menos de 2 mm (se imprime bien). */
 const franja = (alto: number) => Math.max(2, alto * 0.04);
-const HOLGURA_IMAN = 0.3;
 /** Tira de color de la camiseta entre el canto (o el borde) y cada franja (mm). */
 const SEPARACION_FRANJA = 1.8;
 const DIAMETRO_COLGAR = 5;
+/** Grosor para colgar o de adorno (sin hueco de imán). */
+const GROSOR_SIN_IMAN = 4;
 const ANILLO_COLGAR = 2.5;
 
 /**
@@ -69,9 +70,9 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
   valoresIniciales: {
     nombre: 'LUCÍA', numero: '10', linea1: 'MI EQUIPO', linea2: 'FÚTBOL 2026',
     fuente: 'deportiva', franjas: true, borde: true,
-    ancho: 80, alto: 79, grosor: 4,
+    ancho: 80, alto: 79, grosor: GROSOR_IMAN,
     acabado: 'relieve', alturaRelieve: 1.2,
-    uso: 'iman', iman: 'd10x2',
+    uso: 'iman', iman: IMAN_POR_DEFECTO,
   },
   campos: [
     { clave: 'nombre', tipo: 'texto', etiqueta: 'Nombre (arriba)', maxLongitud: 12, grupo: 'texto' },
@@ -98,12 +99,15 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? 1.6 : 2.4 },
   }),
   // La camiseta guarda siempre su forma: el ancho y el alto cambian juntos.
-  alCambiar: (clave, p) => {
+  alCambiar: (clave, p, anterior) => {
+    // Con imán hace falta una pieza gruesa (el hueco es hondo); sin imán, la de siempre, más ligera.
+    if (clave === 'uso' && (p.uso === 'iman') !== (anterior.uso === 'iman')) return { grosor: p.uso === 'iman' ? GROSOR_IMAN : GROSOR_SIN_IMAN };
     if (clave === 'ancho') return { alto: Math.round(p.ancho / PROPORCION_CAMISETA) };
     if (clave === 'alto') return { ancho: Math.round(p.alto * PROPORCION_CAMISETA) };
     return {};
   },
   fuentesNecesarias: (p) => [p.fuente],
+  piezasCompradas: (p) => (p.uso === 'iman' ? [{ tipo: 'iman-disco', diametro: IMANES[p.iman].diametro, grosor: IMANES[p.iman].altura }] : []),
   build(p, { kit, fuente }) {
     const avisos: Aviso[] = [];
     // Paso de las unidades del dibujo a milímetros (el mismo que aplica formaBase).
@@ -135,7 +139,7 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
     if (p.uso === 'iman') {
       const hueco = kit.circulo(IMANES[p.iman].diametro / 2 + HOLGURA_IMAN, 0, Y(62));
       solido = kit.alojamientoInferior(solido, hueco, profundidadHuecoCamiseta(p));
-      const pared = hueco.offset(2, 'Round').subtract(silueta);
+      const pared = hueco.offset(PARED_IMAN, 'Round').subtract(silueta);
       if (!pared.isEmpty() && pared.area() > 0.01) {
         avisos.push({ codigo: 'IMAN_PARED', gravedad: 'bloqueo',
           mensaje: 'El imán no cabe bien en esta camiseta. Hazla más grande o elige un imán más pequeño.' });

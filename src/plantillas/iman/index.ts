@@ -2,6 +2,7 @@
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Imán para el frigorífico: cara decorada y hueco trasero para un imán de disco comercial. */
 import type { Forma, Icono } from '../../motor/kit';
+import { PROPORCION_NATURAL } from '../../motor/formas';
 import type { FuenteId } from '../../motor/fuentes';
 import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
@@ -13,8 +14,33 @@ export const IMANES = {
   'd10x3': { diametro: 10, altura: 3, etiqueta: 'Disco 10 × 3 mm' },
   'd12x3': { diametro: 12, altura: 3, etiqueta: 'Disco 12 × 3 mm' },
   'd15x3': { diametro: 15, altura: 3, etiqueta: 'Disco 15 × 3 mm' },
+  'd25x5': { diametro: 25, altura: 5, etiqueta: 'Disco 25 × 5 mm' },
 } as const;
 export type ImanId = keyof typeof IMANES;
+
+/** Imán por defecto: disco de 25 × 5 mm, fácil de encontrar y fuerte para sujetar papeles. */
+export const IMAN_POR_DEFECTO: ImanId = 'd25x5';
+/** Holgura del hueco por cada lado (mm): el imán entra sin forzar; se fija con pegamento epoxi (ADR-25). */
+export const HOLGURA_IMAN = 0.3;
+/** Grosor de partida: con el imán de 25 × 5 deja 1,8 mm de material encima del hueco. */
+export const GROSOR_IMAN = 7;
+/** Material mínimo alrededor del hueco, visto desde atrás (mm). */
+export const PARED_IMAN = 2;
+
+/**
+ * Radio del mayor círculo centrado que cabe en cada forma, como fracción de su lado menor
+ * (medido sobre las formas en su proporción natural, con un pequeño margen; una prueba lo comprueba).
+ * Sirve para que la pieza crezca sola hasta que el hueco del imán quepa con su pared.
+ */
+export const RADIO_CENTRO: Record<Forma, number> = {
+  rectangulo: 0.49, capsula: 0.49, circulo: 0.49, corazon: 0.26, estrella: 0.25,
+  hexagono: 0.49, escudo: 0.46, nube: 0.47, camiseta: 0.3,
+};
+
+/** Lado menor necesario para que quepa el hueco del imán con su pared, en una forma (mm). */
+export function ladoMinimoIman(forma: Forma, imanId: ImanId, holgura: number): number {
+  return (IMANES[imanId].diametro / 2 + holgura + PARED_IMAN) / RADIO_CENTRO[forma];
+}
 
 /** Holgura vertical extra para que el imán no sobresalga (mm). */
 export const HOLGURA_PROFUNDIDAD = 0.2;
@@ -58,11 +84,11 @@ export const iman: Plantilla<ParamsIman> = {
   nombreCorto: 'Imán',
   descripcion: 'Un imán decorado con un hueco por detrás para pegar un imán pequeño.',
   valoresIniciales: {
-    forma: 'circulo', ancho: 50, alto: 50, grosor: 4.5,
+    forma: 'circulo', ancho: 50, alto: 50, grosor: GROSOR_IMAN,
     texto: '¡Hola!', fuente: 'redonda', alturaLetra: 10,
     acabado: 'relieve', alturaRelieve: 1.2,
     icono: 'ninguno', posicionIcono: 'arriba', iconoX: 0, iconoY: 10, tamanoIcono: 14,
-    iman: 'd10x2', holgura: 0.3,
+    iman: IMAN_POR_DEFECTO, holgura: HOLGURA_IMAN,
   },
   campos: [
     { clave: 'forma', tipo: 'opcion', etiqueta: 'Forma', opciones: OPCIONES_FORMA, grupo: 'forma' },
@@ -87,10 +113,14 @@ export const iman: Plantilla<ParamsIman> = {
     { clave: 'alturaRelieve', tipo: 'numero', etiqueta: 'Profundidad de las letras', unidad: 'mm', paso: 0.2, grupo: 'acabado' },
   ],
   rangos: (p) => {
-    const minLado = IMANES[p.iman].diametro + 2 * p.holgura + 12;
+    // Lado menor que necesita el imán; en las formas que guardan su proporción, el otro lado crece igual.
+    const menor = Math.max(IMANES[p.iman].diametro + 2 * p.holgura + 12, ladoMinimoIman(p.forma, p.iman, p.holgura));
+    const r = PROPORCION_NATURAL[p.forma];
+    const minAncho = r === null ? menor : r >= 1 ? menor * r : menor;
+    const minAlto = r === null ? menor : r >= 1 ? menor : menor / r;
     return {
-      ancho: { min: Math.ceil(minLado), max: 100 },
-      alto: { min: Math.ceil(minLado), max: 100 },
+      ancho: { min: Math.min(100, Math.ceil(minAncho)), max: 100 },
+      alto: { min: Math.min(100, Math.ceil(minAlto)), max: 100 },
       grosor: { min: Math.ceil(grosorMinimoIman(p) * 10) / 10, max: 10 },
       alturaLetra: { min: 5, max: Math.max(5, Math.round(Math.min(p.ancho, p.alto) * 0.6)) },
       alturaRelieve: { min: 0.6, max: 3 },
@@ -103,6 +133,7 @@ export const iman: Plantilla<ParamsIman> = {
     return { ...medidas, ...ajustarDibujo(clave, { ...p, ...medidas }, anterior, zonaIman, efectivos) };
   },
   fuentesNecesarias: (p) => [p.fuente],
+  piezasCompradas: (p) => [{ tipo: 'iman-disco', diametro: IMANES[p.iman].diametro, grosor: IMANES[p.iman].altura }],
   reglas: (p) => p.forma === 'estrella'
     ? [{ codigo: 'IMAN_FORMA', gravedad: 'info', mensaje: 'En la estrella el hueco del imán va en el centro, que es la parte más ancha.' }]
     : [],
@@ -128,7 +159,7 @@ export const iman: Plantilla<ParamsIman> = {
 
     // Comprobación: el hueco debe quedar dentro de la base con al menos 2 mm de pared.
     const avisos = [...t.avisos];
-    const pared = hueco.offset(2, 'Round').subtract(contorno);
+    const pared = hueco.offset(PARED_IMAN, 'Round').subtract(contorno);
     if (!pared.isEmpty() && pared.area() > 0.01) {
       avisos.push({ codigo: 'IMAN_PARED', gravedad: 'bloqueo',
         mensaje: 'El imán no cabe bien dentro de esta forma. Hazla más grande o elige un imán más pequeño.' });
