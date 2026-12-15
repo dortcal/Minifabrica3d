@@ -20,7 +20,7 @@ export type ImanId = keyof typeof IMANES;
 
 /** Imán por defecto: disco de 25 × 5 mm, fácil de encontrar y fuerte para sujetar papeles. */
 export const IMAN_POR_DEFECTO: ImanId = 'd25x5';
-/** Holgura del hueco por cada lado (mm): el imán entra sin forzar; se fija con una gota de pegamento. */
+/** Holgura del hueco por cada lado (mm): el imán entra sin forzar; se fija con pegamento epoxi (ADR-25). */
 export const HOLGURA_IMAN = 0.3;
 /** Grosor de partida: con el imán de 25 × 5 deja 1,8 mm de material encima del hueco. */
 export const GROSOR_IMAN = 7;

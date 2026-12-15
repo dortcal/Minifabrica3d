@@ -160,6 +160,7 @@ test('guía «¡Vamos a imprimirlo!»', async ({ page }, info) => {
   }
   await expect(page).toHaveTitle(/¡Vamos a imprimirlo!/);
   await expect(page.getByTestId('guia-iman')).toContainText('redondo de 25 mm de ancho y 5 mm de grueso');
+  await expect(page.getByTestId('guia-iman')).toContainText('Pegamento epoxi');
   await page.screenshot({ path: info.outputPath('guia.png'), fullPage: true });
   await page.getByRole('link', { name: 'Portada' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
@@ -177,6 +178,7 @@ test('imán: dice qué imán comprar, enseña el hueco y crece si el imán no ca
   const tarjeta = page.locator('.panel').getByTestId('iman-necesario');
   await expect(tarjeta).toContainText('Necesitas un imán redondo de 25 mm de ancho y 5 mm de grueso.');
   await expect(tarjeta).toContainText('un poco más pequeño que una moneda de 2 euros');
+  await expect(tarjeta).toContainText('pegamento epoxi');
   await expect(page.getByRole('radio', { name: 'Disco 25 × 5 mm' })).toBeChecked();
   await tarjeta.getByRole('button', { name: 'Ver el hueco por detrás' }).click();
   await page.waitForTimeout(300);

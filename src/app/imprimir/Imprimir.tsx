@@ -194,7 +194,8 @@ export default function Imprimir() {
           <h2 id="titulo-iman">¿Has hecho un imán?</h2>
           <dl>
             <div><dt>Qué imán comprar</dt><dd>Un imán <b>redondo de {IMAN.diametro} mm de ancho y {IMAN.altura} mm de grueso</b>. {comparaMoneda(IMAN.diametro)} Si eliges otro imán en el editor, mira su medida en el paso «Imán».</dd></div>
-            <div><dt>Cómo se pone</dt><dd>Cuando la pieza esté impresa, mete el imán en el hueco de atrás. Pide a un adulto que lo pegue con una gota de pegamento. Cuidado: los imanes fuertes pellizcan los dedos.</dd></div>
+            <div><dt>Cómo se pone</dt><dd>Cuando la pieza esté impresa, mete el imán en el hueco de atrás. Pide a un adulto que lo pegue. Cuidado: los imanes fuertes pellizcan los dedos.</dd></div>
+            <div><dt>Qué pegamento usar</dt><dd><b>Pegamento epoxi de dos componentes</b> (de secado rápido, unos 5 minutos): rellena el hueco y aguanta el tirón al despegarlo de la nevera. Si no hay, sirve <b>cianoacrilato en gel</b> («superglue» en gel). La cola blanca, la barra y la silicona caliente no sirven. Lo pone un adulto, con guantes y la ventana abierta; espera al menos 30 minutos antes de usarlo.</dd></div>
           </dl>
         </section>
 

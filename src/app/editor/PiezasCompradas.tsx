@@ -36,7 +36,7 @@ export function PiezasCompradas({ piezas, compacta, onVerHueco }: Props) {
         const moneda = comparaMoneda(p.diametro);
         return compacta ? (
           <p key={i} className="pieza-comprada pieza-comprada--compacta" data-testid="iman-necesario">
-            <b>No olvides el imán:</b> redondo, de {mm(p.diametro, p.diametro % 1 ? 1 : 0)} × {mm(p.grosor, p.grosor % 1 ? 1 : 0)}.
+            <b>No olvides el imán:</b> redondo, de {mm(p.diametro, p.diametro % 1 ? 1 : 0)} × {mm(p.grosor, p.grosor % 1 ? 1 : 0)}, y pegamento epoxi para pegarlo.
           </p>
         ) : (
           <div key={i} className="pieza-comprada" data-testid="iman-necesario">
@@ -45,7 +45,8 @@ export function PiezasCompradas({ piezas, compacta, onVerHueco }: Props) {
               <p className="pieza-comprada__titulo">El imán que necesitas</p>
               <p className="pieza-comprada__medida">{textoImanDisco(p.diametro, p.grosor)}</p>
               {moneda && <p>{moneda}</p>}
-              <p>Cuando la pieza esté impresa, mete el imán en el hueco de atrás. Pide a un adulto que lo pegue con una gota de pegamento.</p>
+              <p>Cuando la pieza esté impresa, mete el imán en el hueco de atrás. Pide a un adulto que lo pegue con <b>pegamento epoxi</b> (el de dos tubos que se mezclan).</p>
+              <p>La cola blanca, la barra y la silicona caliente no sirven: el imán se soltaría.</p>
               <p className="pieza-comprada__cuidado">Cuidado: los imanes fuertes pellizcan los dedos. No los juntes.</p>
               {onVerHueco && <button type="button" className="boton boton--suave pieza-comprada__ver" onClick={onVerHueco}>Ver el hueco por detrás</button>}
             </div>
