@@ -12,12 +12,18 @@ import { inspeccionar } from '../validacion/inspeccionar';
 import { fuenteCargada } from './fuentes';
 import { Kit } from './kit';
 import { conArena, instrumentarManifold } from './memoria';
-import type { Informe, Malla } from './tipos';
+import { aPoligonos, type Poligonos } from './poligonos';
+import type { Informe, Malla, PlanoPieza } from './tipos';
+
+export type Plano = PlanoPieza<Poligonos>;
 
 export interface Resultado<P> {
   parametros: P;
   malla: Malla;
   informe: Informe;
+  /** Vista desde arriba (si la plantilla la ofrece), en contornos listos para dibujar. */
+  plano?: Plano;
+  efectivos?: Record<string, number>;
   milisegundos: number;
 }
 
@@ -42,6 +48,12 @@ export function procesar<P extends object>(
     pieza.avisos.push(...(plantilla.reglas?.(parametros) ?? []));
     const malla = aMalla(pieza.solido);
     const informe = inspeccionar(pieza, malla, config);
-    return { parametros, malla, informe, milisegundos: Math.round(performance.now() - t0) };
+    const pl = pieza.plano;
+    const plano: Plano | undefined = pl && {
+      base: aPoligonos(pl.base),
+      capas: pl.capas.map((c) => ({ nombre: c.nombre, perfil: aPoligonos(c.perfil) })),
+      movil: pl.movil && { nombre: pl.movil.nombre, perfil: aPoligonos(pl.movil.perfil), ancla: pl.movil.ancla },
+    };
+    return { parametros, malla, informe, plano, efectivos: pieza.efectivos, milisegundos: Math.round(performance.now() - t0) };
   });
 }

@@ -4,7 +4,7 @@
 import type { CrossSection } from 'manifold-3d';
 import type { Forma, Icono, Kit } from '../motor/kit';
 import type { Fuente } from '../motor/fuentes';
-import type { Aviso } from '../motor/tipos';
+import type { Aviso, PlanoPieza } from '../motor/tipos';
 
 /** Zona útil para texto dentro de cada forma (fracción de ancho, fracción de alto, desplazamiento vertical). */
 const ZONA_UTIL: Record<Forma, [number, number, number]> = {
@@ -26,7 +26,37 @@ export function zonaUtil(forma: Forma, ancho: number, alto: number, margen = 2):
   return { ancho: Math.max(1, ancho * fw - margen), alto: Math.max(1, alto * fh - margen), cx: 0, cy: alto * dy };
 }
 
-export type PosicionIcono = 'izquierda' | 'derecha' | 'arriba';
+export type PosicionIcono = 'izquierda' | 'derecha' | 'arriba' | 'libre';
+
+/** Opciones de «Dónde va el dibujo» comunes a las plantillas con cara decorada. */
+export const OPCION_LIBRE = { valor: 'libre', etiqueta: 'Donde yo quiera' } as const;
+
+/** Dibujo colocado a mano: centro (mm, respecto al centro de la base) y tamaño del lado (mm). */
+export interface DibujoLibre { x: number; y: number; tamano: number }
+
+/** Tamaño mínimo del dibujo colocado a mano (mm): por debajo, los trazos salen demasiado finos. */
+export const TAMANO_DIBUJO_MIN = 6;
+
+/** Separación entre el dibujo y el texto cuando se colocan solos (mm). */
+const HUECO = 2;
+
+/**
+ * Dónde y de qué tamaño pone el programa el dibujo en las posiciones automáticas. Es una
+ * función pura (sin geometría) para poder usarla también al pasar a «Donde yo quiera»:
+ * así el dibujo empieza donde estaba y no da un salto.
+ */
+export function posicionAutomatica(zona: Zona, posicion: PosicionIcono, hayTexto: boolean): DibujoLibre {
+  if (!hayTexto) {
+    return { x: zona.cx, y: zona.cy, tamano: Math.min(zona.ancho, zona.alto) };
+  }
+  if (posicion === 'arriba') {
+    const lado = Math.min(zona.alto * 0.5, zona.ancho);
+    return { x: zona.cx, y: zona.cy + zona.alto / 2 - lado / 2, tamano: lado };
+  }
+  const lado = Math.min(zona.alto, zona.ancho * 0.3);
+  const signo = posicion === 'derecha' ? 1 : -1;
+  return { x: zona.cx + signo * (zona.ancho / 2 - lado / 2), y: zona.cy, tamano: lado };
+}
 
 export interface OpcionesCara {
   zona: Zona;
@@ -35,6 +65,8 @@ export interface OpcionesCara {
   alturaLetra: number;
   icono: Icono;
   posicionIcono: PosicionIcono;
+  /** Obligatorio cuando `posicionIcono` es «libre». */
+  libre?: DibujoLibre;
 }
 
 export interface Cara {
@@ -42,6 +74,10 @@ export interface Cara {
   icono: CrossSection;
   avisos: Aviso[];
   alturaLetraReal: number;
+  /** Medidas reales del texto (mm). */
+  tamanoTexto: { ancho: number; alto: number };
+  /** Dónde ha quedado el centro del dibujo y su tamaño (si hay dibujo). */
+  colocado: DibujoLibre | null;
 }
 
 /** Coloca texto e icono dentro de la zona. Si el texto no cabe, lo reduce y lo comunica. */
@@ -50,23 +86,26 @@ export function componerCara(kit: Kit, o: OpcionesCara): Cara {
   const hayIcono = o.icono !== 'ninguno';
   const hayTexto = o.texto.trim().length > 0;
   const { zona } = o;
-  const hueco = 2;
 
   let cajaTexto = { ...zona };
   let icono = kit.vacio();
+  let colocado: DibujoLibre | null = null;
   if (hayIcono) {
-    if (!hayTexto) {
-      const lado = Math.min(zona.ancho, zona.alto);
-      icono = kit.icono(o.icono, lado).translate([zona.cx, zona.cy]);
-    } else if (o.posicionIcono === 'arriba') {
-      const lado = Math.min(zona.alto * 0.5, zona.ancho);
-      icono = kit.icono(o.icono, lado).translate([zona.cx, zona.cy + zona.alto / 2 - lado / 2]);
-      cajaTexto = { ...zona, alto: zona.alto - lado - hueco, cy: zona.cy - (lado + hueco) / 2 };
+    if (o.posicionIcono === 'libre') {
+      // Colocado a mano: el texto conserva toda la zona y el dibujo va donde diga el alumno.
+      const l = o.libre ?? posicionAutomatica(zona, 'izquierda', hayTexto);
+      icono = kit.icono(o.icono, l.tamano).translate([l.x, l.y]);
+      colocado = l;
     } else {
-      const lado = Math.min(zona.alto, zona.ancho * 0.3);
-      const signo = o.posicionIcono === 'izquierda' ? -1 : 1;
-      icono = kit.icono(o.icono, lado).translate([zona.cx + signo * (zona.ancho / 2 - lado / 2), zona.cy]);
-      cajaTexto = { ...zona, ancho: zona.ancho - lado - hueco, cx: zona.cx - signo * (lado + hueco) / 2 };
+      const a = posicionAutomatica(zona, o.posicionIcono, hayTexto);
+      icono = kit.icono(o.icono, a.tamano).translate([a.x, a.y]);
+      colocado = a;
+      if (hayTexto && o.posicionIcono === 'arriba') {
+        cajaTexto = { ...zona, alto: zona.alto - a.tamano - HUECO, cy: zona.cy - (a.tamano + HUECO) / 2 };
+      } else if (hayTexto) {
+        const signo = o.posicionIcono === 'izquierda' ? -1 : 1;
+        cajaTexto = { ...zona, ancho: zona.ancho - a.tamano - HUECO, cx: zona.cx - signo * (a.tamano + HUECO) / 2 };
+      }
     }
   }
 
@@ -90,5 +129,169 @@ export function componerCara(kit: Kit, o: OpcionesCara): Cara {
     }
     texto = perfil.translate([cajaTexto.cx, cajaTexto.cy]);
   }
-  return { texto, icono, avisos, alturaLetraReal };
+  return { texto, icono, avisos, alturaLetraReal, tamanoTexto: kit.tamano(texto), colocado };
+}
+
+/**
+ * Recorta el dibujo colocado a mano a la zona donde se puede fabricar y explica lo que pasa:
+ * si se sale de la pieza, si pisa un agujero o si tapa las letras. Devuelve el dibujo ya recortado.
+ *
+ * - `permitida`: dónde puede ir la decoración (la base, algo hacia dentro).
+ * - `agujeros`: zonas que deben quedar libres (agujeros y el material que los rodea).
+ */
+export function revisarDibujoLibre(
+  icono: CrossSection, texto: CrossSection, permitida: CrossSection, agujeros: CrossSection[] = [],
+): { icono: CrossSection; avisos: Aviso[] } {
+  const avisos: Aviso[] = [];
+  if (icono.isEmpty()) return { icono, avisos };
+  const area = icono.area();
+  let zona = permitida;
+  let pisaAgujero = false;
+  for (const a of agujeros) {
+    if (icono.intersect(a).area() > 0.01) pisaAgujero = true;
+    zona = zona.subtract(a);
+  }
+  const recortado = icono.intersect(zona);
+  const queda = recortado.isEmpty() ? 0 : recortado.area();
+  if (queda < 0.02 * area) {
+    avisos.push({ codigo: 'DIB_FUERA', gravedad: 'aviso',
+      mensaje: 'Tu dibujo se ha quedado fuera de la pieza. Muévelo hacia dentro para que se vea.' });
+  } else if (pisaAgujero) {
+    avisos.push({ codigo: 'DIB_AGUJERO', gravedad: 'aviso',
+      mensaje: 'El dibujo pisa un agujero y le hemos quitado ese trozo. Muévelo un poco para verlo entero.' });
+  } else if (queda < 0.99 * area) {
+    avisos.push({ codigo: 'DIB_RECORTADO', gravedad: 'aviso',
+      mensaje: 'Una parte del dibujo se sale del borde y la hemos recortado. Muévelo hacia dentro o hazlo más pequeño.' });
+  }
+  if (!texto.isEmpty() && queda > 0) {
+    // Se cuenta también un pequeño margen: un dibujo pegado a las letras las emborrona al imprimir.
+    const encima = recortado.intersect(texto.offset(0.6, 'Round')).area();
+    if (encima > 0.03 * queda) {
+      avisos.push({ codigo: 'DIB_TAPA_TEXTO', gravedad: 'aviso',
+        mensaje: 'El dibujo está encima de las letras y no se leerán bien. Llévalo a un hueco libre o hazlo más pequeño.' });
+    }
+  }
+  return { icono: recortado, avisos };
+}
+
+/** Rangos del dibujo colocado a mano: el centro puede moverse hasta que el dibujo toca el borde. */
+export function rangosDibujoLibre(ancho: number, alto: number, tamano: number) {
+  const tamanoMax = Math.max(TAMANO_DIBUJO_MIN, Math.floor(Math.min(ancho, alto)));
+  const t = Math.min(Math.max(tamano, TAMANO_DIBUJO_MIN), tamanoMax);
+  const mx = Math.max(0, (ancho - t) / 2), my = Math.max(0, (alto - t) / 2);
+  return {
+    iconoX: { min: -mx, max: mx },
+    iconoY: { min: -my, max: my },
+    tamanoIcono: { min: TAMANO_DIBUJO_MIN, max: tamanoMax },
+  };
+}
+
+const redondear2 = (n: number) => Math.round(n * 100) / 100;
+
+interface ConDibujo {
+  ancho: number; alto: number; texto: string;
+  posicionIcono: PosicionIcono; iconoX: number; iconoY: number; tamanoIcono: number;
+}
+
+/**
+ * Ajustes del dibujo cuando cambia otro valor:
+ * - al elegir «Donde yo quiera», el dibujo empieza en el sitio y tamaño donde estaba;
+ * - si se cambian las medidas, el dibujo libre se mueve con ellas (sigue en el mismo «sitio» relativo).
+ */
+export function ajustarDibujo<P extends ConDibujo>(
+  clave: string, p: P, anterior: P, zona: (p: P) => Zona, efectivos?: Record<string, number>,
+): Partial<P> {
+  if (clave === 'posicionIcono' && p.posicionIcono === 'libre' && anterior.posicionIcono !== 'libre') {
+    // El motor ya ha calculado (con la geometría real) un buen sitio al lado del nombre; si no lo
+    // hay, el dibujo empieza exactamente donde estaba.
+    const a = efectivos?.inicioTamano
+      ? { x: efectivos.inicioX, y: efectivos.inicioY, tamano: efectivos.inicioTamano }
+      : posicionAutomatica(zona(anterior), anterior.posicionIcono, anterior.texto.trim().length > 0);
+    const r = (n: number) => Math.round(n * 2) / 2;
+    const cambios: Partial<ConDibujo & { alturaLetra: number }> = {
+      iconoX: r(a.x), iconoY: r(a.y), tamanoIcono: Math.max(TAMANO_DIBUJO_MIN, Math.floor(a.tamano)),
+    };
+    // El texto ya no tiene que dejar sitio al dibujo: si se había reducido para caber, se queda
+    // en el tamaño que tenía (si no, el nombre crecería de golpe y taparía el dibujo).
+    const real = efectivos?.alturaLetra;
+    const pedida = (p as P & { alturaLetra?: number }).alturaLetra;
+    if (real !== undefined && real > 0 && pedida !== undefined && real < pedida - 0.05) cambios.alturaLetra = Math.floor(real * 2) / 2;
+    return cambios as Partial<P>;
+  }
+  if (p.posicionIcono === 'libre' && (p.ancho !== anterior.ancho || p.alto !== anterior.alto)) {
+    const fx = anterior.ancho > 0 ? p.ancho / anterior.ancho : 1;
+    const fy = anterior.alto > 0 ? p.alto / anterior.alto : 1;
+    return { iconoX: Math.round(p.iconoX * fx * 10) / 10, iconoY: Math.round(p.iconoY * fy * 10) / 10 } as Partial<P>;
+  }
+  return {};
+}
+
+/**
+ * Sitio de partida para cuando el alumno pase a «Donde yo quiera». Entonces el texto ocupa toda
+ * la zona (centrado, del mismo tamaño), así que se busca, con la geometría real, el dibujo más
+ * grande que cabe a su lado (en el lado donde está ahora) sin salirse ni tapar las letras.
+ */
+function sugerirInicioLibre(kit: Kit, o: OpcionesCara, cara: Cara, dentro: CrossSection): Record<string, number> {
+  if (!cara.colocado || o.icono === 'ninguno' || o.texto.trim().length === 0 || cara.texto.isEmpty()) return {};
+  const { zona } = o;
+  const { ancho: w, alto: h } = cara.tamanoTexto;
+  for (let lado = cara.colocado.tamano; lado >= TAMANO_DIBUJO_MIN - 1e-9; lado = lado > TAMANO_DIBUJO_MIN ? Math.max(TAMANO_DIBUJO_MIN, lado * 0.9) : 0) {
+    const t = Math.floor(lado);
+    const [x, y] = o.posicionIcono === 'arriba'
+      ? [zona.cx, zona.cy + h / 2 + HUECO + t / 2]
+      : [zona.cx + (o.posicionIcono === 'derecha' ? 1 : -1) * (w / 2 + HUECO + t / 2), zona.cy];
+    const xr = Math.round(x * 2) / 2, yr = Math.round(y * 2) / 2;
+    const icono = kit.icono(o.icono, t).translate([xr, yr]);
+    const fuera = icono.subtract(dentro);
+    if (fuera.isEmpty() || fuera.area() < 0.005 * icono.area()) return { inicioX: xr, inicioY: yr, inicioTamano: t };
+    if (lado === TAMANO_DIBUJO_MIN) break;
+  }
+  return {};
+}
+
+export interface OpcionesTerminar {
+  /** Donde puede ir la decoración (normalmente la base algo hacia dentro). */
+  permitida: CrossSection;
+  /** Zona más estricta para el dibujo colocado a mano (p. ej. sin pisar un marco). Por defecto, `permitida`. */
+  permitidaLibre?: CrossSection;
+  /** Zonas que deben quedar libres de decoración (agujeros con su margen). */
+  agujeros?: CrossSection[];
+  /** Silueta de la pieza vista desde arriba, con sus agujeros, para el tablero de colocar. */
+  silueta: CrossSection;
+}
+
+/**
+ * Último paso común de las caras decoradas: recorta la decoración a la zona fabricable,
+ * revisa el dibujo colocado a mano y prepara el plano para el tablero de la interfaz.
+ */
+export function terminarCara(kit: Kit, cara: Cara, opciones: OpcionesCara, o: OpcionesTerminar) {
+  const libre = opciones.posicionIcono === 'libre';
+  const agujeros = o.agujeros ?? [];
+  const avisos = [...cara.avisos];
+  let icono = cara.icono;
+  const zonaLibre = o.permitidaLibre ?? o.permitida;
+  if (libre) {
+    const r = revisarDibujoLibre(cara.icono, cara.texto, zonaLibre, agujeros);
+    icono = r.icono;
+    avisos.push(...r.avisos);
+  }
+  let decoracion = kit.CS.union([cara.texto, icono]).intersect(libre ? zonaLibre : o.permitida);
+  for (const a of agujeros) decoracion = decoracion.subtract(a);
+  const plano: PlanoPieza<CrossSection> = {
+    base: o.silueta,
+    capas: [{ nombre: 'texto', perfil: cara.texto }],
+    movil: cara.colocado && !cara.icono.isEmpty()
+      ? { nombre: 'dibujo', perfil: cara.icono, ancla: [cara.colocado.x, cara.colocado.y] }
+      : undefined,
+  };
+  return {
+    decoracion,
+    avisos,
+    plano,
+    efectivos: {
+      ...(cara.alturaLetraReal > 0 ? { alturaLetra: redondear2(cara.alturaLetraReal) } : {}),
+      ...(libre ? {} : sugerirInicioLibre(kit, opciones, cara, agujeros.reduce((z, a) => z.subtract(a), zonaLibre))),
+    } as Record<string, number>,
+    detalles: [{ nombre: 'texto', perfil: cara.texto }, { nombre: 'dibujo', perfil: icono }],
+  };
 }

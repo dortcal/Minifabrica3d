@@ -41,7 +41,7 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       // Se envían copias para conservar la malla para exportar.
       const posiciones = r.malla.posiciones.slice();
       const indices = r.malla.indices.slice();
-      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, informe: r.informe, milisegundos: r.milisegundos },
+      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos },
         [posiciones.buffer, indices.buffer]);
     } else if (p.tipo === 'exportar') {
       if (!ultimaMalla) throw new Error('Todavía no hay ningún modelo para descargar.');

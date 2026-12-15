@@ -60,6 +60,8 @@ export interface Plantilla<P extends object> {
 }
 ```
 
+> Contrato real implementado: ver `src/plantillas/tipos.ts`. Además de número, texto, opción e interruptor existe el campo `colocar` (tablero 2D para mover la capa móvil de `Pieza.plano`, ADR-22) y cualquier campo admite `visible(p)`.
+
 Los controles son **declarativos** (`deslizador`, `texto`, `opciones`, `forma`, `icono`, `posicion`, `interruptor`). El editor los dibuja; así cada plantilla tiene sus herramientas sin tocar el núcleo.
 
 `KitGeometria` expone operaciones de alto nivel en milímetros: `baseConForma(forma, ancho, alto, grosor)`, `texto(cadena, fuente, tamaño)`, `icono(id, tamaño)`, `relieve(pieza, perfil, altura)`, `grabado(pieza, perfil, profundidad)`, `agujero(pieza, x, y, diametro)`, `alojamiento(pieza, diametro, profundidad)`, `anillaColgar(...)`.
