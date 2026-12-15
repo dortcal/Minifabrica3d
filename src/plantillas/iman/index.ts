@@ -3,7 +3,7 @@
 /** Imán para el frigorífico: cara decorada y hueco trasero para un imán de disco comercial. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
-import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
@@ -33,6 +33,10 @@ export interface ParamsIman {
   alturaRelieve: number;
   icono: Icono;
   posicionIcono: PosicionIcono;
+  /** Centro y tamaño del dibujo cuando se coloca a mano («Donde yo quiera»), en mm. */
+  iconoX: number;
+  iconoY: number;
+  tamanoIcono: number;
   iman: ImanId;
   holgura: number;
 }
@@ -45,6 +49,8 @@ export function grosorMinimoIman(p: ParamsIman): number {
   return profundidadHueco(p) + SUELO_MINIMO + (p.acabado === 'grabado' ? p.alturaRelieve : 0);
 }
 
+const zonaIman = (p: ParamsIman) => zonaUtil(p.forma, p.ancho, p.alto);
+
 export const iman: Plantilla<ParamsIman> = {
   id: 'iman',
   version: 1,
@@ -55,7 +61,7 @@ export const iman: Plantilla<ParamsIman> = {
     forma: 'circulo', ancho: 50, alto: 50, grosor: 4.5,
     texto: '¡Hola!', fuente: 'redonda', alturaLetra: 10,
     acabado: 'relieve', alturaRelieve: 1.2,
-    icono: 'ninguno', posicionIcono: 'arriba',
+    icono: 'ninguno', posicionIcono: 'arriba', iconoX: 0, iconoY: 10, tamanoIcono: 14,
     iman: 'd10x2', holgura: 0.3,
   },
   campos: [
@@ -65,7 +71,12 @@ export const iman: Plantilla<ParamsIman> = {
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
     { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
     { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
-      { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }], grupo: 'decoracion' },
+      { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, OPCION_LIBRE],
+      grupo: 'decoracion', visible: (p) => p.icono !== 'ninguno' },
+    { clave: 'iconoX', claveY: 'iconoY', tipo: 'colocar', etiqueta: 'Mueve el dibujo', grupo: 'decoracion',
+      activar: { clave: 'posicionIcono', valor: 'libre' }, visible: (p) => p.icono !== 'ninguno' },
+    { clave: 'tamanoIcono', tipo: 'numero', etiqueta: 'Tamaño del dibujo', unidad: 'mm', paso: 1, grupo: 'decoracion',
+      visible: (p) => p.icono !== 'ninguno' && p.posicionIcono === 'libre' },
     { clave: 'ancho', tipo: 'numero', etiqueta: 'Ancho', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'alto', tipo: 'numero', etiqueta: 'Alto', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'grosor', tipo: 'numero', etiqueta: 'Grosor', unidad: 'mm', paso: 0.2, grupo: 'medidas' },
@@ -84,9 +95,13 @@ export const iman: Plantilla<ParamsIman> = {
       alturaLetra: { min: 5, max: Math.max(5, Math.round(Math.min(p.ancho, p.alto) * 0.6)) },
       alturaRelieve: { min: 0.6, max: 3 },
       holgura: { min: 0.1, max: 0.6 },
+      ...rangosDibujoLibre(p.ancho, p.alto, p.tamanoIcono),
     };
   },
-  alCambiar: (clave, p, anterior) => ajustarProporcion(clave, p, anterior, iman.valoresIniciales),
+  alCambiar: (clave, p, anterior, efectivos) => {
+    const medidas = ajustarProporcion(clave, p, anterior, iman.valoresIniciales);
+    return { ...medidas, ...ajustarDibujo(clave, { ...p, ...medidas }, anterior, zonaIman, efectivos) };
+  },
   fuentesNecesarias: (p) => [p.fuente],
   reglas: (p) => p.forma === 'estrella'
     ? [{ codigo: 'IMAN_FORMA', gravedad: 'info', mensaje: 'En la estrella el hueco del imán va en el centro, que es la parte más ancha.' }]
@@ -100,22 +115,24 @@ export const iman: Plantilla<ParamsIman> = {
     const hueco = kit.circulo(diametro / 2 + p.holgura);
     solido = kit.alojamientoInferior(solido, hueco, profundidadHueco(p));
 
-    const cara = componerCara(kit, {
-      zona: zonaUtil(p.forma, p.ancho, p.alto), fuente: fuente(p.fuente), texto: p.texto,
+    const opcionesCara: OpcionesCara = {
+      zona: zonaIman(p), fuente: fuente(p.fuente), texto: p.texto,
       alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
-    });
-    const decoracion = kit.CS.union([cara.texto, cara.icono]).intersect(contorno.offset(-1, 'Round'));
+      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono },
+    };
+    const cara = componerCara(kit, opcionesCara);
+    const t = terminarCara(kit, cara, opcionesCara, { permitida: contorno.offset(-1, 'Round'), silueta: contorno });
     solido = p.acabado === 'relieve'
-      ? kit.relieve(solido, decoracion, p.grosor, p.alturaRelieve)
-      : kit.grabado(solido, decoracion, p.grosor, p.alturaRelieve);
+      ? kit.relieve(solido, t.decoracion, p.grosor, p.alturaRelieve)
+      : kit.grabado(solido, t.decoracion, p.grosor, p.alturaRelieve);
 
     // Comprobación: el hueco debe quedar dentro de la base con al menos 2 mm de pared.
-    const avisos = [...cara.avisos];
+    const avisos = [...t.avisos];
     const pared = hueco.offset(2, 'Round').subtract(contorno);
     if (!pared.isEmpty() && pared.area() > 0.01) {
       avisos.push({ codigo: 'IMAN_PARED', gravedad: 'bloqueo',
         mensaje: 'El imán no cabe bien dentro de esta forma. Hazla más grande o elige un imán más pequeño.' });
     }
-    return { solido, detalles: [{ nombre: 'texto', perfil: cara.texto }, { nombre: 'dibujo', perfil: cara.icono }], avisos };
+    return { solido, detalles: t.detalles, avisos, plano: t.plano, efectivos: t.efectivos };
   },
 };

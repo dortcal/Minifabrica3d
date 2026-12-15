@@ -3,7 +3,7 @@
 /** Plantilla piloto: llavero personalizado con anilla. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
-import { componerCara, zonaUtil, type PosicionIcono } from '../comun';
+import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
@@ -19,12 +19,18 @@ export interface ParamsLlavero {
   alturaRelieve: number;
   icono: Icono;
   posicionIcono: PosicionIcono;
+  /** Centro y tamaño del dibujo cuando se coloca a mano («Donde yo quiera»), en mm. */
+  iconoX: number;
+  iconoY: number;
+  tamanoIcono: number;
   diametroAgujero: number;
   posicionAnilla: 'izquierda' | 'arriba';
 }
 
 /** Material mínimo alrededor del agujero de la anilla (mm). */
 export const ANILLO_MINIMO = 2.5;
+
+const zonaLlavero = (p: ParamsLlavero) => zonaUtil(p.forma, p.ancho, p.alto);
 
 export const llavero: Plantilla<ParamsLlavero> = {
   id: 'llavero',
@@ -36,7 +42,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     forma: 'rectangulo', ancho: 60, alto: 22, grosor: 3,
     texto: 'LUCÍA', fuente: 'redonda', alturaLetra: 10,
     acabado: 'relieve', alturaRelieve: 1.2,
-    icono: 'ninguno', posicionIcono: 'izquierda',
+    icono: 'ninguno', posicionIcono: 'izquierda', iconoX: -20, iconoY: 0, tamanoIcono: 10,
     diametroAgujero: 5, posicionAnilla: 'izquierda',
   },
   campos: [
@@ -46,7 +52,12 @@ export const llavero: Plantilla<ParamsLlavero> = {
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
     { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
     { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
-      { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, { valor: 'arriba', etiqueta: 'Arriba' }], grupo: 'decoracion' },
+      { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, { valor: 'arriba', etiqueta: 'Arriba' }, OPCION_LIBRE],
+      grupo: 'decoracion', visible: (p) => p.icono !== 'ninguno' },
+    { clave: 'iconoX', claveY: 'iconoY', tipo: 'colocar', etiqueta: 'Mueve el dibujo', grupo: 'decoracion',
+      activar: { clave: 'posicionIcono', valor: 'libre' }, visible: (p) => p.icono !== 'ninguno' },
+    { clave: 'tamanoIcono', tipo: 'numero', etiqueta: 'Tamaño del dibujo', unidad: 'mm', paso: 1, grupo: 'decoracion',
+      visible: (p) => p.icono !== 'ninguno' && p.posicionIcono === 'libre' },
     { clave: 'ancho', tipo: 'numero', etiqueta: 'Largo', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'alto', tipo: 'numero', etiqueta: 'Alto', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'grosor', tipo: 'numero', etiqueta: 'Grosor', unidad: 'mm', paso: 0.2, grupo: 'medidas' },
@@ -63,8 +74,12 @@ export const llavero: Plantilla<ParamsLlavero> = {
     alturaLetra: { min: 5, max: Math.max(5, Math.round(p.alto * 0.8)) },
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
     diametroAgujero: { min: 3, max: 8 },
+    ...rangosDibujoLibre(p.ancho, p.alto, p.tamanoIcono),
   }),
-  alCambiar: (clave, p, anterior) => ajustarProporcion(clave, p, anterior, llavero.valoresIniciales),
+  alCambiar: (clave, p, anterior, efectivos) => {
+    const medidas = ajustarProporcion(clave, p, anterior, llavero.valoresIniciales);
+    return { ...medidas, ...ajustarDibujo(clave, { ...p, ...medidas }, anterior, zonaLlavero, efectivos) };
+  },
   fuentesNecesarias: (p) => [p.fuente],
   build(p, { kit, fuente }) {
     let contorno = kit.formaBase(p.forma, p.ancho, p.alto);
@@ -84,20 +99,22 @@ export const llavero: Plantilla<ParamsLlavero> = {
     let solido = kit.extruir(contorno, p.grosor);
     solido = kit.agujero(solido, p.diametroAgujero, hx, hy);
 
-    const cara = componerCara(kit, {
-      zona: zonaUtil(p.forma, p.ancho, p.alto), fuente: fuente(p.fuente), texto: p.texto,
+    const opcionesCara: OpcionesCara = {
+      zona: zonaLlavero(p), fuente: fuente(p.fuente), texto: p.texto,
       alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
-    });
-    // La decoración nunca puede salirse de la base (quedaría en el aire).
-    const decoracion = kit.CS.union([cara.texto, cara.icono]).intersect(kit.formaBase(p.forma, p.ancho, p.alto).offset(-1, 'Round'));
-    solido = p.acabado === 'relieve'
-      ? kit.relieve(solido, decoracion, p.grosor, p.alturaRelieve)
-      : kit.grabado(solido, decoracion, p.grosor, p.alturaRelieve);
-
-    return {
-      solido,
-      detalles: [{ nombre: 'texto', perfil: cara.texto }, { nombre: 'dibujo', perfil: cara.icono }],
-      avisos: cara.avisos,
+      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono },
     };
+    const cara = componerCara(kit, opcionesCara);
+    // La decoración nunca puede salirse de la base (quedaría en el aire) ni pisar la anilla.
+    const t = terminarCara(kit, cara, opcionesCara, {
+      permitida: kit.formaBase(p.forma, p.ancho, p.alto).offset(-1, 'Round'),
+      agujeros: [kit.circulo(radioLengueta + 0.5, hx, hy)],
+      silueta: contorno.subtract(kit.circulo(radioAgujero, hx, hy)),
+    });
+    solido = p.acabado === 'relieve'
+      ? kit.relieve(solido, t.decoracion, p.grosor, p.alturaRelieve)
+      : kit.grabado(solido, t.decoracion, p.grosor, p.alturaRelieve);
+
+    return { solido, detalles: t.detalles, avisos: t.avisos, plano: t.plano, efectivos: t.efectivos };
   },
 };

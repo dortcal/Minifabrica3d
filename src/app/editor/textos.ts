@@ -16,7 +16,7 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
 export const CONSEJO: Record<GrupoId, string> = {
   forma: 'El corazón, la estrella y la nube guardan su forma: si cambias el largo, el alto cambia solo.',
   texto: 'Las palabras cortas se leen mejor. Si no caben, las letras se hacen más pequeñas solas.',
-  decoracion: 'Un dibujo sencillo sale mejor en la impresora que uno con muchos detalles.',
+  decoracion: 'Un dibujo sencillo sale mejor en la impresora. Déjalo en un hueco libre, sin tapar las letras.',
   medidas: 'Más grueso es más fuerte, pero tarda más en imprimirse.',
   acabado: 'Las letras que sobresalen se notan con el dedo. Las hundidas parecen grabadas.',
   iman: 'Mide tu imán con una regla antes de elegirlo. La holgura deja un poquito de sitio para que entre.',

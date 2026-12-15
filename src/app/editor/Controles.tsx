@@ -123,5 +123,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
           <span className="control__etiqueta">{campo.etiqueta}</span>
         </label>
       );
+    case 'colocar':
+      return null; // Lo dibuja el editor con <Colocador>, que necesita la vista de la pieza.
   }
 }

@@ -23,6 +23,23 @@ export interface Pieza {
   avisos: Aviso[];
   /** Número de piezas esperado (por defecto 1). */
   piezasEsperadas?: number;
+  /**
+   * Valores que el motor ha tenido que ajustar al construir (p. ej. la altura real de las letras
+   * cuando no cabían). La interfaz los usa para que nada cambie de golpe al cambiar de modo.
+   */
+  efectivos?: Record<string, number>;
+  /** Vista desde arriba para colocar cosas a mano en la interfaz (opcional). */
+  plano?: PlanoPieza<CrossSection>;
+}
+
+/**
+ * Vista 2D de la cara superior: la base (con sus agujeros) y las capas de decoración.
+ * `movil` es la capa que el alumno puede arrastrar, colocada con su centro en `ancla`.
+ */
+export interface PlanoPieza<T> {
+  base: T;
+  capas: { nombre: string; perfil: T }[];
+  movil?: { nombre: string; perfil: T; ancla: Vec2 };
 }
 
 export type Gravedad = 'bloqueo' | 'aviso' | 'info';

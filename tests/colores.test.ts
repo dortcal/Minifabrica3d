@@ -84,6 +84,8 @@ describe('separación en dos colores', () => {
     ['imán con letras hundidas', iman, { acabado: 'grabado' }],
     ['placa con marco y agujeros', placa, { fijacion: 'agujeros' }],
     ['llavero con dibujo', llavero, { icono: 'balon', posicionIcono: 'arriba', alto: 34 }],
+    ['llavero con dibujo colocado a mano', llavero, { icono: 'estrella', posicionIcono: 'libre', iconoX: 18, iconoY: 4, tamanoIcono: 8 }],
+    ['imán con dibujo colocado a mano y letras hundidas', iman, { icono: 'flor', posicionIcono: 'libre', acabado: 'grabado', tamanoIcono: 12 }],
   ])('%s: dos partes sin solaparse y una sola pieza', (_n, pl, p) => {
     const r = procesar(wasm, pl as unknown as Plantilla<Record<string, unknown>>, p as Record<string, unknown>, undefined, DOS);
     expect(r.informe.imprimible).toBe(true);

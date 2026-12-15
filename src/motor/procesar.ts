@@ -12,7 +12,10 @@ import { inspeccionar } from '../validacion/inspeccionar';
 import { fuenteCargada } from './fuentes';
 import { Kit } from './kit';
 import { conArena, instrumentarManifold } from './memoria';
-import type { Aviso, Informe, Malla, PartesColor, Pieza } from './tipos';
+import { aPoligonos, type Poligonos } from './poligonos';
+import type { Aviso, Informe, Malla, PartesColor, Pieza, PlanoPieza } from './tipos';
+
+export type Plano = PlanoPieza<Poligonos>;
 
 export interface Resultado<P> {
   parametros: P;
@@ -21,6 +24,9 @@ export interface Resultado<P> {
   /** Solo a dos colores: base y decoración por separado (para el visor y el 3MF). */
   partes?: PartesColor;
   informe: Informe;
+  /** Vista desde arriba (si la plantilla la ofrece), en contornos listos para dibujar. */
+  plano?: Plano;
+  efectivos?: Record<string, number>;
   milisegundos: number;
 }
 
@@ -68,7 +74,13 @@ export function procesar<P extends object>(
         informe.avisos.push(AVISO_SIN_DECORACION);
       }
     }
-    return { parametros, malla, partes, informe, milisegundos: Math.round(performance.now() - t0) };
+    const pl = pieza.plano;
+    const plano: Plano | undefined = pl && {
+      base: aPoligonos(pl.base),
+      capas: pl.capas.map((c) => ({ nombre: c.nombre, perfil: aPoligonos(c.perfil) })),
+      movil: pl.movil && { nombre: pl.movil.nombre, perfil: aPoligonos(pl.movil.perfil), ancla: pl.movil.ancla },
+    };
+    return { parametros, malla, partes, informe, plano, efectivos: pieza.efectivos, milisegundos: Math.round(performance.now() - t0) };
   });
 }
 

@@ -184,6 +184,16 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Ficha y portada del portal**: entrada `pequefabrica3d` en `catalogo.json` de `dortcal/educadozc`, área Pensamiento computacional, con 13 capturas reales para el escaparate. La ficha solo se fusiona cuando el subdominio responde, porque fusionar el portal lo publica.
 - **Compartir**: etiquetas Open Graph con `vista-previa.jpg` (1200 × 630, recorte real de la portada).
 
+## ADR-22. Dibujo colocado a mano con un tablero 2D (15/12/2026)
+
+**Petición del autor:** poder colocar el dibujo del llavero donde se quiera. **Decisión:** nueva opción «Donde yo quiera» en «Dónde va el dibujo» (llavero, imán y placa) con un **tablero 2D** (vista superior real de la pieza, en SVG) donde el dibujo se arrastra con ratón o dedo, se toca un sitio para llevarlo allí, o se mueve con flechas en pantalla (2 mm) y teclado (1 mm; Mayús 5 mm; Inicio = centro). Parámetros nuevos `iconoX`, `iconoY`, `tamanoIcono` (mm, centro respecto al centro de la base).
+
+- **Por qué no arrastrar sobre el visor 3D:** chocaría con el giro de cámara (el mismo gesto), la precisión en tableta es peor y exige *raycasting* y estados extra. El tablero es más claro para 10-12 años y accesible; el 3D se actualiza igualmente.
+- **Una sola geometría:** el tablero dibuja `Pieza.plano` (silueta con agujeros, texto y capa móvil), calculado por el mismo motor que exporta. Mientras el motor recalcula, el dibujo se desplaza en el tablero al instante.
+- **Imprimible siempre:** el centro se limita para que la caja del dibujo no salga de la base; lo que aun así se salga (formas redondeadas) se recorta a la zona fabricable y a los agujeros, con avisos `DIB_*` junto al tablero y en el semáforo. Recortar en vez de bloquear: el resultado sigue siendo una sola pieza (probado en una rejilla de posiciones × 8 formas × relieve/grabado) y el alumno entiende el porqué.
+- **Sin saltos al cambiar de modo:** al pasar a «Donde yo quiera», el texto ocupa toda la zona; para que no crezca de golpe se fija `alturaLetra` a su altura real (`Pieza.efectivos`) y el dibujo empieza, si cabe, al lado del nombre sin taparlo (posición buscada con la geometría real en el motor). Si no cabe, empieza donde estaba.
+- Las posiciones automáticas no cambian: la batería de referencia da volúmenes idénticos a los de antes. Los diseños guardados antiguos se abren igual (los valores nuevos toman sus valores iniciales).
+
 ## ADR-23. Diseños a dos colores (15/12/2026)
 - **Decisión**: el alumno elige «Un color» o «Dos colores» (color de la base + color de las letras y dibujos). Las plantillas no cambian: el `Kit` anota todo lo que pasa por `kit.relieve()` y `kit.grabado()` como segundo color, y `procesar` separa `detalle = unión(anotado) ∩ pieza` y `base = pieza − detalle`. Las dos partes no se solapan y juntas son exactamente la pieza de un color (pruebas de volumen).
 - **Relieve**: igual que a un color. Si toda la base queda por debajo del detalle, se informa de la altura de **cambio de filamento** (p. ej. 3 mm) para impresoras de un solo extrusor (pausa en el laminador).

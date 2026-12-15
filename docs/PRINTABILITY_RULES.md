@@ -26,6 +26,10 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | A8 | Pieza muy pequeña | lado menor < 15 mm | «Será difícil de despegar de la cama» |
 | C1 | Dos colores sin texto ni dibujo | — | Informativo: no hay nada que pintar del segundo color |
 | A9 | Tiempo/material elevado | volumen > 40 cm³ | Informativo (para el docente) |
+| DIB_RECORTADO | Dibujo colocado a mano que se sale del borde | > 1 % de su área fuera de la base (base − 1 mm; con marco, dentro del marco) | Se recorta: nunca queda decoración en el aire |
+| DIB_FUERA | Dibujo colocado a mano casi entero fuera | queda < 2 % de su área | Se quita; el aviso pide moverlo hacia dentro |
+| DIB_AGUJERO | Dibujo encima de un agujero (anilla, cordón, tornillos) | toca el agujero + 2 mm de material alrededor (anilla: anillo + 0,5 mm) | Se recorta ese trozo: el agujero sigue siendo pasante |
+| DIB_TAPA_TEXTO | Dibujo encima de las letras | > 3 % del dibujo dentro del texto ensanchado 0,6 mm | Solo aviso (el alumno decide); el tablero lo marca en color |
 
 ## 3. Reglas de construcción (las garantiza el motor)
 
