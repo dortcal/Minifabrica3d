@@ -16,6 +16,7 @@ const ZONA_UTIL: Record<Forma, [number, number, number]> = {
   hexagono: [0.74, 0.55, 0],
   escudo: [0.7, 0.42, 0.12],
   nube: [0.7, 0.42, -0.1],
+  camiseta: [0.52, 0.5, -0.06],
 };
 
 export interface Zona { ancho: number; alto: number; cx: number; cy: number }

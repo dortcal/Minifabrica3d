@@ -155,7 +155,8 @@ describe('dibujo donde yo quiera', () => {
 
   it('los diseños guardados antes de esta opción se abren igual', () => {
     const viejo = { forma: 'rectangulo', texto: 'ANA', icono: 'rayo', posicionIcono: 'derecha' };
-    for (const pl of Object.values(PLANTILLAS)) {
+    // Solo las plantillas que tienen dibujo (la camiseta no lleva).
+    for (const pl of Object.values(PLANTILLAS).filter((x) => 'iconoX' in x.valoresIniciales)) {
       const p = normalizarParametros(pl, viejo as never) as Record<string, unknown>;
       expect(typeof p.iconoX).toBe('number');
       expect(bloqueos(procesar(wasm, pl, p))).toEqual([]);

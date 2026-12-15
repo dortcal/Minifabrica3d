@@ -193,3 +193,12 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Imprimible siempre:** el centro se limita para que la caja del dibujo no salga de la base; lo que aun así se salga (formas redondeadas) se recorta a la zona fabricable y a los agujeros, con avisos `DIB_*` junto al tablero y en el semáforo. Recortar en vez de bloquear: el resultado sigue siendo una sola pieza (probado en una rejilla de posiciones × 8 formas × relieve/grabado) y el alumno entiende el porqué.
 - **Sin saltos al cambiar de modo:** al pasar a «Donde yo quiera», el texto ocupa toda la zona; para que no crezca de golpe se fija `alturaLetra` a su altura real (`Pieza.efectivos`) y el dibujo empieza, si cabe, al lado del nombre sin taparlo (posición buscada con la geometría real en el motor). Si no cabe, empieza donde estaba.
 - Las posiciones automáticas no cambian: la batería de referencia da volúmenes idénticos a los de antes. Los diseños guardados antiguos se abren igual (los valores nuevos toman sus valores iniciales).
+
+## ADR-23. Camiseta de equipo: forma y plantilla propia (15/12/2026)
+
+- **Forma `camiseta`** en el catálogo común (llavero, imán y placa la pueden usar). Su silueta son datos puros en `src/motor/camiseta.ts`, medidos sobre el diseño de referencia del autor; el kit la redondea (0,8–1,2 mm) para que no haya picos frágiles. Proporción fija 1,01.
+- **Plantilla `camiseta`** («Mi camiseta de equipo») para el diseño tipo dorsal: nombre, número, dos frases, franjas paralelas al puño y abajo, borde, y uso imán / colgar (anilla en el cuello) / adorno. Se eligió plantilla propia y no ampliar imán o llavero porque el dorsal necesita su propia composición; así el resto de plantillas no cambia.
+- **Composición automática**: el número ocupa el alto que dejan los demás textos; si una frase no cabe a lo ancho, primero se juntan las letras y luego se reduce. Por debajo de la letra mínima de cada tipo de letra (`LETRA_MINIMA`: deportiva 5,5 mm, clara 5, redonda y divertida 4,5; medido con la regla A1) se avisa sin bloquear.
+- **Tipo de letra «Deportiva»** (Oswald 700, SIL OFL 1.1, `@fontsource/oswald`) para parecerse a los dorsales. Es estrecha: necesita letras más altas para imprimirse bien.
+- **Dos colores**: toda la decoración (letras, número, franjas, borde) pasa por `kit.relieve`/`kit.grabado` y la base por `kit.extruir`, para que el trabajo de dos colores la separe sin cambios en la plantilla.
+- Los campos admiten `visible(p)`: el selector de imán solo aparece si la camiseta es un imán.

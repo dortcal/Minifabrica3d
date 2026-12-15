@@ -27,7 +27,7 @@ export type Campo<P> =
    */
   | (CampoBase<P> & { tipo: 'colocar'; claveY: keyof P & string; activar?: { clave: keyof P & string; valor: string } });
 
-export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'medidas' | 'acabado' | 'iman' | 'fijacion';
+export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso';
 
 export type Rango = { min: number; max: number };
 
@@ -102,6 +102,7 @@ export const OPCIONES_FUENTE = [
   { valor: 'redonda', etiqueta: 'Redonda' },
   { valor: 'divertida', etiqueta: 'Divertida' },
   { valor: 'clara', etiqueta: 'Clara' },
+  { valor: 'deportiva', etiqueta: 'Deportiva' },
 ] as const;
 
 export const OPCIONES_ICONO = [
@@ -123,6 +124,7 @@ export const OPCIONES_FORMA = [
   { valor: 'hexagono', etiqueta: 'Hexágono' },
   { valor: 'escudo', etiqueta: 'Escudo' },
   { valor: 'nube', etiqueta: 'Nube' },
+  { valor: 'camiseta', etiqueta: 'Camiseta' },
 ] as const;
 
 export const OPCIONES_ACABADO = [
