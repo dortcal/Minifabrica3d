@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ManifoldToplevel } from 'manifold-3d';
-import { procesar } from '../src/motor/procesar';
+import { prepararKit, procesar } from '../src/motor/procesar';
+import { conArena } from '../src/motor/memoria';
+import { CAMISETA } from '../src/motor/camiseta';
+import { fuenteCargada } from '../src/motor/fuentes';
 import { contadores, tamanoArenaActual } from '../src/motor/memoria';
 import { FORMAS, ICONOS } from '../src/motor/kit';
 import { GROSOR_IMAN, iman, IMANES, PARED_IMAN, profundidadHueco, RADIO_CENTRO, SUELO_MINIMO } from '../src/plantillas/iman';
@@ -223,22 +226,52 @@ describe('camiseta', () => {
 
   it.each(['iman', 'colgar', 'adorno'] as const)('uso %s: todas las combinaciones de estilo y letras son de una pieza', (uso) => {
     for (const acabado of ['relieve', 'grabado'] as const)
-      for (const franjas of [true, false])
+      for (const [franjasMangas, franjaAbajo] of [[true, true], [true, false], [false, true], [false, false]])
         for (const borde of [true, false])
           for (const fuente of ['deportiva', 'redonda', 'clara', 'divertida'] as const) {
-            const r = procesar(wasm, camiseta, { uso, acabado, franjas, borde, fuente, alturaRelieve: 1 });
-            const id = `${uso}/${acabado}/${franjas}/${borde}/${fuente}`;
+            const r = procesar(wasm, camiseta, { uso, acabado, franjasMangas, franjaAbajo, borde, fuente, alturaRelieve: 1 });
+            const id = `${uso}/${acabado}/${franjasMangas}/${franjaAbajo}/${borde}/${fuente}`;
             expect(bloqueos(r), id).toEqual([]);
             expect(r.informe.piezas, id).toBe(1);
           }
   });
 
   it('las franjas y el borde añaden relieve sin salirse de la silueta', () => {
-    const liso = procesar(wasm, camiseta, { franjas: false, borde: false, nombre: '', numero: '', linea1: '', linea2: '' });
-    const con = procesar(wasm, camiseta, { nombre: '', numero: '', linea1: '', linea2: '' });
+    const vacio = { nombre: '', numero: '', linea1: '', linea2: '' };
+    const liso = procesar(wasm, camiseta, { ...vacio, franjasMangas: false, franjaAbajo: false, borde: false });
+    const con = procesar(wasm, camiseta, vacio);
     expect(con.informe.volumenMm3).toBeGreaterThan(liso.informe.volumenMm3 + 50);
     expect(con.informe.dimensiones.x).toBeCloseTo(liso.informe.dimensiones.x, 3);
     expect(con.informe.dimensiones.y).toBeCloseTo(liso.informe.dimensiones.y, 3);
+  });
+
+  it('las franjas de las mangas y la de abajo se ponen y quitan por separado', () => {
+    const vacio = { nombre: '', numero: '', linea1: '', linea2: '', borde: false };
+    const v = (franjasMangas: boolean, franjaAbajo: boolean) =>
+      procesar(wasm, camiseta, { ...vacio, franjasMangas, franjaAbajo }).informe.volumenMm3;
+    const nada = v(false, false), mangas = v(true, false), abajo = v(false, true), todo = v(true, true);
+    expect(mangas).toBeGreaterThan(nada + 5);
+    expect(abajo).toBeGreaterThan(nada + 5);
+    expect(todo - nada).toBeCloseTo((mangas - nada) + (abajo - nada), 0);
+  });
+
+  it('las franjas de las mangas no se meten en el cuerpo (debajo de la axila)', () => {
+    const p = normalizarParametros(camiseta, { nombre: '', numero: '', linea1: '', linea2: '', borde: false, franjaAbajo: false });
+    const puntos = conArena(() => {
+      const pieza = camiseta.build(p, { kit: prepararKit(wasm), fuente: fuenteCargada });
+      return pieza.detalles.find((d) => d.nombre === 'dibujo')!.perfil.toPolygons().flat();
+    });
+    expect(puntos.length).toBeGreaterThan(8);
+    // Medio ancho del cuerpo en mm (el resto del ancho son las mangas).
+    const medioCuerpo = CAMISETA.bajo[0] * (p.ancho / (2 * CAMISETA.punoExterior[0]));
+    for (const [x] of puntos) expect(Math.abs(x)).toBeGreaterThan(medioCuerpo - 0.5);
+  });
+
+  it('lee diseños guardados con el interruptor antiguo «franjas»', () => {
+    const p = normalizarParametros(camiseta, { franjas: false } as never);
+    expect(p.franjasMangas).toBe(false);
+    expect(p.franjaAbajo).toBe(false);
+    expect(normalizarParametros(camiseta, {}).franjasMangas).toBe(true);
   });
 
   it('avisa (sin bloquear) si un texto queda por debajo de la letra mínima', () => {

@@ -31,7 +31,7 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['camiseta-por-defecto', 'camiseta', {}],
   ['camiseta-colgar-grabado', 'camiseta', { uso: 'colgar', acabado: 'grabado', alturaRelieve: 1, nombre: 'Ñandú', numero: '23', linea2: '' }],
   ['camiseta-pequena-todo', 'camiseta', { ancho: 50, alto: 50, nombre: 'MAXIMILIANO', numero: '99', fuente: 'redonda' }],
-  ['camiseta-adorno-sin-franjas', 'camiseta', { uso: 'adorno', franjas: false, borde: false, nombre: '', linea1: '', linea2: '', numero: '7', ancho: 100, alto: 99 }],
+  ['camiseta-adorno-sin-franjas', 'camiseta', { uso: 'adorno', franjasMangas: false, franjaAbajo: false, borde: false, nombre: '', linea1: '', linea2: '', numero: '7', ancho: 100, alto: 99 }],
   ['llavero-forma-camiseta', 'llavero', { forma: 'camiseta', ancho: 45, alto: 45, texto: '7', posicionAnilla: 'arriba' }],
   ['iman-forma-camiseta', 'iman', { forma: 'camiseta', ancho: 60, alto: 59, texto: 'ANA' }],
   ['placa-dibujo-libre-tornillos', 'placa', { fijacion: 'tornillos', icono: 'corazon', posicionIcono: 'libre', iconoX: 40, iconoY: -10, tamanoIcono: 14 }],

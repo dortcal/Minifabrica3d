@@ -175,10 +175,20 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     }));
     descargar(new Blob([json], { type: 'application/json' }), `${archivo}.pf3d.json`);
   };
+  // En pantallas grandes el panel de descarga ya está a la vista: además de llevar hasta los botones
+  // (que pueden estar más abajo dentro del panel), se resaltan un momento para que se note el salto.
   const irADescargar = () => {
-    const panel = document.getElementById('comprobar');
-    panel?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    panel?.focus({ preventScroll: true });
+    const zona = document.getElementById('descargas');
+    const boton = zona?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    const destino = boton ? zona! : document.getElementById('comprobar');
+    if (!destino) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destino.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: boton ? 'center' : 'start' });
+    (boton ?? destino).focus({ preventScroll: true });
+    destino.classList.remove('resaltar');
+    void destino.offsetWidth; // reinicia la animación si se pulsa dos veces seguidas
+    destino.classList.add('resaltar');
+    window.setTimeout(() => destino.classList.remove('resaltar'), 1600);
   };
 
   const informe = resultado?.informe;

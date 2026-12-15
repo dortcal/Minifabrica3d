@@ -223,7 +223,17 @@ test('camiseta de equipo: dorsal, estilo y para qué sirve', async ({ page }, in
   await page.screenshot({ path: info.outputPath('camiseta-texto.png') });
 
   await page.getByRole('button', { name: 'Siguiente: Estilo' }).click();
-  await expect(page.getByLabel('Franjas en las mangas y abajo')).toBeChecked();
+  // Franjas de las mangas y de abajo, por separado
+  await expect(page.getByLabel('Franjas en las mangas')).toBeChecked();
+  await expect(page.getByLabel('Franja abajo')).toBeChecked();
+  await page.getByText('Franja abajo').click();
+  await expect(page.getByLabel('Franja abajo')).not.toBeChecked();
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath('camiseta-solo-mangas.png') });
+  await page.getByText('Franja abajo').click();
+  await expect(page.getByLabel('Franja abajo')).toBeChecked();
 
   // El selector del imán solo aparece si la camiseta es un imán
   await page.getByRole('button', { name: 'Siguiente: Para qué' }).click();
@@ -302,3 +312,23 @@ test('una ruta desconocida lleva a la portada', async ({ page }) => {
   await page.goto('./#/crear/no-existe');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
 });
+
+// «Ir a descargar» (último paso) debe llevar a los botones de descarga en todos los proyectos,
+// también en pantalla grande, donde el panel ya está a la vista y antes no pasaba nada visible.
+for (const [id, ancho] of [['llavero', 1366], ['iman', 1366], ['placa', 1366], ['camiseta', 1366], ['camiseta', 820]] as const) {
+  test(`«Ir a descargar» lleva a los botones (${id}, ${ancho} px)`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: ancho > 900 ? 768 : 1180 });
+    await page.goto(`./#/crear/${id}`);
+    await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+    // Salta al último paso con la lista de pasos.
+    const pasos = page.locator('.paso');
+    await pasos.last().click();
+    const ir = page.getByRole('button', { name: 'Ir a descargar' });
+    await expect(ir).toBeVisible();
+    await ir.click();
+    const boton = page.getByRole('button', { name: 'Descargar 3MF' });
+    await expect(boton).toBeFocused();
+    await expect(boton).toBeInViewport();
+    await expect(page.getByTestId('descargas')).toHaveClass(/resaltar/);
+  });
+}
