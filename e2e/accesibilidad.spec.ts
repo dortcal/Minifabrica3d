@@ -32,6 +32,10 @@ for (const plantilla of ['llavero', 'iman', 'placa']) {
       await pasos.nth(i).click();
       await auditar(page);
     }
+    // También con el modo de dos colores abierto (dos paletas y consejos)
+    await page.getByRole('radio', { name: 'Dos colores' }).check();
+    await esperarModelo(page);
+    await auditar(page);
   });
 }
 

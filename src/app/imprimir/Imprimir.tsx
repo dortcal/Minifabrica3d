@@ -178,6 +178,14 @@ export default function Imprimir() {
           </dl>
         </section>
 
+        <section className="guia__formatos" aria-labelledby="titulo-dos-colores">
+          <h2 id="titulo-dos-colores">¿Y a dos colores?</h2>
+          <dl>
+            <div><dt>Impresora de varios colores</dt><dd>Descarga el 3MF. La base va con el filamento 1 y las letras y dibujos con el 2. Si PrusaSlicer pregunta si es «un objeto con varias partes», contesta que sí.</dd></div>
+            <div><dt>Impresora de un color</dt><dd>Con letras que sobresalen, tu profe puede pausar la impresión y cambiar el filamento a la altura que te indica PequeFábrica 3D. Con letras hundidas no se puede.</dd></div>
+          </dl>
+        </section>
+
         <aside className="guia__docente" aria-labelledby="titulo-docente">
           <h2 id="titulo-docente">Para el profesorado</h2>
           <p>

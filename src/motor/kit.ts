@@ -31,6 +31,27 @@ export class Kit {
     this.M = wasm.Manifold;
   }
 
+  // ---------- Dos colores ----------
+  // Todo lo que pasa por relieve() o grabado() es «decoración» y se imprime con el segundo color.
+  // Las plantillas no tienen que hacer nada: el kit lo apunta y procesar() separa las dos partes.
+
+  private dosColores = false;
+  private segundoColor: Manifold[] = [];
+
+  /** Empieza una construcción. Con `dos`, las letras hundidas se rellenan con el segundo color. */
+  empezarColores(dos: boolean): void {
+    this.dosColores = dos;
+    this.segundoColor = [];
+  }
+
+  /** Cuerpos del segundo color apuntados desde empezarColores() (vacío si es de un color). */
+  terminarColores(): Manifold[] {
+    const r = this.segundoColor;
+    this.dosColores = false;
+    this.segundoColor = [];
+    return r;
+  }
+
   // ---------- 2D básico ----------
 
   poligono(contornos: Contorno | Contorno[]): CrossSection {
@@ -232,12 +253,20 @@ export class Kit {
   /** Añade un perfil en relieve sobre la cara superior (z = zSuperior). */
   relieve(solido: Manifold, perfil: CrossSection, zSuperior: number, altura: number): Manifold {
     if (perfil.isEmpty() || altura <= 0) return solido;
+    if (this.dosColores) this.segundoColor.push(perfil.extrude(altura).translate([0, 0, zSuperior]));
     return solido.add(perfil.extrude(altura + SOLAPE).translate([0, 0, zSuperior - SOLAPE]));
   }
 
-  /** Graba un perfil hacia dentro desde la cara superior. */
+  /**
+   * Graba un perfil hacia dentro desde la cara superior. A dos colores no se vacía: el hueco se
+   * rellena con el segundo color (letras «incrustadas», a ras de la superficie).
+   */
   grabado(solido: Manifold, perfil: CrossSection, zSuperior: number, profundidad: number): Manifold {
     if (perfil.isEmpty() || profundidad <= 0) return solido;
+    if (this.dosColores) {
+      this.segundoColor.push(perfil.extrude(profundidad).translate([0, 0, zSuperior - profundidad]));
+      return solido;
+    }
     return solido.subtract(perfil.extrude(profundidad + 1).translate([0, 0, zSuperior - profundidad]));
   }
 

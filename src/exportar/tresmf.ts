@@ -4,10 +4,19 @@
  * Exportador 3MF (núcleo del estándar, 3MF Core Specification, espacio de nombres 2015/02).
  * Paquete ZIP con: [Content_Types].xml, _rels/.rels y 3D/3dmodel.model.
  * Guarda la unidad (milímetros), el nombre y un color base. Validado con lib3mf en modo estricto.
+ *
+ * A dos colores (a3MFDosColores) el modelo lleva dos cuerpos (base y decoración), cada uno con su
+ * color, agrupados en un único objeto con <components>. Así lo entiende cada laminador:
+ * - Bambu Studio y OrcaSlicer: un objeto con dos partes. Además leen Metadata/model_settings.config,
+ *   donde se asigna el filamento 1 a la base y el 2 a la decoración.
+ * - PrusaSlicer: carga las dos partes y pregunta si son «un objeto con varias partes»; al decir que sí,
+ *   numera los extrusores 1 y 2 en ese orden.
+ * - Cura: un grupo con dos piezas; se elige el extrusor de cada una.
+ * Las dos partes no se solapan y juntas forman exactamente la pieza validada.
  */
 import { strToU8, zipSync } from 'fflate';
 import { APLICACION, DISENADO_POR } from '../creditos';
-import type { Malla } from '../motor/tipos';
+import type { Malla, PartesColor } from '../motor/tipos';
 
 const escaparXml = (s: string) =>
   s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
@@ -17,38 +26,89 @@ const num = (n: number) => {
   return Object.is(r, -0) ? '0' : String(r);
 };
 
-export function a3MF(malla: Malla, opciones: { nombre?: string; color?: string } = {}): Uint8Array {
-  const nombre = escaparXml(opciones.nombre ?? 'Mi diseño');
-  const color = /^#[0-9a-fA-F]{6}$/.test(opciones.color ?? '') ? opciones.color!.toUpperCase() : '#FF7A1A';
+const COLOR_POR_DEFECTO = '#FF7A1A';
+const colorValido = (c: string | undefined, porDefecto = COLOR_POR_DEFECTO) =>
+  (/^#[0-9a-fA-F]{6}$/.test(c ?? '') ? c! : porDefecto).toUpperCase();
+
+function xmlMalla(malla: Malla): string {
   const { posiciones: v, indices: t } = malla;
-  const partes: string[] = [];
-  partes.push(`<?xml version="1.0" encoding="UTF-8"?>
+  const partes: string[] = ['<mesh>\n    <vertices>'];
+  for (let i = 0; i < v.length; i += 3) partes.push(`<vertex x="${num(v[i])}" y="${num(v[i + 1])}" z="${num(v[i + 2])}"/>`);
+  partes.push('</vertices>\n    <triangles>');
+  for (let i = 0; i < t.length; i += 3) partes.push(`<triangle v1="${t[i]}" v2="${t[i + 1]}" v3="${t[i + 2]}"/>`);
+  partes.push('</triangles>\n   </mesh>');
+  return partes.join('');
+}
+
+function modelo(nombre: string, recursos: string, build: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
  <metadata name="Title">${nombre}</metadata>
  <metadata name="Application">${escaparXml(`${APLICACION} (${DISENADO_POR})`)}</metadata>
  <resources>
-  <basematerials id="1"><base name="Color" displaycolor="${color}FF"/></basematerials>
-  <object id="2" type="model" name="${nombre}" pid="1" pindex="0">
-   <mesh>
-    <vertices>`);
-  for (let i = 0; i < v.length; i += 3) partes.push(`<vertex x="${num(v[i])}" y="${num(v[i + 1])}" z="${num(v[i + 2])}"/>`);
-  partes.push('</vertices>\n    <triangles>');
-  for (let i = 0; i < t.length; i += 3) partes.push(`<triangle v1="${t[i]}" v2="${t[i + 1]}" v3="${t[i + 2]}"/>`);
-  partes.push(`</triangles>
-   </mesh>
-  </object>
+${recursos}
  </resources>
- <build><item objectid="2"/></build>
-</model>`);
+ <build>${build}</build>
+</model>`;
+}
 
+function empaquetar(modeloXml: string, extra: Record<string, string> = {}): Uint8Array {
   const tipos = `<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>${Object.keys(extra).length ? '<Default Extension="config" ContentType="text/xml"/>' : ''}</Types>`;
   const rels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
-
-  return zipSync({
+  const archivos: Record<string, Uint8Array> = {
     '[Content_Types].xml': strToU8(tipos),
     '_rels/.rels': strToU8(rels),
-    '3D/3dmodel.model': strToU8(partes.join('')),
-  }, { level: 6 });
+    '3D/3dmodel.model': strToU8(modeloXml),
+  };
+  for (const [ruta, texto] of Object.entries(extra)) archivos[ruta] = strToU8(texto);
+  return zipSync(archivos, { level: 6 });
+}
+
+export function a3MF(malla: Malla, opciones: { nombre?: string; color?: string } = {}): Uint8Array {
+  const nombre = escaparXml(opciones.nombre ?? 'Mi diseño');
+  const color = colorValido(opciones.color);
+  return empaquetar(modelo(nombre, `  <basematerials id="1"><base name="Color" displaycolor="${color}FF"/></basematerials>
+  <object id="2" type="model" name="${nombre}" pid="1" pindex="0">
+   ${xmlMalla(malla)}
+  </object>`, '<item objectid="2"/>'));
+}
+
+export const NOMBRE_PARTE_BASE = 'Base';
+export const NOMBRE_PARTE_DETALLE = 'Letras y dibujos';
+
+/** 3MF a dos colores: un objeto con dos partes (base = filamento 1, decoración = filamento 2). */
+export function a3MFDosColores(partes: PartesColor, opciones: { nombre?: string; color?: string; color2?: string } = {}): Uint8Array {
+  const nombre = escaparXml(opciones.nombre ?? 'Mi diseño');
+  const c1 = colorValido(opciones.color);
+  const c2 = colorValido(opciones.color2, '#2E3038');
+  const recursos = `  <basematerials id="1"><base name="${NOMBRE_PARTE_BASE}" displaycolor="${c1}FF"/><base name="${NOMBRE_PARTE_DETALLE}" displaycolor="${c2}FF"/></basematerials>
+  <object id="2" type="model" name="${NOMBRE_PARTE_BASE}" pid="1" pindex="0">
+   ${xmlMalla(partes.base)}
+  </object>
+  <object id="3" type="model" name="${NOMBRE_PARTE_DETALLE}" pid="1" pindex="1">
+   ${xmlMalla(partes.detalle)}
+  </object>
+  <object id="4" type="model" name="${nombre}">
+   <components><component objectid="2"/><component objectid="3"/></components>
+  </object>`;
+  // Formato de Bambu Studio / OrcaSlicer para asignar filamento a cada parte. Los demás lo ignoran.
+  const ajustes = `<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <object id="4">
+    <metadata key="name" value="${nombre}"/>
+    <metadata key="extruder" value="1"/>
+    <part id="2" subtype="normal_part">
+      <metadata key="name" value="${NOMBRE_PARTE_BASE}"/>
+      <metadata key="extruder" value="1"/>
+    </part>
+    <part id="3" subtype="normal_part">
+      <metadata key="name" value="${NOMBRE_PARTE_DETALLE}"/>
+      <metadata key="extruder" value="2"/>
+    </part>
+  </object>
+</config>
+`;
+  return empaquetar(modelo(nombre, recursos, '<item objectid="4"/>'), { 'Metadata/model_settings.config': ajustes });
 }

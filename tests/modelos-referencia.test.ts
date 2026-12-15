@@ -8,7 +8,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import { procesar } from '../src/motor/procesar';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
-import { a3MF } from '../src/exportar/tresmf';
+import { a3MF, a3MFDosColores } from '../src/exportar/tresmf';
 import { entorno } from './entorno';
 
 export const BATERIA: [string, string, Record<string, unknown>][] = [
@@ -27,6 +27,14 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 
+/** Diseños a dos colores: se exportan solo en 3MF (el STL no guarda colores) con el sufijo «-2c». */
+export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = [
+  ['llavero-dozc-2c', 'llavero', { texto: 'DOZC', fuente: 'clara', icono: 'balon', posicionIcono: 'izquierda' }],
+  ['llavero-incrustado-boa8-2c', 'llavero', { texto: 'BOA 8', fuente: 'divertida', acabado: 'grabado', alturaRelieve: 1 }],
+  ['iman-hola-2c', 'iman', { texto: '¡Hola!', icono: 'corazon' }],
+  ['placa-aula-2c', 'placa', {}],
+];
+
 let wasm: ManifoldToplevel;
 beforeAll(async () => { ({ wasm } = await entorno()); });
 
@@ -41,6 +49,16 @@ describe('batería de modelos de referencia', () => {
     expect(r.informe.piezas).toBe(1);
     writeFileSync(new URL(`${nombre}.stl`, dir), aSTLBinario(r.malla, nombre));
     writeFileSync(new URL(`${nombre}.3mf`, dir), a3MF(r.malla, { nombre }));
+    resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };
+    writeFileSync(new URL('resumen.json', dir), JSON.stringify(resumen, null, 1));
+  });
+
+  it.each(BATERIA_DOS_COLORES)('%s', (nombre, plantilla, params) => {
+    const r = procesar(wasm, PLANTILLAS[plantilla], params, undefined, { dosColores: true });
+    expect(r.informe.avisos.filter((a) => a.gravedad === 'bloqueo')).toEqual([]);
+    expect(r.informe.piezas).toBe(1);
+    expect(r.partes).toBeDefined();
+    writeFileSync(new URL(`${nombre}.3mf`, dir), a3MFDosColores(r.partes!, { nombre, color: '#ffc531', color2: '#2e3038' }));
     resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };
     writeFileSync(new URL('resumen.json', dir), JSON.stringify(resumen, null, 1));
   });

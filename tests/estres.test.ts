@@ -69,6 +69,7 @@ describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
   it(`aguanta ${VUELTAS} diseños al azar sin fallos ni fugas`, () => {
     const pl = PLANTILLAS[id] as Plantilla<P>;
     const r = azar(id.length * 7919);
+    const colores = azar(id.length * 104729);
     let p = normalizarParametros(pl, {});
     let peor = 0;
     let imprimibles = 0;
@@ -82,7 +83,8 @@ describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
       }
       let res: ReturnType<typeof procesar<P>>;
       try {
-        res = procesar(wasm, pl, p);
+        // La mitad de las vueltas, a dos colores (con otro generador para no cambiar la secuencia).
+        res = procesar(wasm, pl, p, undefined, { dosColores: colores() < 0.5 });
       } catch (e) {
         throw new Error(`Falla con ${JSON.stringify(p)}: ${e instanceof Error ? e.message : e}`);
       }
@@ -96,6 +98,10 @@ describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
         expect(inf.volumenMm3).toBeGreaterThan(0);
         expect(cerradaYOrientada(res.malla), JSON.stringify(p)).toBe(true);
         expect(res.malla.posiciones.every(Number.isFinite)).toBe(true);
+        if (res.partes) {
+          expect(cerradaYOrientada(res.partes.base), JSON.stringify(p)).toBe(true);
+          expect(cerradaYOrientada(res.partes.detalle), JSON.stringify(p)).toBe(true);
+        }
         expect(inf.dimensiones.x).toBeLessThanOrEqual(cama.cama.x);
         expect(inf.dimensiones.y).toBeLessThanOrEqual(cama.cama.y);
       } else {

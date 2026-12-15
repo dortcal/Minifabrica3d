@@ -24,6 +24,7 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | A6 | Tamaño de texto | ≥ 6 mm de altura de mayúscula | Aviso + sugerencia |
 | A7 | Alojamiento de imán | diámetro = imán + holgura (0,3 mm por defecto); profundidad = altura imán + 0,2 mm; suelo restante ≥ 1,2 mm | Grosor del imán se ajusta solo |
 | A8 | Pieza muy pequeña | lado menor < 15 mm | «Será difícil de despegar de la cama» |
+| C1 | Dos colores sin texto ni dibujo | — | Informativo: no hay nada que pintar del segundo color |
 | A9 | Tiempo/material elevado | volumen > 40 cm³ | Informativo (para el docente) |
 
 ## 3. Reglas de construcción (las garantiza el motor)
@@ -32,12 +33,13 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 - El texto en relieve se solapa 0,01 mm con la base para que la unión sea un único sólido.
 - Los agujeros atraviesan la pieza con 1 mm de margen arriba y abajo (evita caras coplanares).
 - El alojamiento del imán es un **hueco** abierto por la cara inferior; el programa **nunca** genera la geometría del imán.
+- A dos colores, base y «letras y dibujos» son dos sólidos estancos que no se solapan; el grabado se rellena a ras con el segundo color.
 - Imanes de referencia del mercado: discos de neodimio 10 × 2, 10 × 3, 12 × 3, 15 × 3 mm (seleccionables).
 
 ## 4. Información que conserva cada formato
 
 | Formato | Unidades | Color | Uso recomendado |
 |---|---|---|---|
-| 3MF | Sí (milímetros) | Un color base (algunos laminadores lo ignoran) | Recomendado |
+| 3MF | Sí (milímetros) | Un color, o dos partes con su color y extrusor (ADR-23) | Recomendado |
 | STL | No (se asume mm) | No | Compatibilidad universal |
 | `.pf3d.json` | Parámetros del diseño | Sí | Seguir editando más tarde |
