@@ -89,7 +89,7 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
     { clave: 'borde', tipo: 'interruptor', etiqueta: 'Borde alrededor', grupo: 'estilo' },
     { clave: 'uso', tipo: 'opcion', etiqueta: '¿Para qué la quieres?', grupo: 'uso', opciones: [
       { valor: 'iman', etiqueta: 'Imán para la nevera' }, { valor: 'colgar', etiqueta: 'Para colgar o llavero' }, { valor: 'adorno', etiqueta: 'Solo adorno' }] },
-    { clave: 'iman', tipo: 'opcion', etiqueta: 'Imán que vas a usar', grupo: 'uso', visible: (p) => p.uso === 'iman',
+    { clave: 'iman', tipo: 'opcion', etiqueta: 'Imán de neodimio que vas a usar', grupo: 'uso', visible: (p) => p.uso === 'iman',
       opciones: Object.entries(IMANES).map(([valor, i]) => ({ valor, etiqueta: i.etiqueta })) },
     { clave: 'ancho', tipo: 'numero', etiqueta: 'Ancho', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'alto', tipo: 'numero', etiqueta: 'Alto', unidad: 'mm', paso: 1, grupo: 'medidas' },

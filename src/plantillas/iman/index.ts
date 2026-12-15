@@ -10,6 +10,10 @@ import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type
 
 /** Imanes de neodimio de disco habituales en el mercado: diámetro × altura (mm). */
 export const IMANES = {
+  'd5x2': { diametro: 5, altura: 2, etiqueta: 'Disco 5 × 2 mm' },
+  'd5x3': { diametro: 5, altura: 3, etiqueta: 'Disco 5 × 3 mm' },
+  'd8x2': { diametro: 8, altura: 2, etiqueta: 'Disco 8 × 2 mm' },
+  'd8x3': { diametro: 8, altura: 3, etiqueta: 'Disco 8 × 3 mm' },
   'd10x2': { diametro: 10, altura: 2, etiqueta: 'Disco 10 × 2 mm' },
   'd10x3': { diametro: 10, altura: 3, etiqueta: 'Disco 10 × 3 mm' },
   'd12x3': { diametro: 12, altura: 3, etiqueta: 'Disco 12 × 3 mm' },
@@ -20,8 +24,8 @@ export const IMANES = {
 } as const;
 export type ImanId = keyof typeof IMANES;
 
-/** Imán por defecto: disco de 20 × 3 mm (elegido por el autor): fácil de encontrar, sujeta papeles y cabe en formas pequeñas. */
-export const IMAN_POR_DEFECTO: ImanId = 'd20x3';
+/** Imán por defecto: disco de neodimio de 10 × 3 mm (elegido por el autor): muy común, barato y suficiente para la pieza. */
+export const IMAN_POR_DEFECTO: ImanId = 'd10x3';
 /** Holgura del hueco por cada lado (mm): el imán entra sin forzar; se fija con pegamento epoxi (ADR-25). */
 export const HOLGURA_IMAN = 0.3;
 /** Grosor de partida: con los imanes de 3 mm (hueco de 3,2 mm) deja 1,8 mm de material encima. Con imanes más altos sube solo. */
@@ -108,7 +112,7 @@ export const iman: Plantilla<ParamsIman> = {
     { clave: 'ancho', tipo: 'numero', etiqueta: 'Ancho', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'alto', tipo: 'numero', etiqueta: 'Alto', unidad: 'mm', paso: 1, grupo: 'medidas' },
     { clave: 'grosor', tipo: 'numero', etiqueta: 'Grosor', unidad: 'mm', paso: 0.2, grupo: 'medidas' },
-    { clave: 'iman', tipo: 'opcion', etiqueta: 'Imán que vas a usar', grupo: 'iman',
+    { clave: 'iman', tipo: 'opcion', etiqueta: 'Imán de neodimio que vas a usar', grupo: 'iman',
       opciones: Object.entries(IMANES).map(([valor, i]) => ({ valor, etiqueta: i.etiqueta })) },
     { clave: 'holgura', tipo: 'numero', etiqueta: 'Holgura del hueco', unidad: 'mm', paso: 0.05, grupo: 'iman' },
     { clave: 'acabado', tipo: 'opcion', etiqueta: 'Letras', opciones: OPCIONES_ACABADO, grupo: 'acabado' },

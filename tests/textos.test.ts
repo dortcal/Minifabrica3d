@@ -3,8 +3,8 @@ import { comparaMoneda, textoImanDisco } from '../src/app/editor/textos';
 
 describe('textos del imán', () => {
   it('dice la medida exacta del imán', () => {
-    expect(textoImanDisco(25, 3)).toBe('Necesitas un imán redondo de 25 mm de ancho y 3 mm de grueso.');
-    expect(textoImanDisco(12, 3)).toBe('Necesitas un imán redondo de 12 mm de ancho y 3 mm de grueso.');
+    expect(textoImanDisco(25, 3)).toBe('Necesitas un imán redondo de neodimio de 25 mm de ancho y 3 mm de grueso.');
+    expect(textoImanDisco(12, 3)).toBe('Necesitas un imán redondo de neodimio de 12 mm de ancho y 3 mm de grueso.');
   });
 
   it('compara con la moneda correcta: 25 mm es algo menos que 2 € (25,75), no un euro (23,25)', () => {
