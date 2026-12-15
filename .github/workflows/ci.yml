@@ -48,7 +48,7 @@ jobs:
       - run: npm ci
       - name: Generar batería de modelos de referencia
         run: npm run modelos
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Instalar validadores
