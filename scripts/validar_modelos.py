@@ -8,7 +8,7 @@
 - PrusaSlicer (opcional, --laminar): el laminador acepta y lamina cada archivo.
 
 Uso: python3 -I scripts/validar_modelos.py salida/modelos [--laminar]
-Requisitos: pip install trimesh lib3mf networkx ; apt install prusa-slicer xvfb (para --laminar)
+Requisitos: pip install trimesh lib3mf networkx manifold3d ; apt install prusa-slicer xvfb (para --laminar)
 """
 import glob, json, os, re, subprocess, sys
 
