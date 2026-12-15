@@ -89,7 +89,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 | Módulo | Archivos |
 |---|---|
 | Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos}.ts` |
-| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/` |
+| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`) |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
 | Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
 | Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |

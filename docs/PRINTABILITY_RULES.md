@@ -44,6 +44,6 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 
 | Formato | Unidades | Color | Uso recomendado |
 |---|---|---|---|
-| 3MF | Sí (milímetros) | Un color, o dos partes con su color y extrusor (ADR-23) | Recomendado |
+| 3MF | Sí (milímetros) | Un color, o dos partes con su color y extrusor (ADR-24) | Recomendado |
 | STL | No (se asume mm) | No | Compatibilidad universal |
 | `.pf3d.json` | Parámetros del diseño | Sí | Seguir editando más tarde |

@@ -1,6 +1,7 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Controles grandes y táctiles generados a partir de los `campos` de cada plantilla. */
+import '@fontsource/oswald/700.css';
 import { useId, type ReactNode } from 'react';
 import type { Miniaturas, Poligonos } from '../../motor/miniaturas';
 import type { Campo, Rango } from '../../plantillas/tipos';
@@ -29,6 +30,7 @@ const FAMILIA_FUENTE: Record<string, string> = {
   redonda: "'Fredoka', sans-serif",
   divertida: "'Baloo 2', sans-serif",
   clara: "'Atkinson Hyperlegible', sans-serif",
+  deportiva: "'Oswald', sans-serif",
 };
 
 function DibujoAcabado({ valor }: { valor: string }) {
