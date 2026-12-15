@@ -183,3 +183,12 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Despliegue**: el workflow `pages.yml` compila (con pruebas) y publica al fusionar en `main`; también se puede lanzar a mano. A diferencia de los otros programas (HTML sin compilar, «Deploy from a branch»), aquí hay que compilar con Vite, así que la fuente de Pages es «GitHub Actions» y el dominio se escribe en Settings → Pages (con Actions, el archivo CNAME no basta).
 - **Ficha y portada del portal**: entrada `pequefabrica3d` en `catalogo.json` de `dortcal/educadozc`, área Pensamiento computacional, con 13 capturas reales para el escaparate. La ficha solo se fusiona cuando el subdominio responde, porque fusionar el portal lo publica.
 - **Compartir**: etiquetas Open Graph con `vista-previa.jpg` (1200 × 630, recorte real de la portada).
+
+## ADR-22. Camiseta de equipo: forma y plantilla propia (15/12/2026)
+
+- **Forma `camiseta`** en el catálogo común (llavero, imán y placa la pueden usar). Su silueta son datos puros en `src/motor/camiseta.ts`, medidos sobre el diseño de referencia del autor; el kit la redondea (0,8–1,2 mm) para que no haya picos frágiles. Proporción fija 1,01.
+- **Plantilla `camiseta`** («Mi camiseta de equipo») para el diseño tipo dorsal: nombre, número, dos frases, franjas paralelas al puño y abajo, borde, y uso imán / colgar (anilla en el cuello) / adorno. Se eligió plantilla propia y no ampliar imán o llavero porque el dorsal necesita su propia composición; así el resto de plantillas no cambia.
+- **Composición automática**: el número ocupa el alto que dejan los demás textos; si una frase no cabe a lo ancho, primero se juntan las letras y luego se reduce. Por debajo de la letra mínima de cada tipo de letra (`LETRA_MINIMA`: deportiva 5,5 mm, clara 5, redonda y divertida 4,5; medido con la regla A1) se avisa sin bloquear.
+- **Tipo de letra «Deportiva»** (Oswald 700, SIL OFL 1.1, `@fontsource/oswald`) para parecerse a los dorsales. Es estrecha: necesita letras más altas para imprimirse bien.
+- **Dos colores**: toda la decoración (letras, número, franjas, borde) pasa por `kit.relieve`/`kit.grabado` y la base por `kit.extruir`, para que el trabajo de dos colores la separe sin cambios en la plantilla.
+- Los campos admiten `visible(p)`: el selector de imán solo aparece si la camiseta es un imán.

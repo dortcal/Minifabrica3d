@@ -13,12 +13,12 @@ async function esperarModelo(page: Page) {
   await expect(page.getByTestId('fabricando')).toHaveCount(0, { timeout: 20_000 });
 }
 
-test('portada: seis proyectos, tres disponibles', async ({ page }, info) => {
+test('portada: siete proyectos, cuatro disponibles', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
-  await expect(page.locator('.proyectos__lista > li')).toHaveCount(6);
-  await expect(page.locator('.proyectos__lista a')).toHaveCount(3);
+  await expect(page.locator('.proyectos__lista > li')).toHaveCount(7);
+  await expect(page.locator('.proyectos__lista a')).toHaveCount(4);
   await expect(page.getByText('Muy pronto')).toHaveCount(3);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });
@@ -182,6 +182,49 @@ test('imán: vista inferior y bloqueo cuando el imán no cabe', async ({ page },
   await expect(page.getByTestId('semaforo')).toHaveText(/Hay que arreglar algo/);
   await expect(page.getByRole('button', { name: 'Descargar STL' })).toBeDisabled();
   await page.screenshot({ path: info.outputPath('iman-bloqueo.png') });
+  expect(errores).toEqual([]);
+});
+
+test('camiseta de equipo: dorsal, estilo y para qué sirve', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await page.getByTestId('proyecto-camiseta').click();
+  await expect(page).toHaveURL(/#\/crear\/camiseta$/);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await expect(medidas(page)).toContainText('80 mm');
+  await expect(medidas(page)).toContainText('79 mm');
+  await expect(page.getByRole('radio', { name: 'Deportiva' })).toBeChecked();
+
+  await page.getByLabel('Nombre (arriba)').fill('DOZC');
+  await page.getByLabel('Número', { exact: true }).fill('1');
+  await page.getByLabel('Frase debajo del número').fill('V HOMENAJE');
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath('camiseta-texto.png') });
+
+  await page.getByRole('button', { name: 'Siguiente: Estilo' }).click();
+  await expect(page.getByLabel('Franjas en las mangas y abajo')).toBeChecked();
+
+  // El selector del imán solo aparece si la camiseta es un imán
+  await page.getByRole('button', { name: 'Siguiente: Para qué' }).click();
+  await expect(page.getByRole('radio', { name: 'Disco 10 × 2 mm' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Para colgar o llavero' }).check();
+  await expect(page.getByRole('radio', { name: 'Disco 10 × 2 mm' })).toHaveCount(0);
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath('camiseta-colgar.png') });
+
+  // Guarda su forma: el ancho arrastra el alto
+  await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
+  await page.getByLabel('Ancho', { exact: true }).fill('101');
+  await expect(page.getByLabel('Alto', { exact: true })).toHaveValue('100');
+  await esperarModelo(page);
+
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar STL' }).click()]);
+  const bytes = await readFile((await descarga.path())!);
+  expect(bytes.length).toBe(84 + 50 * bytes.readUInt32LE(80));
   expect(errores).toEqual([]);
 });
 

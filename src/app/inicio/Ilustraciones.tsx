@@ -52,6 +52,13 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
           <text x="80" y="74" textAnchor="middle" className="ilustracion__texto">5ºB</text>
         </g>
       )}
+      {id === 'camiseta' && (
+        <g>
+          <Pieza color={color} capas={capas} d="M50.6 103H109.4V37.7L111.5 45.8 128.8 39.3 120 16.9 99.8 6.8Q80 18.5 60.2 6.8L40 16.9 31.2 39.3 48.5 45.8 50.6 37.7z" />
+          <path d="M112 41 125.5 36M48 41 34.5 36M54 92h52" stroke="var(--tinta)" strokeWidth="4" />
+          <text x="80" y="76" textAnchor="middle" className="ilustracion__texto" style={{ fill: 'var(--tinta)' }}>10</text>
+        </g>
+      )}
       {id === 'medalla' && (
         <g>
           <path d="M60 4h14l10 34H70zM100 4H86L76 38h14z" fill="var(--rosa)" />

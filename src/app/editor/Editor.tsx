@@ -161,7 +161,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   };
 
   const informe = resultado?.informe;
-  const campos = (plantilla.campos as Campo<Params>[]).filter((c) => c.grupo === grupo);
+  const campos = (plantilla.campos as Campo<Params>[]).filter((c) => c.grupo === grupo && (c.visible?.(params) ?? true));
   const ultimo = paso === grupos.length - 1;
 
   return (

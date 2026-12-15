@@ -6,7 +6,8 @@ import { FORMAS, ICONOS } from '../src/motor/kit';
 import { iman, IMANES, profundidadHueco } from '../src/plantillas/iman';
 import { llavero } from '../src/plantillas/llavero';
 import { placa } from '../src/plantillas/placa';
-import { normalizarParametros } from '../src/plantillas/tipos';
+import { camiseta, LETRA_MINIMA } from '../src/plantillas/camiseta';
+import { aplicarCambio, normalizarParametros, type Campo } from '../src/plantillas/tipos';
 import { entorno } from './entorno';
 
 let wasm: ManifoldToplevel;
@@ -155,6 +156,78 @@ describe('placa', () => {
     const r = procesar(wasm, placa, { ancho: 180 }, {
       cama: { x: 120, y: 120, z: 120 }, grosorMinimoDetalle: 0.8, porcentajeFinoAviso: 5, ladoMinimo: 15, volumenGrande: 1e9 });
     expect(r.informe.avisos.map((a) => a.codigo)).toContain('B3_CAMA');
+  });
+});
+
+describe('camiseta', () => {
+  it('el diseño de partida es imprimible, de una pieza y sin ningún aviso', () => {
+    const r = procesar(wasm, camiseta, {});
+    expect(r.informe.avisos).toEqual([]);
+    expect(r.informe.piezas).toBe(1);
+    expect(r.informe.agujeros).toBe(0); // el hueco del imán es ciego
+    expect(r.informe.dimensiones.x).toBeCloseTo(80, 1);
+    expect(r.informe.dimensiones.y).toBeCloseTo(79, 1);
+    expect(r.informe.dimensiones.z).toBeCloseTo(4 + 1.2, 2);
+  });
+
+  it('para colgar lleva un agujero pasante real en el cuello', () => {
+    const r = procesar(wasm, camiseta, { uso: 'colgar' });
+    expect(bloqueos(r)).toEqual([]);
+    expect(r.informe.agujeros).toBe(1);
+    expect(r.informe.dimensiones.y).toBeGreaterThan(79); // la lengüeta sobresale por arriba
+  });
+
+  it.each(['iman', 'colgar', 'adorno'] as const)('uso %s: todas las combinaciones de estilo y letras son de una pieza', (uso) => {
+    for (const acabado of ['relieve', 'grabado'] as const)
+      for (const franjas of [true, false])
+        for (const borde of [true, false])
+          for (const fuente of ['deportiva', 'redonda', 'clara', 'divertida'] as const) {
+            const r = procesar(wasm, camiseta, { uso, acabado, franjas, borde, fuente, alturaRelieve: 1 });
+            const id = `${uso}/${acabado}/${franjas}/${borde}/${fuente}`;
+            expect(bloqueos(r), id).toEqual([]);
+            expect(r.informe.piezas, id).toBe(1);
+          }
+  });
+
+  it('las franjas y el borde añaden relieve sin salirse de la silueta', () => {
+    const liso = procesar(wasm, camiseta, { franjas: false, borde: false, nombre: '', numero: '', linea1: '', linea2: '' });
+    const con = procesar(wasm, camiseta, { nombre: '', numero: '', linea1: '', linea2: '' });
+    expect(con.informe.volumenMm3).toBeGreaterThan(liso.informe.volumenMm3 + 50);
+    expect(con.informe.dimensiones.x).toBeCloseTo(liso.informe.dimensiones.x, 3);
+    expect(con.informe.dimensiones.y).toBeCloseTo(liso.informe.dimensiones.y, 3);
+  });
+
+  it('avisa (sin bloquear) si un texto queda por debajo de la letra mínima', () => {
+    const r = procesar(wasm, camiseta, { ancho: 50, alto: 50, nombre: 'MAXIMILIANO' });
+    expect(r.informe.avisos.map((a) => a.codigo)).toContain('CAMISETA_LETRA_PEQUENA');
+    expect(r.informe.imprimible).toBe(true);
+  });
+
+  it('con una camiseta grande cabe un dorsal completo con letra deportiva sin avisos', () => {
+    const r = procesar(wasm, camiseta, { ancho: 106, alto: 105, nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026' });
+    expect(r.informe.avisos).toEqual([]);
+    expect(LETRA_MINIMA.deportiva).toBeGreaterThan(LETRA_MINIMA.redonda);
+  });
+
+  it('guarda su forma: cambiar el ancho arrastra el alto', () => {
+    const p = aplicarCambio(camiseta, camiseta.valoresIniciales, 'ancho', 101);
+    expect(p.alto).toBe(100);
+  });
+
+  it('el grosor nunca deja menos de 1,2 mm sobre el imán (y cuenta el grabado)', () => {
+    const p = normalizarParametros(camiseta, { iman: 'd15x3', acabado: 'grabado', alturaRelieve: 1, grosor: 2 });
+    expect(p.grosor).toBeGreaterThanOrEqual(3 + 0.2 + 1.2 + 1 - 1e-9);
+  });
+
+  it('el selector de imán solo aparece si la camiseta es un imán', () => {
+    const campo = camiseta.campos.find((c) => c.clave === 'iman') as Campo<typeof camiseta.valoresIniciales>;
+    expect(campo.visible?.({ ...camiseta.valoresIniciales, uso: 'iman' })).toBe(true);
+    expect(campo.visible?.({ ...camiseta.valoresIniciales, uso: 'colgar' })).toBe(false);
+  });
+
+  it('regenera en menos de 400 ms (Node)', () => {
+    procesar(wasm, camiseta, { nombre: 'calentar' });
+    expect(procesar(wasm, camiseta, { nombre: 'VELOCIDAD' }).milisegundos).toBeLessThan(400);
   });
 });
 

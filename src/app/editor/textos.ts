@@ -7,20 +7,24 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
   forma: 'Forma',
   texto: 'Texto',
   decoracion: 'Dibujo',
+  estilo: 'Estilo',
   medidas: 'Tamaño',
   acabado: 'Letras',
   iman: 'Imán',
   fijacion: 'Colgar',
+  uso: 'Para qué',
 };
 
 export const CONSEJO: Record<GrupoId, string> = {
   forma: 'El corazón, la estrella y la nube guardan su forma: si cambias el largo, el alto cambia solo.',
   texto: 'Las palabras cortas se leen mejor. Si no caben, las letras se hacen más pequeñas solas.',
   decoracion: 'Un dibujo sencillo sale mejor en la impresora que uno con muchos detalles.',
+  estilo: 'Las franjas y el borde sobresalen igual que las letras. Si las quitas, la camiseta queda más sencilla.',
   medidas: 'Más grueso es más fuerte, pero tarda más en imprimirse.',
   acabado: 'Las letras que sobresalen se notan con el dedo. Las hundidas parecen grabadas.',
   iman: 'Mide tu imán con una regla antes de elegirlo. La holgura deja un poquito de sitio para que entre.',
   fijacion: 'Para colgarla en un clavo, elige el agujero de arriba. Para atornillarla, los dos agujeros.',
+  uso: 'Para la nevera hace falta un imán pequeño. Para colgar, la camiseta lleva una anilla en el cuello, como en una percha.',
 };
 
 const formato = (decimales: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });

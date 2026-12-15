@@ -8,13 +8,16 @@ import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
 import type { Aviso, Pieza } from '../motor/tipos';
 
-export type Campo<P> =
-  | { clave: keyof P & string; tipo: 'numero'; etiqueta: string; unidad?: 'mm'; paso: number; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'texto'; etiqueta: string; maxLongitud: number; multilinea?: boolean; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'opcion'; etiqueta: string; opciones: readonly { valor: string; etiqueta: string }[]; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'interruptor'; etiqueta: string; grupo: GrupoId };
+/** Propiedades comunes de un campo. `visible` oculta el control cuando no tiene sentido (p. ej. el imán si no es un imán). */
+type BaseCampo<P> = { clave: keyof P & string; etiqueta: string; grupo: GrupoId; visible?: (p: P) => boolean };
 
-export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'medidas' | 'acabado' | 'iman' | 'fijacion';
+export type Campo<P> =
+  | (BaseCampo<P> & { tipo: 'numero'; unidad?: 'mm'; paso: number })
+  | (BaseCampo<P> & { tipo: 'texto'; maxLongitud: number; multilinea?: boolean })
+  | (BaseCampo<P> & { tipo: 'opcion'; opciones: readonly { valor: string; etiqueta: string }[] })
+  | (BaseCampo<P> & { tipo: 'interruptor' });
+
+export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso';
 
 export type Rango = { min: number; max: number };
 
@@ -86,6 +89,7 @@ export const OPCIONES_FUENTE = [
   { valor: 'redonda', etiqueta: 'Redonda' },
   { valor: 'divertida', etiqueta: 'Divertida' },
   { valor: 'clara', etiqueta: 'Clara' },
+  { valor: 'deportiva', etiqueta: 'Deportiva' },
 ] as const;
 
 export const OPCIONES_ICONO = [
@@ -107,6 +111,7 @@ export const OPCIONES_FORMA = [
   { valor: 'hexagono', etiqueta: 'Hexágono' },
   { valor: 'escudo', etiqueta: 'Escudo' },
   { valor: 'nube', etiqueta: 'Nube' },
+  { valor: 'camiseta', etiqueta: 'Camiseta' },
 ] as const;
 
 export const OPCIONES_ACABADO = [

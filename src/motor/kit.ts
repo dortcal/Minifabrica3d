@@ -6,6 +6,7 @@
  */
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { aplanarTrazado, normalizarOrientacion, type ComandoTrazado } from './geometria2d';
+import { contornoCamiseta } from './camiseta';
 import { seguir } from './memoria';
 import type { Fuente } from './fuentes';
 import type { Contorno, Vec2 } from './tipos';
@@ -103,6 +104,7 @@ export class Kit {
       case 'hexagono': return this.poligonoRegular(6).offset(3, 'Round', 2, SEG);
       case 'escudo': return this.perfilEscudo();
       case 'nube': return this.perfilNube();
+      case 'camiseta': return this.perfilCamiseta();
     }
   }
 
@@ -159,6 +161,13 @@ export class Kit {
     ]);
   }
 
+  /** Camiseta de fútbol (ver motor/camiseta.ts). Esquinas suavizadas para que no queden picos frágiles. */
+  perfilCamiseta(): CrossSection {
+    return this.poligono(contornoCamiseta())
+      .offset(-1.2, 'Round', 2, SEG).offset(1.2, 'Round', 2, SEG)
+      .offset(0.8, 'Round', 2, SEG).offset(-0.8, 'Round', 2, SEG);
+  }
+
   // ---------- Iconos decorativos (procedurales, sin licencias externas) ----------
 
   icono(id: Icono, tamano: number): CrossSection {
@@ -196,8 +205,9 @@ export class Kit {
   /**
    * Convierte texto en perfil 2D. `alturaMayuscula` es la altura de una letra mayúscula en mm.
    * Admite varias líneas separadas por «\n». Los caracteres que la fuente no tiene se omiten y se informan.
+   * `espaciado`: separación extra entre letras, en fracción del cuerpo de letra (0 = la de la fuente).
    */
-  texto(fuente: Fuente, cadena: string, alturaMayuscula: number, interlineado = 1.25): ResultadoTexto {
+  texto(fuente: Fuente, cadena: string, alturaMayuscula: number, interlineado = 1.25, espaciado = 0): ResultadoTexto {
     const omitidos = new Set<string>();
     const os2 = (fuente.tables as { os2?: { sCapHeight?: number } }).os2;
     const proporcionMayus = os2?.sCapHeight ? os2.sCapHeight / fuente.unitsPerEm : 0.7;
@@ -212,7 +222,7 @@ export class Kit {
         else omitidos.add(ch);
       }
       if (!limpia.trim()) return;
-      const trazado = fuente.getPath(limpia, 0, 0, cuerpo, { kerning: true });
+      const trazado = fuente.getPath(limpia, 0, 0, cuerpo, espaciado ? { kerning: true, letterSpacing: espaciado } : { kerning: true });
       const contornos = aplanarTrazado(trazado.commands as ComandoTrazado[], Math.max(0.08, cuerpo / 80));
       if (contornos.length === 0) return;
       let p = this.centrar(this.poligono(contornos));

@@ -24,6 +24,13 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['iman-hexagono-grabado', 'iman', { forma: 'hexagono', texto: 'J', alturaLetra: 25, acabado: 'grabado', alturaRelieve: 1 }],
   ['placa-aula-colgar', 'placa', {}],
   ['placa-dos-lineas-tornillos', 'placa', { texto: 'BIBLIOTECA\nSILENCIO', alto: 55, fijacion: 'tornillos', icono: 'ninguno' }],
+  ['camiseta-iman-dozc', 'camiseta', { nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026', ancho: 106, alto: 105 }],
+  ['camiseta-por-defecto', 'camiseta', {}],
+  ['camiseta-colgar-grabado', 'camiseta', { uso: 'colgar', acabado: 'grabado', alturaRelieve: 1, nombre: 'Ñandú', numero: '23', linea2: '' }],
+  ['camiseta-pequena-todo', 'camiseta', { ancho: 50, alto: 50, nombre: 'MAXIMILIANO', numero: '99', fuente: 'redonda' }],
+  ['camiseta-adorno-sin-franjas', 'camiseta', { uso: 'adorno', franjas: false, borde: false, nombre: '', linea1: '', linea2: '', numero: '7', ancho: 100, alto: 99 }],
+  ['llavero-forma-camiseta', 'llavero', { forma: 'camiseta', ancho: 45, alto: 45, texto: '7', posicionAnilla: 'arriba' }],
+  ['iman-forma-camiseta', 'iman', { forma: 'camiseta', ancho: 60, alto: 59, texto: 'ANA' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 
