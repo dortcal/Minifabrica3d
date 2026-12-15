@@ -19,11 +19,15 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-corazon-icono', 'llavero', { forma: 'corazon', ancho: 45, alto: 40, texto: 'Ana', icono: 'estrella', posicionIcono: 'arriba', posicionAnilla: 'arriba' }],
   ['llavero-estrella-solo-icono', 'llavero', { forma: 'estrella', ancho: 45, alto: 45, texto: '', icono: 'rayo' }],
   ['llavero-nube-clara', 'llavero', { forma: 'nube', ancho: 60, alto: 35, texto: 'Pablo', fuente: 'clara', icono: 'luna', posicionIcono: 'derecha' }],
+  ['llavero-dibujo-libre', 'llavero', { texto: 'LEO', icono: 'rayo', posicionIcono: 'libre', iconoX: 20, iconoY: 3, tamanoIcono: 12 }],
+  ['llavero-dibujo-libre-recortado', 'llavero', { forma: 'circulo', ancho: 40, alto: 40, texto: '', acabado: 'grabado', alturaRelieve: 1, icono: 'flor', posicionIcono: 'libre', iconoX: 13, iconoY: 13, tamanoIcono: 14 }],
   ['iman-hola', 'iman', { texto: '¡Hola!' }],
+  ['iman-dibujo-libre', 'iman', { texto: 'SOL', icono: 'estrella', posicionIcono: 'libre', iconoX: 12, iconoY: 12, tamanoIcono: 14 }],
   ['iman-corazon-d12', 'iman', { forma: 'corazon', ancho: 60, alto: 55, texto: 'MAMÁ', iman: 'd12x3', icono: 'flor' }],
   ['iman-hexagono-grabado', 'iman', { forma: 'hexagono', texto: 'J', alturaLetra: 25, acabado: 'grabado', alturaRelieve: 1 }],
   ['placa-aula-colgar', 'placa', {}],
   ['placa-dos-lineas-tornillos', 'placa', { texto: 'BIBLIOTECA\nSILENCIO', alto: 55, fijacion: 'tornillos', icono: 'ninguno' }],
+  ['placa-dibujo-libre-tornillos', 'placa', { fijacion: 'tornillos', icono: 'corazon', posicionIcono: 'libre', iconoX: 40, iconoY: -10, tamanoIcono: 14 }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 

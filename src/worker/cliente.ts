@@ -2,6 +2,7 @@
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
 import type { Miniaturas } from '../motor/miniaturas';
+import type { Plano } from '../motor/procesar';
 import type { Informe, Malla } from '../motor/tipos';
 import type { Peticion, Respuesta } from './mensajes';
 
@@ -9,6 +10,8 @@ export interface ResultadoMotor {
   parametros: Record<string, unknown>;
   malla: Malla;
   informe: Informe;
+  plano?: Plano;
+  efectivos?: Record<string, number>;
   milisegundos: number;
 }
 
@@ -50,7 +53,7 @@ export class ClienteMotor {
     const id = this.siguienteId - 1;
     const r = await pr;
     if (r.tipo !== 'resultado' || id !== this.ultimoProcesar) return null;
-    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, informe: r.informe, milisegundos: r.milisegundos };
+    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos };
   }
 
   async exportar(formato: 'stl' | '3mf', nombre: string, color?: string): Promise<Blob> {

@@ -8,11 +8,24 @@ import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
 import type { Aviso, Pieza } from '../motor/tipos';
 
+interface CampoBase<P> {
+  clave: keyof P & string;
+  etiqueta: string;
+  grupo: GrupoId;
+  /** Si se indica, el control solo aparece cuando devuelve true (p. ej. tamaño del dibujo libre). */
+  visible?: (p: P) => boolean;
+}
+
 export type Campo<P> =
-  | { clave: keyof P & string; tipo: 'numero'; etiqueta: string; unidad?: 'mm'; paso: number; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'texto'; etiqueta: string; maxLongitud: number; multilinea?: boolean; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'opcion'; etiqueta: string; opciones: readonly { valor: string; etiqueta: string }[]; grupo: GrupoId }
-  | { clave: keyof P & string; tipo: 'interruptor'; etiqueta: string; grupo: GrupoId };
+  | (CampoBase<P> & { tipo: 'numero'; unidad?: 'mm'; paso: number })
+  | (CampoBase<P> & { tipo: 'texto'; maxLongitud: number; multilinea?: boolean })
+  | (CampoBase<P> & { tipo: 'opcion'; opciones: readonly { valor: string; etiqueta: string }[] })
+  | (CampoBase<P> & { tipo: 'interruptor' })
+  /**
+   * Tablero para colocar a mano la capa móvil del plano (`Pieza.plano.movil`): `clave` es la x
+   * y `claveY` la y del centro (mm). Al moverla se fija antes `activar` (p. ej. «Donde yo quiera»).
+   */
+  | (CampoBase<P> & { tipo: 'colocar'; claveY: keyof P & string; activar?: { clave: keyof P & string; valor: string } });
 
 export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'medidas' | 'acabado' | 'iman' | 'fijacion';
 
@@ -43,14 +56,17 @@ export interface Plantilla<P extends object> {
   /**
    * Ajustes automáticos cuando el alumno cambia un valor (p. ej. mantener la proporción de un
    * corazón). Recibe los parámetros ya cambiados y los anteriores; devuelve solo lo que corrige.
+   * `efectivos` son los valores reales de la última construcción (ver `Pieza.efectivos`), si se conocen.
    */
-  alCambiar?: (clave: keyof P & string, p: P, anterior: P) => Partial<P>;
+  alCambiar?: (clave: keyof P & string, p: P, anterior: P, efectivos?: Record<string, number>) => Partial<P>;
 }
 
 /** Aplica un cambio del alumno: ajustes de la plantilla + normalización (rangos, opciones). */
-export function aplicarCambio<P extends object>(pl: Plantilla<P>, actual: P, clave: keyof P & string, valor: unknown): P {
+export function aplicarCambio<P extends object>(
+  pl: Plantilla<P>, actual: P, clave: keyof P & string, valor: unknown, efectivos?: Record<string, number>,
+): P {
   const cambiado = { ...actual, [clave]: valor } as P;
-  return normalizarParametros(pl, { ...cambiado, ...pl.alCambiar?.(clave, cambiado, actual) });
+  return normalizarParametros(pl, { ...cambiado, ...pl.alCambiar?.(clave, cambiado, actual, efectivos) });
 }
 
 /** Ajusta cada número a su rango y repara valores no válidos (NaN, tipos incorrectos). */

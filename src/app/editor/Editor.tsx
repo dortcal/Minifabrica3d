@@ -18,6 +18,7 @@ import { descargar, nombreSeguro } from '../descargar';
 import { Marca } from '../Marca';
 import { enlaceInicio } from '../ruta';
 import { Comprobar, FILAMENTOS } from './Comprobar';
+import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
 import { comparaTamano, CONSEJO, NOMBRE_PASO } from './textos';
 
@@ -135,7 +136,21 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
 
   const rangos = plantilla.rangos(params) as Record<string, Rango | undefined>;
   const cambiar = (clave: string, valor: unknown) => {
-    setParams((p) => aplicarCambio(plantilla, p, clave, valor));
+    setParams((p) => aplicarCambio(plantilla, p, clave, valor, resultado?.efectivos));
+    setGuardado('pendiente');
+  };
+  /** Mueve la capa móvil del plano: primero activa el modo a mano (si hace falta) y luego coloca. */
+  const colocar = (campo: Extract<Campo<Params>, { tipo: 'colocar' }>, mover: (actual: Punto) => Punto) => {
+    setParams((p) => {
+      let q = p;
+      if (campo.activar && q[campo.activar.clave] !== campo.activar.valor) {
+        q = aplicarCambio(plantilla, q, campo.activar.clave, campo.activar.valor, resultado?.efectivos);
+      }
+      const n = mover({ x: Number(q[campo.clave]), y: Number(q[campo.claveY]) });
+      q = aplicarCambio(plantilla, q, campo.clave, n.x);
+      q = aplicarCambio(plantilla, q, campo.claveY, n.y);
+      return q;
+    });
     setGuardado('pendiente');
   };
   const nombre = String(params.texto ?? plantilla.nombre).split('\n')[0].trim() || plantilla.nombre;
@@ -161,7 +176,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   };
 
   const informe = resultado?.informe;
-  const campos = (plantilla.campos as Campo<Params>[]).filter((c) => c.grupo === grupo);
+  const campos = (plantilla.campos as Campo<Params>[]).filter((c) => c.grupo === grupo && (c.visible?.(params) ?? true));
+  const avisosDibujo = (informe?.avisos ?? []).filter((a) => a.codigo.startsWith('DIB_'));
   const ultimo = paso === grupos.length - 1;
 
   return (
@@ -195,8 +211,12 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         </nav>
 
         <div className="panel__controles" key={grupo}>
-          {campos.map((c) => (
-            <Control key={c.clave} campo={c} valor={params[c.clave]} rango={rangos[c.clave]} miniaturas={miniaturas} onCambio={(v) => cambiar(c.clave, v)} />
+          {campos.map((c) => (c.tipo === 'colocar'
+            ? <Colocador key={c.clave} etiqueta={c.etiqueta} plano={resultado?.plano}
+                centro={{ x: Number(params[c.clave]), y: Number(params[c.claveY]) }}
+                activo={!c.activar || params[c.activar.clave] === c.activar.valor}
+                rangoX={rangos[c.clave]} rangoY={rangos[c.claveY]} avisos={avisosDibujo} onColocar={(m) => colocar(c, m)} />
+            : <Control key={c.clave} campo={c} valor={params[c.clave]} rango={rangos[c.clave]} miniaturas={miniaturas} onCambio={(v) => cambiar(c.clave, v)} />
           ))}
           <p className="consejo">
             {grupo === 'medidas' && informe
