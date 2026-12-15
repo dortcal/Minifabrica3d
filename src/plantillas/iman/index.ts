@@ -14,16 +14,18 @@ export const IMANES = {
   'd10x3': { diametro: 10, altura: 3, etiqueta: 'Disco 10 × 3 mm' },
   'd12x3': { diametro: 12, altura: 3, etiqueta: 'Disco 12 × 3 mm' },
   'd15x3': { diametro: 15, altura: 3, etiqueta: 'Disco 15 × 3 mm' },
+  'd20x3': { diametro: 20, altura: 3, etiqueta: 'Disco 20 × 3 mm' },
+  'd25x3': { diametro: 25, altura: 3, etiqueta: 'Disco 25 × 3 mm' },
   'd25x5': { diametro: 25, altura: 5, etiqueta: 'Disco 25 × 5 mm' },
 } as const;
 export type ImanId = keyof typeof IMANES;
 
-/** Imán por defecto: disco de 25 × 5 mm, fácil de encontrar y fuerte para sujetar papeles. */
-export const IMAN_POR_DEFECTO: ImanId = 'd25x5';
+/** Imán por defecto: disco de 20 × 3 mm (elegido por el autor): fácil de encontrar, sujeta papeles y cabe en formas pequeñas. */
+export const IMAN_POR_DEFECTO: ImanId = 'd20x3';
 /** Holgura del hueco por cada lado (mm): el imán entra sin forzar; se fija con pegamento epoxi (ADR-25). */
 export const HOLGURA_IMAN = 0.3;
-/** Grosor de partida: con el imán de 25 × 5 deja 1,8 mm de material encima del hueco. */
-export const GROSOR_IMAN = 7;
+/** Grosor de partida: con los imanes de 3 mm (hueco de 3,2 mm) deja 1,8 mm de material encima. Con imanes más altos sube solo. */
+export const GROSOR_IMAN = 5;
 /** Material mínimo alrededor del hueco, visto desde atrás (mm). */
 export const PARED_IMAN = 2;
 
