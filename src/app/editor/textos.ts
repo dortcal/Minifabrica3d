@@ -22,7 +22,7 @@ export const CONSEJO: Record<GrupoId, string> = {
   estilo: 'Las franjas y el borde sobresalen igual que las letras. Si las quitas, la camiseta queda más sencilla.',
   medidas: 'Más grueso es más fuerte, pero tarda más en imprimirse.',
   acabado: 'Las letras que sobresalen se notan con el dedo. Las hundidas parecen grabadas.',
-  iman: 'Mide tu imán con una regla antes de elegirlo. La holgura deja un poquito de sitio para que entre.',
+  iman: 'Mejor un imán de neodimio (plateado y brillante): pequeño pero muy fuerte. Mídelo con una regla antes de elegirlo.',
   fijacion: 'Para colgarla en un clavo, elige el agujero de arriba. Para atornillarla, los dos agujeros.',
   uso: 'Para la nevera hace falta un imán pequeño. Para colgar, la camiseta lleva una anilla en el cuello, como en una percha.',
 };
@@ -63,4 +63,4 @@ export function comparaMoneda(diametroMm: number): string | null {
 
 /** Frase corta con la medida del imán redondo que hay que comprar. */
 export const textoImanDisco = (diametro: number, grosor: number) =>
-  `Necesitas un imán redondo de ${mm(diametro, diametro % 1 ? 1 : 0)} de ancho y ${mm(grosor, grosor % 1 ? 1 : 0)} de grueso.`;
+  `Necesitas un imán redondo de neodimio de ${mm(diametro, diametro % 1 ? 1 : 0)} de ancho y ${mm(grosor, grosor % 1 ? 1 : 0)} de grueso.`;

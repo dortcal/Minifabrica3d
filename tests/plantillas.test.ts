@@ -139,13 +139,13 @@ describe('imán', () => {
     }
   });
 
-  it('por defecto lleva el hueco de un imán de 20 × 3 mm con 1,2 mm o más de material encima', () => {
+  it('por defecto lleva el hueco de un imán de 10 × 3 mm con 1,2 mm o más de material encima', () => {
     const p = iman.valoresIniciales;
-    expect(IMANES[p.iman]).toMatchObject({ diametro: 20, altura: 3 });
-    expect(p.holgura).toBe(0.3); // hueco de 20,6 mm
+    expect(IMANES[p.iman]).toMatchObject({ diametro: 10, altura: 3 });
+    expect(p.holgura).toBe(0.3); // hueco de 10,6 mm
     expect(profundidadHueco(p)).toBeCloseTo(3.2, 6);
     expect(p.grosor - profundidadHueco(p)).toBeGreaterThanOrEqual(SUELO_MINIMO);
-    expect(iman.piezasCompradas?.(p)).toEqual([{ tipo: 'iman-disco', diametro: 20, grosor: 3 }]);
+    expect(iman.piezasCompradas?.(p)).toEqual([{ tipo: 'iman-disco', diametro: 10, grosor: 3 }]);
   });
 
   it('si el imán no cabe en la forma, la pieza crece sola hasta que cabe (sin bloqueos)', () => {
@@ -206,7 +206,7 @@ describe('camiseta', () => {
     expect(r.informe.dimensiones.x).toBeCloseTo(80, 1);
     expect(r.informe.dimensiones.y).toBeCloseTo(79, 1);
     expect(r.informe.dimensiones.z).toBeCloseTo(GROSOR_IMAN + 1.2, 2);
-    expect(camiseta.piezasCompradas?.(camiseta.valoresIniciales)).toEqual([{ tipo: 'iman-disco', diametro: 20, grosor: 3 }]);
+    expect(camiseta.piezasCompradas?.(camiseta.valoresIniciales)).toEqual([{ tipo: 'iman-disco', diametro: 10, grosor: 3 }]);
   });
 
   it('al quitar el imán vuelve al grosor ligero, y al ponerlo otra vez se hace gruesa', () => {

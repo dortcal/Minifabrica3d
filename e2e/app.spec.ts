@@ -159,7 +159,7 @@ test('guía «¡Vamos a imprimirlo!»', async ({ page }, info) => {
     await expect(page.getByRole('heading', { name: p, level: 3 })).toBeVisible();
   }
   await expect(page).toHaveTitle(/¡Vamos a imprimirlo!/);
-  await expect(page.getByTestId('guia-iman')).toContainText('redondo de 20 mm de ancho y 3 mm de grueso');
+  await expect(page.getByTestId('guia-iman')).toContainText('redondo de neodimio de 10 mm de ancho y 3 mm de grueso');
   await expect(page.getByTestId('guia-iman')).toContainText('Pegamento epoxi');
   await page.screenshot({ path: info.outputPath('guia.png'), fullPage: true });
   await page.getByRole('link', { name: 'Portada' }).click();
@@ -172,14 +172,14 @@ test('imán: dice qué imán comprar, enseña el hueco y crece si el imán no ca
   await page.goto('./#/crear/iman');
   await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
   // Al descargar también se recuerda el imán.
-  await expect(page.locator('.comprobar').getByTestId('iman-necesario')).toContainText('20 mm × 3 mm');
+  await expect(page.locator('.comprobar').getByTestId('iman-necesario')).toContainText('10 mm × 3 mm');
 
   await page.getByRole('button', { name: 'Imán', exact: true }).click();
   const tarjeta = page.locator('.panel').getByTestId('iman-necesario');
-  await expect(tarjeta).toContainText('Necesitas un imán redondo de 20 mm de ancho y 3 mm de grueso.');
-  await expect(tarjeta).toContainText('un poco más pequeño que una moneda de 5 céntimos');
+  await expect(tarjeta).toContainText('Necesitas un imán redondo de neodimio de 10 mm de ancho y 3 mm de grueso.');
+  await expect(tarjeta).toContainText('peligrosos si se tragan');
   await expect(tarjeta).toContainText('pegamento epoxi');
-  await expect(page.getByRole('radio', { name: 'Disco 20 × 3 mm' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Disco 10 × 3 mm' })).toBeChecked();
   await tarjeta.getByRole('button', { name: 'Ver el hueco por detrás' }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: info.outputPath('iman-debajo.png') });
@@ -188,6 +188,9 @@ test('imán: dice qué imán comprar, enseña el hueco y crece si el imán no ca
   await expect(tarjeta).toContainText('10 mm de ancho y 2 mm de grueso');
   await page.getByRole('radio', { name: 'Disco 20 × 3 mm' }).check();
   await expect(tarjeta).toContainText('20 mm de ancho y 3 mm de grueso');
+  await expect(tarjeta).toContainText('un poco más pequeño que una moneda de 5 céntimos');
+  await page.getByRole('radio', { name: 'Disco 5 × 2 mm' }).check();
+  await expect(tarjeta).toContainText('5 mm de ancho y 2 mm de grueso');
 
   // Estrella pequeña con el imán grande: la pieza crece sola hasta que el hueco cabe.
   await page.getByRole('radio', { name: 'Disco 25 × 3 mm' }).check();
