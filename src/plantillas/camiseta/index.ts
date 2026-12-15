@@ -21,7 +21,8 @@ export interface ParamsCamiseta {
   linea1: string;
   linea2: string;
   fuente: FuenteId;
-  franjas: boolean;
+  franjasMangas: boolean;
+  franjaAbajo: boolean;
   borde: boolean;
   ancho: number;
   alto: number;
@@ -63,13 +64,16 @@ export function grosorMinimoCamiseta(p: ParamsCamiseta): number {
 
 export const camiseta: Plantilla<ParamsCamiseta> = {
   id: 'camiseta',
-  version: 1,
+  version: 2,
   nombre: 'Mi camiseta de equipo',
   nombreCorto: 'Camiseta',
   descripcion: 'Una camiseta con tu nombre, tu número y franjas, para la nevera o para colgar.',
+  // Versión 1 tenía un solo interruptor «franjas» para mangas y abajo.
+  migrar: (e) => ('franjas' in e && typeof e.franjas === 'boolean' && !('franjasMangas' in e)
+    ? { franjasMangas: e.franjas, franjaAbajo: e.franjas } : {}),
   valoresIniciales: {
     nombre: 'LUCÍA', numero: '10', linea1: 'MI EQUIPO', linea2: 'FÚTBOL 2026',
-    fuente: 'deportiva', franjas: true, borde: true,
+    fuente: 'deportiva', franjasMangas: true, franjaAbajo: true, borde: true,
     ancho: 80, alto: 79, grosor: GROSOR_IMAN,
     acabado: 'relieve', alturaRelieve: 1.2,
     uso: 'iman', iman: IMAN_POR_DEFECTO,
@@ -80,7 +84,8 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
     { clave: 'linea1', tipo: 'texto', etiqueta: 'Frase debajo del número', maxLongitud: 14, grupo: 'texto' },
     { clave: 'linea2', tipo: 'texto', etiqueta: 'Frase pequeña', maxLongitud: 18, grupo: 'texto' },
     { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
-    { clave: 'franjas', tipo: 'interruptor', etiqueta: 'Franjas en las mangas y abajo', grupo: 'estilo' },
+    { clave: 'franjasMangas', tipo: 'interruptor', etiqueta: 'Franjas en las mangas', grupo: 'estilo' },
+    { clave: 'franjaAbajo', tipo: 'interruptor', etiqueta: 'Franja abajo', grupo: 'estilo' },
     { clave: 'borde', tipo: 'interruptor', etiqueta: 'Borde alrededor', grupo: 'estilo' },
     { clave: 'uso', tipo: 'opcion', etiqueta: '¿Para qué la quieres?', grupo: 'uso', opciones: [
       { valor: 'iman', etiqueta: 'Imán para la nevera' }, { valor: 'colgar', etiqueta: 'Para colgar o llavero' }, { valor: 'adorno', etiqueta: 'Solo adorno' }] },
@@ -157,12 +162,12 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
         : silueta.offset(-0.8, 'Round').subtract(silueta.offset(-0.8 - ANCHO_BORDE, 'Round')));
     }
     const gf = franja(p.alto);
-    if (p.franjas) {
-      // Entre la franja y el canto queda siempre una tira de color de la camiseta (como en la referencia).
-      const separacion = margen + SEPARACION_FRANJA;
-      // En relieve las franjas llegan al canto; hundidas, se quedan a 0,8 mm para no dejar una pared finísima.
-      const limite = silueta.offset(p.acabado === 'relieve' ? -0.4 : -0.8, 'Round');
-      estilo.push(...franjasMangas(kit, aMm, gf, separacion, sy).map((f) => f.intersect(limite)));
+    // Entre la franja y el canto queda siempre una tira de color de la camiseta (como en la referencia).
+    const separacion = margen + SEPARACION_FRANJA;
+    // En relieve las franjas llegan al canto; hundidas, se quedan a 0,8 mm para no dejar una pared finísima.
+    const limite = silueta.offset(p.acabado === 'relieve' ? -0.4 : -0.8, 'Round');
+    if (p.franjasMangas) estilo.push(...franjasMangas(kit, aMm, gf, separacion, sy).map((f) => f.intersect(limite)));
+    if (p.franjaAbajo) {
       const yBajo = Y(0) + separacion + gf / 2;
       estilo.push(kit.CS.square([p.ancho, gf], true).translate([0, yBajo]).intersect(limite));
     }
@@ -172,7 +177,7 @@ export const camiseta: Plantilla<ParamsCamiseta> = {
     // ---- Dorsal: nombre, número y dos líneas, de arriba abajo ----
     const anchoCuerpo = 2 * CAMISETA.bajo[0] * sx - 2 * margen;
     const arriba = Y(CAMISETA.fondoCuello) - margen - 1;
-    const abajo = p.franjas ? Y(0) + margen + SEPARACION_FRANJA + gf + 1.5 : Y(0) + margen + 1;
+    const abajo = p.franjaAbajo ? Y(0) + margen + SEPARACION_FRANJA + gf + 1.5 : Y(0) + margen + 1;
     const dorsal = componerDorsal(kit, fuente(p.fuente), p, { ancho: anchoCuerpo, arriba, abajo });
     avisos.push(...dorsal.avisos);
     const textos = dorsal.perfil.intersect(interior);
@@ -199,7 +204,9 @@ function franjasMangas(kit: Kit, aMm: (cs: CrossSection) => CrossSection, grosor
   const distancia = (separacionMm + grosorMm / 2) / sy; // desde el puño, en unidades del dibujo
   const cx = (xi + xe) / 2 + normal[0] * distancia, cyN = (yi + ye) / 2 + normal[1] * distancia;
   const banda = kit.CS.square([60, grosor], true).rotate((angulo * 180) / Math.PI).translate([cx, cyN]);
-  const derecha = aMm(banda);
+  // Solo dentro de la manga: la banda se corta en la costura (axila → hombro) y no entra en el cuerpo.
+  const manga = kit.poligono([CAMISETA.axila, CAMISETA.punoInterior, CAMISETA.punoExterior, CAMISETA.hombro]);
+  const derecha = aMm(banda.intersect(manga));
   return [derecha, derecha.mirror([1, 0])];
 }
 

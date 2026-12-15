@@ -48,6 +48,8 @@ export interface Plantilla<P extends object> {
   nombreCorto: string;
   descripcion: string;
   valoresIniciales: P;
+  /** Traduce parámetros guardados con versiones anteriores (claves antiguas) a las actuales. */
+  migrar?: (entrada: Record<string, unknown>) => Partial<P>;
   campos: Campo<P>[];
   /** Rangos válidos de cada parámetro numérico; pueden depender de otros parámetros. */
   rangos: (p: P) => Partial<Record<keyof P, Rango>>;
@@ -78,7 +80,8 @@ export function aplicarCambio<P extends object>(
 export function normalizarParametros<P extends object>(pl: Plantilla<P>, entrada: Partial<P>): P {
   const p = { ...pl.valoresIniciales } as Record<string, unknown>;
   const ini = pl.valoresIniciales as Record<string, unknown>;
-  for (const [k, v] of Object.entries(entrada)) {
+  const datos = { ...entrada, ...pl.migrar?.(entrada as Record<string, unknown>) };
+  for (const [k, v] of Object.entries(datos)) {
     // Solo claves propias de la plantilla: «__proto__», «constructor»… de un archivo se ignoran.
     if (!Object.prototype.hasOwnProperty.call(ini, k)) continue;
     if (typeof ini[k] === 'number') {

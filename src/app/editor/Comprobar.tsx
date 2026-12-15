@@ -110,7 +110,7 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
         <p className="colores__nota">El color real depende del filamento que tenga la impresora.</p>
       </fieldset>
 
-      <div className="descargas">
+      <div className="descargas" id="descargas" data-testid="descargas">
         <button type="button" className="boton boton--principal" disabled={!listo} onClick={() => descargar('3mf')}>
           Descargar 3MF
         </button>
