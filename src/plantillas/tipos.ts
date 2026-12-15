@@ -31,6 +31,9 @@ export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 
 
 export type Rango = { min: number; max: number };
 
+/** Pieza que no se imprime y hay que tener para terminar el proyecto (p. ej. el imán de la nevera). */
+export interface PiezaComprada { tipo: 'iman-disco'; diametro: number; grosor: number }
+
 export interface ContextoBuild {
   kit: Kit;
   fuente: (id: FuenteId) => Fuente;
@@ -51,6 +54,8 @@ export interface Plantilla<P extends object> {
   /** Fuentes que necesita con estos parámetros (para precargarlas). */
   fuentesNecesarias: (p: P) => FuenteId[];
   build: (p: P, ctx: ContextoBuild) => Pieza;
+  /** Piezas compradas que necesita con estos parámetros: el editor las enseña al alumno. */
+  piezasCompradas?: (p: P) => PiezaComprada[];
   /** Avisos propios de la plantilla (además de las reglas generales). */
   reglas?: (p: P) => Aviso[];
   /**

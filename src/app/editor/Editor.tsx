@@ -20,6 +20,7 @@ import { enlaceInicio } from '../ruta';
 import { Comprobar, FILAMENTOS } from './Comprobar';
 import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
+import { PiezasCompradas } from './PiezasCompradas';
 import { comparaTamano, CONSEJO, NOMBRE_PASO } from './textos';
 
 type Params = Record<string, unknown>;
@@ -184,6 +185,9 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const campos = (plantilla.campos as Campo<Params>[]).filter((c) => c.grupo === grupo && (c.visible?.(params) ?? true));
   const avisosDibujo = (informe?.avisos ?? []).filter((a) => a.codigo.startsWith('DIB_'));
   const ultimo = paso === grupos.length - 1;
+  // Lo que hay que comprar (el imán) se enseña en el paso donde se elige y al descargar.
+  const piezas = plantilla.piezasCompradas?.(params) ?? [];
+  const pasoDelIman = grupo === 'iman' || grupo === 'uso';
 
   return (
     <div className="editor" style={{ '--pieza': color } as CSSProperties}>
@@ -223,6 +227,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
                 rangoX={rangos[c.clave]} rangoY={rangos[c.claveY]} avisos={avisosDibujo} onColocar={(m) => colocar(c, m)} />
             : <Control key={c.clave} campo={c} valor={params[c.clave]} rango={rangos[c.clave]} miniaturas={miniaturas} onCambio={(v) => cambiar(c.clave, v)} />
           ))}
+          {pasoDelIman && <PiezasCompradas piezas={piezas} onVerHueco={sin3D ? undefined : () => visorRef.current?.vistaInferior()} />}
           <p className="consejo">
             {grupo === 'medidas' && informe
               ? `Mide ${Math.round(Math.max(informe.dimensiones.x, informe.dimensiones.y))} mm en su lado más largo: ${comparaTamano(Math.max(informe.dimensiones.x, informe.dimensiones.y))}.`
@@ -255,7 +260,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
-      <Comprobar resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDescargar={onDescargar} onGuardar={onGuardar} />
+      <Comprobar piezas={piezas} resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDescargar={onDescargar} onGuardar={onGuardar} />
     </div>
   );
 }

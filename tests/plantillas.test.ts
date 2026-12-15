@@ -3,7 +3,9 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import { procesar } from '../src/motor/procesar';
 import { contadores, tamanoArenaActual } from '../src/motor/memoria';
 import { FORMAS, ICONOS } from '../src/motor/kit';
-import { iman, IMANES, profundidadHueco } from '../src/plantillas/iman';
+import { GROSOR_IMAN, iman, IMANES, PARED_IMAN, profundidadHueco, RADIO_CENTRO, SUELO_MINIMO } from '../src/plantillas/iman';
+import { PROPORCION_NATURAL } from '../src/motor/formas';
+import type { Kit } from '../src/motor/kit';
 import { llavero } from '../src/plantillas/llavero';
 import { placa } from '../src/plantillas/placa';
 import { camiseta, LETRA_MINIMA } from '../src/plantillas/camiseta';
@@ -11,7 +13,8 @@ import { aplicarCambio, normalizarParametros, type Campo } from '../src/plantill
 import { entorno } from './entorno';
 
 let wasm: ManifoldToplevel;
-beforeAll(async () => { ({ wasm } = await entorno()); });
+let kit: Kit;
+beforeAll(async () => { ({ wasm, kit } = await entorno()); });
 
 const bloqueos = (r: ReturnType<typeof procesar>) => r.informe.avisos.filter((a) => a.gravedad === 'bloqueo');
 
@@ -133,10 +136,42 @@ describe('imán', () => {
     }
   });
 
-  it('bloquea si el imán no cabe en la forma', () => {
-    const r = procesar(wasm, iman, { iman: 'd15x3', forma: 'estrella', ancho: 28, alto: 28 });
-    expect(r.informe.avisos.map((a) => a.codigo)).toContain('IMAN_PARED');
-    expect(r.informe.imprimible).toBe(false);
+  it('por defecto lleva el hueco de un imán de 25 × 5 mm con 1,2 mm o más de material encima', () => {
+    const p = iman.valoresIniciales;
+    expect(IMANES[p.iman]).toMatchObject({ diametro: 25, altura: 5 });
+    expect(p.holgura).toBe(0.3); // hueco de 25,6 mm
+    expect(profundidadHueco(p)).toBeCloseTo(5.2, 6);
+    expect(p.grosor - profundidadHueco(p)).toBeGreaterThanOrEqual(SUELO_MINIMO);
+    expect(iman.piezasCompradas?.(p)).toEqual([{ tipo: 'iman-disco', diametro: 25, grosor: 5 }]);
+  });
+
+  it('si el imán no cabe en la forma, la pieza crece sola hasta que cabe (sin bloqueos)', () => {
+    for (const forma of FORMAS) {
+      for (const im of Object.keys(IMANES) as (keyof typeof IMANES)[]) {
+        const r = procesar(wasm, iman, { iman: im, forma, ancho: 28, alto: 28 });
+        expect(bloqueos(r), `${im}/${forma}`).toEqual([]);
+      }
+    }
+  });
+
+  it('al elegir una forma estrecha con el imán grande, crece sin perder su proporción', () => {
+    for (const forma of FORMAS) {
+      const nat = PROPORCION_NATURAL[forma];
+      const p = aplicarCambio(iman, iman.valoresIniciales, 'forma', forma);
+      expect(bloqueos(procesar(wasm, iman, p)), forma).toEqual([]);
+      if (nat !== null) expect(p.ancho / p.alto, forma).toBeCloseTo(nat, 1);
+    }
+  });
+
+  it('RADIO_CENTRO no promete más sitio del que hay en cada forma', () => {
+    for (const forma of FORMAS) {
+      const nat = PROPORCION_NATURAL[forma] ?? 1;
+      const base = kit.formaBase(forma, 100 * nat, 100);
+      const r = RADIO_CENTRO[forma] * Math.min(100 * nat, 100);
+      const fuera = kit.circulo(r).subtract(base);
+      expect(fuera.isEmpty() || fuera.area() <= 0.01, forma).toBe(true);
+    }
+    expect(PARED_IMAN).toBe(2);
   });
 });
 
@@ -167,7 +202,16 @@ describe('camiseta', () => {
     expect(r.informe.agujeros).toBe(0); // el hueco del imán es ciego
     expect(r.informe.dimensiones.x).toBeCloseTo(80, 1);
     expect(r.informe.dimensiones.y).toBeCloseTo(79, 1);
-    expect(r.informe.dimensiones.z).toBeCloseTo(4 + 1.2, 2);
+    expect(r.informe.dimensiones.z).toBeCloseTo(GROSOR_IMAN + 1.2, 2);
+    expect(camiseta.piezasCompradas?.(camiseta.valoresIniciales)).toEqual([{ tipo: 'iman-disco', diametro: 25, grosor: 5 }]);
+  });
+
+  it('al quitar el imán vuelve al grosor ligero, y al ponerlo otra vez se hace gruesa', () => {
+    const colgar = aplicarCambio(camiseta, camiseta.valoresIniciales, 'uso', 'colgar');
+    expect(colgar.grosor).toBe(4);
+    expect(camiseta.piezasCompradas?.(colgar)).toEqual([]);
+    expect(aplicarCambio(camiseta, colgar, 'uso', 'iman').grosor).toBe(GROSOR_IMAN);
+    expect(aplicarCambio(camiseta, colgar, 'uso', 'adorno').grosor).toBe(4);
   });
 
   it('para colgar lleva un agujero pasante real en el cuello', () => {
@@ -205,7 +249,8 @@ describe('camiseta', () => {
 
   it('con una camiseta grande cabe un dorsal completo con letra deportiva sin avisos', () => {
     const r = procesar(wasm, camiseta, { ancho: 106, alto: 105, nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026' });
-    expect(r.informe.avisos).toEqual([]);
+    // A9_GRANDE es solo informativo: con el imán de 25 × 5 la pieza es gruesa y gasta más material.
+    expect(r.informe.avisos.filter((a) => a.codigo !== 'A9_GRANDE')).toEqual([]);
     expect(LETRA_MINIMA.deportiva).toBeGreaterThan(LETRA_MINIMA.redonda);
   });
 

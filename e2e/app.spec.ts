@@ -159,29 +159,44 @@ test('guía «¡Vamos a imprimirlo!»', async ({ page }, info) => {
     await expect(page.getByRole('heading', { name: p, level: 3 })).toBeVisible();
   }
   await expect(page).toHaveTitle(/¡Vamos a imprimirlo!/);
+  await expect(page.getByTestId('guia-iman')).toContainText('redondo de 25 mm de ancho y 5 mm de grueso');
   await page.screenshot({ path: info.outputPath('guia.png'), fullPage: true });
   await page.getByRole('link', { name: 'Portada' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
   expect(errores).toEqual([]);
 });
 
-test('imán: vista inferior y bloqueo cuando el imán no cabe', async ({ page }, info) => {
+test('imán: dice qué imán comprar, enseña el hueco y crece si el imán no cabe', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./#/crear/iman');
   await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
-  await page.getByRole('button', { name: 'Ver por debajo' }).click();
+  // Al descargar también se recuerda el imán.
+  await expect(page.locator('.comprobar').getByTestId('iman-necesario')).toContainText('25 mm × 5 mm');
+
+  await page.getByRole('button', { name: 'Imán', exact: true }).click();
+  const tarjeta = page.locator('.panel').getByTestId('iman-necesario');
+  await expect(tarjeta).toContainText('Necesitas un imán redondo de 25 mm de ancho y 5 mm de grueso.');
+  await expect(tarjeta).toContainText('un poco más pequeño que una moneda de 2 euros');
+  await expect(page.getByRole('radio', { name: 'Disco 25 × 5 mm' })).toBeChecked();
+  await tarjeta.getByRole('button', { name: 'Ver el hueco por detrás' }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: info.outputPath('iman-debajo.png') });
 
+  await page.getByRole('radio', { name: 'Disco 10 × 2 mm' }).check();
+  await expect(tarjeta).toContainText('10 mm de ancho y 2 mm de grueso');
+
+  // Estrella pequeña con el imán grande: la pieza crece sola hasta que el hueco cabe.
+  await page.getByRole('radio', { name: 'Disco 25 × 5 mm' }).check();
+  await page.getByRole('button', { name: 'Forma', exact: true }).click();
   await page.getByRole('radio', { name: 'Estrella' }).check();
-  await page.getByRole('button', { name: 'Imán', exact: true }).click();
-  await page.getByRole('radio', { name: 'Disco 15 × 3 mm' }).check();
   await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
   await page.getByLabel('Ancho', { exact: true }).fill('28');
+  await page.getByLabel('Ancho', { exact: true }).blur();
   await esperarModelo(page);
-  await expect(page.getByTestId('semaforo')).toHaveText(/Hay que arreglar algo/);
-  await expect(page.getByRole('button', { name: 'Descargar STL' })).toBeDisabled();
-  await page.screenshot({ path: info.outputPath('iman-bloqueo.png') });
+  expect(Number(await page.getByLabel('Ancho', { exact: true }).inputValue())).toBeGreaterThanOrEqual(59);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await expect(page.getByRole('button', { name: 'Descargar STL' })).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('iman-crece.png') });
   expect(errores).toEqual([]);
 });
 
