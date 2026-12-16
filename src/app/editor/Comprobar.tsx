@@ -9,17 +9,8 @@ import type { ResultadoMotor } from '../../worker/cliente';
 import type { PiezaComprada } from '../../plantillas/tipos';
 import { PiezasCompradas } from './PiezasCompradas';
 import { mm } from './textos';
+import { FILAMENTOS, nombreFilamento } from './filamentos';
 
-export const FILAMENTOS = [
-  { nombre: 'Naranja', hex: '#ff6b2c' },
-  { nombre: 'Turquesa', hex: '#12b5a6' },
-  { nombre: 'Amarillo', hex: '#ffc531' },
-  { nombre: 'Rosa', hex: '#f2559a' },
-  { nombre: 'Azul', hex: '#3d7bf7' },
-  { nombre: 'Verde', hex: '#43b049' },
-  { nombre: 'Blanco', hex: '#f3f2ee' },
-  { nombre: 'Negro', hex: '#2e3038' },
-] as const;
 
 const ORDEN: Record<Aviso['gravedad'], number> = { bloqueo: 0, aviso: 1, info: 2 };
 const NOMBRE_GRAVEDAD: Record<Aviso['gravedad'], string> = { bloqueo: 'Hay que arreglarlo', aviso: 'Ojo', info: 'Para que lo sepas' };
@@ -160,13 +151,17 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
 }
 
 function Paleta({ nombre, titulo, valor, onCambio }: { nombre: string; titulo: string; valor: string; onCambio: (hex: string) => void }) {
+  // Con 15 colores, algunos parecidos (violeta y morado), el nombre del elegido se ve escrito.
+  const elegido = nombreFilamento(valor);
   return (
     <div className="paleta" role="radiogroup" aria-label={titulo}>
-      <p className="paleta__titulo" aria-hidden="true">{titulo}</p>
+      <p className="paleta__titulo" aria-hidden="true">
+        {titulo}{elegido && <>: <span className="paleta__elegido" data-testid={`${nombre}-elegido`}>{elegido}</span></>}
+      </p>
       <div className="colores__lista">
         {FILAMENTOS.map((f) => (
           <label key={f.hex} className="color" title={f.nombre}>
-            <input type="radio" name={nombre} value={f.hex} checked={valor === f.hex} onChange={() => onCambio(f.hex)} />
+            <input type="radio" name={nombre} value={f.hex} checked={valor.toLowerCase() === f.hex} onChange={() => onCambio(f.hex)} />
             <span className="color__muestra" style={{ background: f.hex }} />
             <span className="visualmente-oculto">{f.nombre}</span>
           </label>

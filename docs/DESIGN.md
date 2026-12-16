@@ -16,10 +16,12 @@ El elemento memorable es la escena de la portada: un llavero que se imprime capa
 | Tinta | `#1b2350` | Texto, bordes y sombras de bloque |
 | Tinta suave | `#4a5480` | Texto secundario |
 | Naranja | `#ff6b2c` | Acción principal (con texto en tinta: contraste 5,3:1) y color de pieza por defecto |
-| Turquesa · Amarillo · Rosa · Azul · Violeta | `#12b5a6` · `#ffc531` · `#f2559a` · `#3d7bf7` · `#8b5cf6` | Colores de «filamento»: ilustraciones, selector de color y números de paso |
+| Turquesa · Amarillo · Rosa · Azul · Violeta | `#12b5a6` · `#ffc531` · `#f2559a` · `#3d7bf7` · `#8b5cf6` | Colores de la interfaz: ilustraciones y números de paso |
 | Verde / Rojo | `#1f9d55` / `#d83a3a` | Solo para el semáforo de fabricabilidad |
 
 El naranja solo marca la acción principal de cada pantalla. Los colores de filamento no se usan para texto.
+
+**Selector de color de la pieza** (`src/app/editor/filamentos.ts`): 15 filamentos habituales en orden de arcoíris y después marrón y neutros: rojo, naranja, amarillo, lima, verde, turquesa, celeste, azul, violeta, morado, rosa, marrón, blanco, gris y negro. Los diseños guardan el hex, así que los 8 colores originales no cambian de valor. Una prueba exige que dos colores cualesquiera se diferencien al menos ΔE2000 = 18 (violeta y morado incluidos). El nombre del color elegido se escribe junto al título porque algunos se parecen; el borde de las muestras tiene contraste 3:1 sobre el papel (WCAG 1.4.11).
 
 ## Marca y créditos
 

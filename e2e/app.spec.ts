@@ -279,6 +279,11 @@ test('llavero a dos colores: elegir colores, aviso de cambio de filamento y 3MF 
   const letras = page.getByRole('radiogroup', { name: 'Color de las letras y dibujos' });
   await expect(letras.getByRole('radio', { name: 'Negro' })).toBeChecked();
   await page.getByRole('radiogroup', { name: 'Color de la base' }).getByRole('radio', { name: 'Amarillo' }).check();
+  // Paleta de 15 filamentos; el nombre del color elegido se ve escrito
+  await expect(letras.getByRole('radio')).toHaveCount(15);
+  await letras.getByRole('radio', { name: 'Morado' }).check();
+  await expect(page.getByTestId('filamento2-elegido')).toHaveText('Morado');
+  await expect(page.getByTestId('filamento-elegido')).toHaveText('Amarillo');
   await expect(page.getByTestId('dos-colores')).toContainText('a los 3 mm');
   await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
   await page.screenshot({ path: info.outputPath('dos-colores.png'), fullPage: true });
@@ -308,6 +313,7 @@ test('llavero a dos colores: elegir colores, aviso de cambio de filamento y 3MF 
   await page.getByTestId('mis-disenos').getByRole('link').first().click();
   await expect(page.getByRole('radio', { name: 'Dos colores' })).toBeChecked({ timeout: 20_000 });
   await expect(page.getByRole('radiogroup', { name: 'Color de la base' }).getByRole('radio', { name: 'Amarillo' })).toBeChecked();
+  await expect(page.getByRole('radiogroup', { name: 'Color de las letras y dibujos' }).getByRole('radio', { name: 'Morado' })).toBeChecked();
   expect(errores).toEqual([]);
 });
 
