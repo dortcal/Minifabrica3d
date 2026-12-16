@@ -17,7 +17,8 @@ import { Visor } from '../../visor/Visor';
 import { descargar, nombreSeguro } from '../descargar';
 import { Marca } from '../Marca';
 import { enlaceInicio } from '../ruta';
-import { Comprobar, FILAMENTOS } from './Comprobar';
+import { Comprobar } from './Comprobar';
+import { COLOR_POR_DEFECTO } from './filamentos';
 import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
 import { PiezasCompradas } from './PiezasCompradas';
@@ -67,7 +68,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const motor = useMemo(obtenerMotor, []);
   const id = useMemo(() => diseno?.id ?? nuevoId(), [diseno]);
   const [params, setParams] = useState<Params>(() => diseno?.parametros ?? normalizarParametros(plantilla, {}));
-  const [color, setColor] = useState<string>(() => diseno?.color ?? FILAMENTOS[0].hex);
+  const [color, setColor] = useState<string>(() => diseno?.color ?? COLOR_POR_DEFECTO);
   // Color de la decoración; null = un solo color.
   const [color2, setColor2] = useState<string | null>(() => diseno?.color2 ?? null);
   const [guardado, setGuardado] = useState<EstadoGuardado>(diseno ? 'guardado' : 'nuevo');

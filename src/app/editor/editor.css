@@ -158,7 +158,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .color { position: relative; cursor: pointer; }
 .color input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .color__muestra {
-  display: block; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgb(27 35 80 / .25);
+  display: block; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgb(27 35 80 / .55); /* 3:1 sobre el papel y el blanco (WCAG 1.4.11) */
   background-image: repeating-linear-gradient(180deg, transparent 0 4px, rgb(255 255 255 / .2) 4px 5px) !important;
 }
 .color input:checked + .color__muestra { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--tinta); }
@@ -171,6 +171,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .numero-colores__opcion input:focus-visible + span { outline: 4px solid var(--foco); outline-offset: 2px; }
 .paleta + .paleta { margin-top: 12px; }
 .paleta__titulo { margin: 0 0 6px; font-size: .9rem; font-weight: 700; }
+.paleta__elegido { font-weight: 800; color: var(--tinta); }
 .dos-colores { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-size: .9rem; }
 .dos-colores p { margin: 0; }
 .dos-colores p + p { margin-top: 6px; }
