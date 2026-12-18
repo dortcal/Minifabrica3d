@@ -126,6 +126,9 @@ export class Kit {
       case 'escudo': return this.perfilEscudo();
       case 'nube': return this.perfilNube();
       case 'camiseta': return this.perfilCamiseta();
+      case 'triangulo': return this.poligonoRegular(3).offset(4, 'Round', 2, SEG);
+      case 'ovalo': return this.circulo(50).scale([0.9, 0.6]);
+      case 'casa': return this.perfilCasa();
     }
   }
 
@@ -187,6 +190,13 @@ export class Kit {
     return this.poligono(contornoCamiseta())
       .offset(-1.2, 'Round', 2, SEG).offset(1.2, 'Round', 2, SEG)
       .offset(0.8, 'Round', 2, SEG).offset(-0.8, 'Round', 2, SEG);
+  }
+
+  /** Casa con tejado a dos aguas y aleros. Esquinas suavizadas (también las de debajo de los aleros). */
+  perfilCasa(): CrossSection {
+    return this.poligono([[-33, -45], [33, -45], [33, 4], [47, 4], [47, 8], [0, 46], [-47, 8], [-47, 4], [-33, 4]])
+      .offset(-2, 'Round', 2, SEG).offset(2, 'Round', 2, SEG)
+      .offset(1.5, 'Round', 2, SEG).offset(-1.5, 'Round', 2, SEG);
   }
 
   // ---------- Iconos decorativos (procedurales, sin licencias externas) ----------

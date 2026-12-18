@@ -133,6 +133,9 @@ export const OPCIONES_FORMA = [
   { valor: 'escudo', etiqueta: 'Escudo' },
   { valor: 'nube', etiqueta: 'Nube' },
   { valor: 'camiseta', etiqueta: 'Camiseta' },
+  { valor: 'triangulo', etiqueta: 'Triángulo' },
+  { valor: 'ovalo', etiqueta: 'Óvalo' },
+  { valor: 'casa', etiqueta: 'Casa' },
 ] as const;
 
 export const OPCIONES_ACABADO = [

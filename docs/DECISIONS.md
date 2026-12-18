@@ -226,3 +226,13 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 **Actualización (15/12/2026, a petición del autor):** el imán de serie pasa a ser el **disco de neodimio de 20 × 3 mm** (hueco Ø 20,6 × 3,2 mm) y el grosor de partida a **5 mm** (1,8 mm encima del hueco), en imán y camiseta. Motivos: de los más fáciles de encontrar en packs, sujeta de sobra unos papeles (≈ 3–4 kg de tirón, frente a ≈ 8 kg del 25 × 5, que cuesta despegar y pellizca más), pieza más fina y cabe en formas pequeñas (estrella y corazón desde unos 50 mm). La app lo compara con la moneda de 5 céntimos (21,25 mm). Se añaden los discos de 20 × 3 y 25 × 3 mm; el de 25 × 5 sigue disponible (al elegirlo, el grosor sube solo a 6,4 mm o más).
 
 **Actualización 2 (15/12/2026, a petición del autor):** de serie, **disco de neodimio de 10 × 3 mm** (hueco Ø 10,6 × 3,2 mm, grosor 5 mm, 1,8 mm sobre el hueco). Se añaden 5 × 2, 5 × 3, 8 × 2 y 8 × 3 mm (lista completa: 5 × 2 a 25 × 5). La app recomienda neodimio (selector «Imán de neodimio que vas a usar», consejo del paso, tarjeta y guía) y **avisa de que son peligrosos si se tragan**: dos imanes de neodimio tragados se atraen a través del intestino y pueden perforarlo; los imanes de 5 y 8 mm son del tamaño de una pastilla. El aviso pide que no se dejen sueltos y que los guarde un adulto. Sin comparación con moneda para 10 mm (ninguna se parece).
+
+## ADR-26. Tres formas nuevas: triángulo, óvalo y casa (18/12/2026)
+
+**Petición del autor:** añadir el triángulo y otras dos formas que faltaran.
+
+- **Triángulo** (equilátero con la punta arriba y esquinas redondeadas de 4 unidades): forma geométrica básica de Primaria. Guarda su proporción (1,14). El texto va en la franja ancha de abajo; la anilla «arriba» queda en la punta.
+- **Óvalo** (elipse): la forma clásica de placas de puerta, medallas y etiquetas. Como el rectángulo y la cápsula, admite cualquier proporción (con el mismo largo y alto sale un círculo).
+- **Casa** (tejado a dos aguas con aleros, esquinas suavizadas también bajo los aleros): pensada para el llavero de las llaves de casa y para imanes. Guarda su proporción (1,04); el texto va en la fachada.
+- Descartados por ahora: rombo y pentágono (geométricamente sencillos, pero dejan poco sitio para el texto) y gota (se confunde con el corazón invertido). Añadir una forma es tocar solo `formas.ts`, `kit.perfilForma`, `ZONA_UTIL`, `RADIO_CENTRO` y `OPCIONES_FORMA`; las pruebas recorren `FORMAS` y cubren las nuevas sin cambios.
+- `PROPORCION_NATURAL` y `RADIO_CENTRO` medidos sobre el perfil (triángulo: radio centrado 0,27 del lado menor, se usa 0,26; casa: 0,365, se usa 0,355). Con el imán de serie (10 × 3) el triángulo necesita al menos unos 28 mm de alto.

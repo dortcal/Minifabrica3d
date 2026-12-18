@@ -41,6 +41,7 @@ export const PARED_IMAN = 2;
 export const RADIO_CENTRO: Record<Forma, number> = {
   rectangulo: 0.49, capsula: 0.49, circulo: 0.49, corazon: 0.26, estrella: 0.25,
   hexagono: 0.49, escudo: 0.46, nube: 0.47, camiseta: 0.3,
+  triangulo: 0.26, ovalo: 0.49, casa: 0.355,
 };
 
 /** Lado menor necesario para que quepa el hueco del imán con su pared, en una forma (mm). */
