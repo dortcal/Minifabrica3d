@@ -72,7 +72,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     { clave: 'diametroAgujero', tipo: 'numero', etiqueta: 'Agujero de la anilla', unidad: 'mm', paso: 0.5, grupo: 'medidas' },
     { clave: 'posicionAnilla', tipo: 'opcion', etiqueta: 'Dónde va la anilla', opciones: [
       { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' },
-      { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'abajo', etiqueta: 'Abajo' }], grupo: 'medidas' },
+      { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'abajo', etiqueta: 'Abajo' }], grupo: 'medidas', recolocarVista: true },
     { clave: 'acabado', tipo: 'opcion', etiqueta: 'Letras', opciones: OPCIONES_ACABADO, grupo: 'acabado' },
     { clave: 'alturaRelieve', tipo: 'numero', etiqueta: 'Profundidad de las letras', unidad: 'mm', paso: 0.2, grupo: 'acabado' },
   ],

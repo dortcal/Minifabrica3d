@@ -123,6 +123,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     return () => clearTimeout(t);
   });
 
+  /** Pide al visor la vista inicial con la próxima malla (lo marca un campo con `recolocarVista`). */
+  const recolocar = useRef(false);
   useEffect(() => {
     setCalculando(true);
     const t = setTimeout(async () => {
@@ -131,7 +133,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         if (!r) return; // llegó una petición más reciente
         setResultado(r);
         setError(null);
-        visorRef.current?.setMalla(r.malla, false, r.partes);
+        visorRef.current?.setMalla(r.malla, recolocar.current, r.partes);
+        recolocar.current = false;
         setCalculando(false);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
@@ -143,6 +146,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
 
   const rangos = plantilla.rangos(params) as Record<string, Rango | undefined>;
   const cambiar = (clave: string, valor: unknown) => {
+    if (plantilla.campos.some((c) => c.clave === clave && c.recolocarVista) && params[clave] !== valor) recolocar.current = true;
     setParams((p) => aplicarCambio(plantilla, p, clave, valor, resultado?.efectivos));
     setGuardado('pendiente');
   };
