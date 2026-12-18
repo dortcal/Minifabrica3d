@@ -115,6 +115,25 @@ test('llavero completo: personalizar, comprobar proporciones y descargar', async
   expect(errores).toEqual([]);
 });
 
+test('llavero: la anilla se puede poner en los cuatro lados', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/llavero');
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
+  const anilla = page.getByRole('group', { name: 'Dónde va la anilla' });
+  await expect(anilla.getByRole('radio')).toHaveCount(4);
+  await expect(anilla.getByRole('radio', { name: 'Izquierda' })).toBeChecked();
+  // 60 × 22 mm de base: a los lados el llavero mide 68 de largo; arriba o abajo, 30 de alto.
+  for (const [lado, cota] of [['Derecha', '68 mm'], ['Abajo', '30 mm'], ['Arriba', '30 mm']] as const) {
+    await anilla.getByRole('radio', { name: lado }).check();
+    await esperarModelo(page);
+    await expect(medidas(page)).toContainText(cota);
+    await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+    await page.screenshot({ path: info.outputPath(`anilla-${lado.toLowerCase()}.png`) });
+  }
+  expect(errores).toEqual([]);
+});
+
 test('abrir una copia guardada, archivo erróneo y borrar en dos pasos', async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto('./');

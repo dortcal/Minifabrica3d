@@ -37,6 +37,8 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['placa-dibujo-libre-tornillos', 'placa', { fijacion: 'tornillos', icono: 'corazon', posicionIcono: 'libre', iconoX: 40, iconoY: -10, tamanoIcono: 14 }],
   ['llavero-triangulo-arriba', 'llavero', { forma: 'triangulo', ancho: 46, alto: 40, texto: 'Teo', posicionAnilla: 'arriba' }],
   ['llavero-casa-llaves', 'llavero', { forma: 'casa', ancho: 42, alto: 40, texto: 'CASA', fuente: 'clara', posicionAnilla: 'arriba' }],
+  ['llavero-anilla-derecha', 'llavero', { texto: 'PABLO', icono: 'estrella', posicionIcono: 'derecha', posicionAnilla: 'derecha' }],
+  ['llavero-ovalo-anilla-abajo', 'llavero', { forma: 'ovalo', ancho: 50, alto: 30, texto: 'Sara', posicionAnilla: 'abajo' }],
   ['iman-triangulo-grabado', 'iman', { forma: 'triangulo', ancho: 70, alto: 61, texto: 'A', alturaLetra: 18, acabado: 'grabado', alturaRelieve: 1 }],
   ['iman-casa-icono', 'iman', { forma: 'casa', ancho: 60, alto: 58, texto: 'HOGAR', icono: 'corazon', posicionIcono: 'arriba' }],
   ['placa-ovalo-colgar', 'placa', { forma: 'ovalo', ancho: 110, alto: 60, texto: 'AULA 5', fijacion: 'colgar' }],
