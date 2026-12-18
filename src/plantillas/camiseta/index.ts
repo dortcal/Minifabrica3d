@@ -48,9 +48,12 @@ const ANILLO_COLGAR = 2.5;
 /**
  * Altura de mayúscula mínima (mm) de los textos pequeños, según la letra: por debajo, más del 5 %
  * del trazo mide menos de 0,8 mm (regla A1). Medido con «FÚTBOL SALA · 2026 ÑANDÚ».
- * La deportiva (estrecha) necesita letras más altas que la redonda.
+ * La deportiva (estrecha) necesita letras más altas que la redonda; la cursiva (trazos de enlace
+ * finos) y la de videojuego (píxeles de un solo trazo) todavía más.
  */
-export const LETRA_MINIMA: Record<FuenteId, number> = { deportiva: 5.5, clara: 5, redonda: 4.5, divertida: 4.5 };
+export const LETRA_MINIMA: Record<FuenteId, number> = {
+  deportiva: 5.5, clara: 5, redonda: 4.5, divertida: 4.5, cursiva: 7, videojuego: 7.5,
+};
 const NUMERO_MINIMO = 8;
 
 export function profundidadHuecoCamiseta(p: ParamsCamiseta): number {

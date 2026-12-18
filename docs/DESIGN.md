@@ -35,7 +35,7 @@ El naranja solo marca la acción principal de cada pantalla. Los colores de fila
 - **Atkinson Hyperlegible** (400/700) para textos y ayudas. Está diseñada para que se lea bien, y eso pesa más que el estilo con lectores de 10 a 12 años.
 - Tamaño base de 18 px. El título de la portada lleva las líneas de capa dentro de las letras.
 
-Las tres letras que se pueden imprimir (Redonda = Fredoka, Divertida = Baloo 2, Clara = Atkinson) se muestran en su propia fuente en el selector.
+Las seis letras que se pueden imprimir (Redonda = Fredoka, Divertida = Baloo 2, Clara = Atkinson, Deportiva = Oswald, Cursiva = Pacifico, Videojuego = Pixelify Sans) se muestran en su propia fuente en el selector.
 
 ## Pantallas
 
