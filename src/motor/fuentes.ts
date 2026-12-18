@@ -3,7 +3,7 @@
 /** Catálogo de fuentes (todas SIL OFL 1.1, empaquetadas con la web; nunca se cargan de un CDN). */
 import opentype from 'opentype.js';
 
-export type FuenteId = 'redonda' | 'divertida' | 'clara' | 'deportiva';
+export type FuenteId = 'redonda' | 'divertida' | 'clara' | 'deportiva' | 'cursiva' | 'videojuego';
 
 export interface InfoFuente {
   id: FuenteId;
@@ -17,6 +17,10 @@ export const FUENTES: Record<FuenteId, InfoFuente> = {
   divertida: { id: 'divertida', nombre: 'Divertida', familia: 'Baloo 2 800', archivo: '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff' },
   clara: { id: 'clara', nombre: 'Clara', familia: 'Atkinson Hyperlegible 700', archivo: '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff' },
   deportiva: { id: 'deportiva', nombre: 'Deportiva', familia: 'Oswald 700', archivo: '@fontsource/oswald/files/oswald-latin-700-normal.woff' },
+  // Letra de mano enlazada: las letras de una palabra salen unidas en una sola pieza.
+  cursiva: { id: 'cursiva', nombre: 'Cursiva', familia: 'Pacifico 400', archivo: '@fontsource/pacifico/files/pacifico-latin-400-normal.woff' },
+  // Letra de píxeles, como en los videojuegos clásicos y en Scratch.
+  videojuego: { id: 'videojuego', nombre: 'Videojuego', familia: 'Pixelify Sans 700', archivo: '@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff' },
 };
 
 export type Fuente = opentype.Font;

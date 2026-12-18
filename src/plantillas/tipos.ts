@@ -119,6 +119,8 @@ export const OPCIONES_FUENTE = [
   { valor: 'divertida', etiqueta: 'Divertida' },
   { valor: 'clara', etiqueta: 'Clara' },
   { valor: 'deportiva', etiqueta: 'Deportiva' },
+  { valor: 'cursiva', etiqueta: 'Cursiva' },
+  { valor: 'videojuego', etiqueta: 'Videojuego' },
 ] as const;
 
 export const OPCIONES_ICONO = [
