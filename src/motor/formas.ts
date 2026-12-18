@@ -6,7 +6,8 @@
 export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta', 'triangulo', 'ovalo', 'casa'] as const;
 export type Forma = (typeof FORMAS)[number];
 
-export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon'] as const;
+/** «imagen» es la imagen propia del alumno (ver motor/imagen.ts); su miniatura es un cuadro con un paisaje. */
+export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon', 'imagen'] as const;
 export type Icono = (typeof ICONOS)[number];
 
 /**

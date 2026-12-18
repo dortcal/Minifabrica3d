@@ -3,11 +3,11 @@
 /** Placa con nombre: para puertas, mesas o mochilas. Admite borde decorativo y formas de fijación. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
-import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
+import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, ajustesImagen, campoImagen, RANGO_NIVEL_IMAGEN, VALORES_IMAGEN, type ConImagen, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
-export interface ParamsPlaca {
+export interface ParamsPlaca extends ConImagen {
   forma: Forma;
   ancho: number;
   alto: number;
@@ -53,7 +53,7 @@ export const placa: Plantilla<ParamsPlaca> = {
     forma: 'rectangulo', ancho: 120, alto: 40, grosor: 3.5,
     texto: 'AULA 5ºB', fuente: 'divertida', alturaLetra: 14,
     acabado: 'relieve', alturaRelieve: 1.2,
-    icono: 'estrella', posicionIcono: 'izquierda', iconoX: -45, iconoY: 0, tamanoIcono: 20,
+    icono: 'estrella', posicionIcono: 'izquierda', iconoX: -45, iconoY: 0, tamanoIcono: 20, ...VALORES_IMAGEN,
     borde: true, fijacion: 'colgar',
   },
   campos: [
@@ -62,6 +62,7 @@ export const placa: Plantilla<ParamsPlaca> = {
     { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
     { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
+    campoImagen<ParamsPlaca>(),
     { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
       { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, { valor: 'arriba', etiqueta: 'Arriba' }, OPCION_LIBRE],
       grupo: 'decoracion', visible: (p) => p.icono !== 'ninguno' },
@@ -85,6 +86,7 @@ export const placa: Plantilla<ParamsPlaca> = {
     alturaLetra: { min: 6, max: Math.max(6, Math.round(p.alto * 0.7)) },
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
     ...rangosDibujoLibre(p.ancho, p.alto, p.tamanoIcono),
+    nivelImagen: RANGO_NIVEL_IMAGEN,
   }),
   alCambiar: (clave, p, anterior, efectivos) => {
     const medidas = ajustarProporcion(clave, p, anterior, placa.valoresIniciales);
@@ -112,7 +114,7 @@ export const placa: Plantilla<ParamsPlaca> = {
     const opcionesCara: OpcionesCara = {
       zona, fuente: fuente(p.fuente), texto: p.texto,
       alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
-      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono },
+      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono }, imagen: ajustesImagen(p),
     };
     const cara = componerCara(kit, opcionesCara);
     const base = kit.formaBase(p.forma, p.ancho, p.alto);

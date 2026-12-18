@@ -10,6 +10,7 @@ import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
 import { a3MF, a3MFDosColores } from '../src/exportar/tresmf';
 import { entorno } from './entorno';
+import { CARA, HUELLA } from './imagenes-prueba';
 
 export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-relieve-lucia', 'llavero', { texto: 'LUCÍA' }],
@@ -40,6 +41,9 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['iman-triangulo-grabado', 'iman', { forma: 'triangulo', ancho: 70, alto: 61, texto: 'A', alturaLetra: 18, acabado: 'grabado', alturaRelieve: 1 }],
   ['iman-casa-icono', 'iman', { forma: 'casa', ancho: 60, alto: 58, texto: 'HOGAR', icono: 'corazon', posicionIcono: 'arriba' }],
   ['placa-ovalo-colgar', 'placa', { forma: 'ovalo', ancho: 110, alto: 60, texto: 'AULA 5', fijacion: 'colgar' }],
+  ['llavero-imagen-cara', 'llavero', { texto: 'SOL', icono: 'imagen', imagen: CARA, posicionIcono: 'izquierda' }],
+  ['iman-imagen-huella-grabado', 'iman', { forma: 'circulo', ancho: 50, alto: 50, texto: '', icono: 'imagen', imagen: HUELLA, acabado: 'grabado', alturaRelieve: 1 }],
+  ['placa-imagen-libre-alreves', 'placa', { icono: 'imagen', imagen: CARA, imagenAlReves: true, posicionIcono: 'izquierda' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 
@@ -49,6 +53,7 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['llavero-incrustado-boa8-2c', 'llavero', { texto: 'BOA 8', fuente: 'divertida', acabado: 'grabado', alturaRelieve: 1 }],
   ['iman-hola-2c', 'iman', { texto: '¡Hola!', icono: 'corazon' }],
   ['placa-aula-2c', 'placa', {}],
+  ['llavero-imagen-huella-2c', 'llavero', { texto: 'TOBY', icono: 'imagen', imagen: HUELLA, posicionIcono: 'derecha' }],
   ['camiseta-dozc-2c', 'camiseta', { nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026', ancho: 106, alto: 105 }],
   ['camiseta-grabada-2c', 'camiseta', { uso: 'colgar', acabado: 'grabado', alturaRelieve: 1, nombre: 'Ñandú', numero: '23', linea2: '' }],
 ];

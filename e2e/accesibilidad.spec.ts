@@ -175,3 +175,16 @@ test('la versión publicada tiene política de seguridad y no la incumple', asyn
   // Ninguna petición a servidores de fuera (privacidad del alumnado).
   expect(peticiones).toEqual([]);
 });
+
+test('editor: imagen propia subida', async ({ page }) => {
+  await page.goto('./#/crear/iman');
+  await esperarModelo(page);
+  await page.getByRole('button', { name: 'Dibujo', exact: true }).click();
+  await page.getByRole('radio', { name: 'Mi imagen' }).check();
+  await auditar(page);
+  await page.getByTestId('subir-imagen').setInputFiles(new URL('./imagenes/gato.png', import.meta.url).pathname);
+  await expect(page.getByTestId('previa-imagen')).toBeVisible();
+  await esperarModelo(page);
+  await page.getByText('¿Qué imagen sale mejor?').click();
+  await auditar(page);
+});

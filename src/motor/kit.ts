@@ -7,6 +7,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { aplanarTrazado, normalizarOrientacion, type ComandoTrazado } from './geometria2d';
 import { contornoCamiseta } from './camiseta';
+import { contornosImagenCodificada } from './imagen';
 import { seguir } from './memoria';
 import type { Fuente } from './fuentes';
 import type { Contorno, Vec2 } from './tipos';
@@ -227,8 +228,32 @@ export class Kit {
         }
         break;
       }
+      case 'imagen': {
+        // Solo para la tarjeta «Mi imagen»: un cuadro con montañas y sol.
+        const marco = this.rectanguloRedondeado(100, 80, 8).subtract(this.rectanguloRedondeado(84, 64, 3));
+        const montes = this.poligono([[-42, -32], [-14, 4], [2, -14], [18, 10], [42, -20], [42, -32]]);
+        p = this.CS.union([marco, montes, this.circulo(9, -20, 18)]);
+        break;
+      }
     }
     return this.encajar(p, tamano, tamano).perfil;
+  }
+
+  /**
+   * Imagen propia del alumno (texto de motor/imagen.ts) convertida en perfil que cabe en un
+   * cuadrado de `tamano` mm, sin deformarla. Limpia lo que la impresora no puede hacer: trazos
+   * de menos de 0,4 mm y motas sueltas de menos de 0,5 mm². Si no hay imagen válida, queda vacío.
+   */
+  imagen(codigo: string, nivel: number, invertir: boolean, tamano: number): CrossSection {
+    const contornos = contornosImagenCodificada(codigo, nivel, invertir);
+    if (!contornos || contornos.length === 0) return this.vacio();
+    // Los contornos ya vienen orientados (exterior antihorario, huecos horarios).
+    const bruto = seguir(new this.CS(contornos)).simplify(0.05);
+    if (bruto.isEmpty()) return this.vacio();
+    const { perfil } = this.encajar(bruto, tamano, tamano);
+    const limpio = perfil.offset(-0.2, 'Round', 2, 16).offset(0.2, 'Round', 2, 16);
+    const trozos = limpio.decompose().filter((t) => t.area() >= 0.5);
+    return trozos.length ? this.centrar(this.CS.union(trozos)) : this.vacio();
   }
 
   // ---------- Texto ----------

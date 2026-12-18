@@ -5,6 +5,8 @@ import type { CrossSection } from 'manifold-3d';
 import type { Forma, Icono, Kit } from '../motor/kit';
 import type { Fuente } from '../motor/fuentes';
 import type { Aviso, PlanoPieza } from '../motor/tipos';
+import type { Campo } from './tipos';
+import { decodificarImagen, fraccionDibujo } from '../motor/imagen';
 
 /** Zona útil para texto dentro de cada forma (fracción de ancho, fracción de alto, desplazamiento vertical). */
 const ZONA_UTIL: Record<Forma, [number, number, number]> = {
@@ -70,6 +72,44 @@ export interface OpcionesCara {
   posicionIcono: PosicionIcono;
   /** Obligatorio cuando `posicionIcono` es «libre». */
   libre?: DibujoLibre;
+  /** Imagen propia del alumno (cuando `icono` es «imagen»). */
+  imagen?: AjustesImagen;
+}
+
+/** Imagen propia: texto de la rejilla (motor/imagen.ts), «Cuánto dibujo» (5–95) y si va al revés. */
+export interface AjustesImagen { codigo: string; nivel: number; invertir: boolean }
+
+/** La imagen se puede leer y deja algo que fabricar. */
+function imagenUtil(im?: AjustesImagen): boolean {
+  if (!im) return false;
+  const r = decodificarImagen(im.codigo);
+  return r !== null && fraccionDibujo(r, im.nivel, im.invertir) > 0;
+}
+
+/** Explica al alumno qué pasa con su imagen (falta, no se puede leer, no deja nada o lo llena todo). */
+export function avisosImagen(im?: AjustesImagen): Aviso[] {
+  if (!im || im.codigo === '') {
+    return [{ codigo: 'IMG_FALTA', gravedad: 'info', mensaje: 'Sube una imagen para ponerla en tu pieza.' }];
+  }
+  const r = decodificarImagen(im.codigo);
+  if (!r) return [{ codigo: 'IMG_ROTA', gravedad: 'aviso', mensaje: 'No hemos podido leer tu imagen. Vuelve a subirla.' }];
+  const f = fraccionDibujo(r, im.nivel, im.invertir);
+  if (f === 0) {
+    return [{ codigo: 'IMG_VACIA', gravedad: 'aviso',
+      mensaje: 'Con este ajuste no queda nada de tu imagen. Mueve «Cuánto dibujo» hacia «Mucho».' }];
+  }
+  if (f > 0.97) {
+    return [{ codigo: 'IMG_LLENA', gravedad: 'aviso',
+      mensaje: 'Tu imagen se ha convertido en un cuadrado lleno. Prueba «Al revés» o mueve «Cuánto dibujo» hacia «Poco».' }];
+  }
+  return [];
+}
+
+/** Perfil del dibujo elegido (un icono del catálogo o la imagen del alumno) en un cuadrado de `tamano` mm. */
+function perfilDibujo(kit: Kit, o: OpcionesCara, tamano: number): CrossSection {
+  if (o.icono !== 'imagen') return kit.icono(o.icono, tamano);
+  const im = o.imagen;
+  return im ? kit.imagen(im.codigo, im.nivel, im.invertir, tamano) : kit.vacio();
 }
 
 export interface Cara {
@@ -86,7 +126,9 @@ export interface Cara {
 /** Coloca texto e icono dentro de la zona. Si el texto no cabe, lo reduce y lo comunica. */
 export function componerCara(kit: Kit, o: OpcionesCara): Cara {
   const avisos: Aviso[] = [];
-  const hayIcono = o.icono !== 'ninguno';
+  if (o.icono === 'imagen') avisos.push(...avisosImagen(o.imagen));
+  // Sin imagen válida no se reserva sitio para el dibujo: el texto ocupa toda la zona.
+  const hayIcono = o.icono !== 'ninguno' && (o.icono !== 'imagen' || imagenUtil(o.imagen));
   const hayTexto = o.texto.trim().length > 0;
   const { zona } = o;
 
@@ -97,11 +139,11 @@ export function componerCara(kit: Kit, o: OpcionesCara): Cara {
     if (o.posicionIcono === 'libre') {
       // Colocado a mano: el texto conserva toda la zona y el dibujo va donde diga el alumno.
       const l = o.libre ?? posicionAutomatica(zona, 'izquierda', hayTexto);
-      icono = kit.icono(o.icono, l.tamano).translate([l.x, l.y]);
+      icono = perfilDibujo(kit, o, l.tamano).translate([l.x, l.y]);
       colocado = l;
     } else {
       const a = posicionAutomatica(zona, o.posicionIcono, hayTexto);
-      icono = kit.icono(o.icono, a.tamano).translate([a.x, a.y]);
+      icono = perfilDibujo(kit, o, a.tamano).translate([a.x, a.y]);
       colocado = a;
       if (hayTexto && o.posicionIcono === 'arriba') {
         cajaTexto = { ...zona, alto: zona.alto - a.tamano - HUECO, cy: zona.cy - (a.tamano + HUECO) / 2 };
@@ -244,7 +286,7 @@ function sugerirInicioLibre(kit: Kit, o: OpcionesCara, cara: Cara, dentro: Cross
       ? [zona.cx, zona.cy + h / 2 + HUECO + t / 2]
       : [zona.cx + (o.posicionIcono === 'derecha' ? 1 : -1) * (w / 2 + HUECO + t / 2), zona.cy];
     const xr = Math.round(x * 2) / 2, yr = Math.round(y * 2) / 2;
-    const icono = kit.icono(o.icono, t).translate([xr, yr]);
+    const icono = perfilDibujo(kit, o, t).translate([xr, yr]);
     const fuera = icono.subtract(dentro);
     if (fuera.isEmpty() || fuera.area() < 0.005 * icono.area()) return { inicioX: xr, inicioY: yr, inicioTamano: t };
     if (lado === TAMANO_DIBUJO_MIN) break;
@@ -298,3 +340,26 @@ export function terminarCara(kit: Kit, cara: Cara, opciones: OpcionesCara, o: Op
     detalles: [{ nombre: 'texto', perfil: cara.texto }, { nombre: 'dibujo', perfil: icono }],
   };
 }
+
+// ---------- Imagen propia ----------
+
+/** Parámetros de la imagen propia comunes a llavero, imán y placa. */
+export interface ConImagen {
+  /** Rejilla de la imagen en texto (motor/imagen.ts); vacío = sin imagen. */
+  imagen: string;
+  /** «Cuánto dibujo»: 5 (poco) a 95 (mucho). */
+  nivelImagen: number;
+  /** «Al revés»: lo que era fondo pasa a ser dibujo. */
+  imagenAlReves: boolean;
+}
+
+export const VALORES_IMAGEN: ConImagen = { imagen: '', nivelImagen: 50, imagenAlReves: false };
+
+export const RANGO_NIVEL_IMAGEN = { min: 5, max: 95 };
+
+export function campoImagen<P extends ConImagen & { icono: string }>(): Campo<P> {
+  return { clave: 'imagen', claveNivel: 'nivelImagen', claveInvertir: 'imagenAlReves', tipo: 'imagen', etiqueta: 'Tu imagen',
+    grupo: 'decoracion', visible: (p) => p.icono === 'imagen' } as Campo<P>;
+}
+
+export const ajustesImagen = (p: ConImagen): AjustesImagen => ({ codigo: p.imagen, nivel: p.nivelImagen, invertir: p.imagenAlReves });

@@ -29,6 +29,10 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | DIB_RECORTADO | Dibujo colocado a mano que se sale del borde | > 1 % de su área fuera de la base (base − 1 mm; con marco, dentro del marco) | Se recorta: nunca queda decoración en el aire |
 | DIB_FUERA | Dibujo colocado a mano casi entero fuera | queda < 2 % de su área | Se quita; el aviso pide moverlo hacia dentro |
 | DIB_AGUJERO | Dibujo encima de un agujero (anilla, cordón, tornillos) | toca el agujero + 2 mm de material alrededor (anilla: anillo + 0,5 mm) | Se recorta ese trozo: el agujero sigue siendo pasante |
+| IMG_FALTA | Se eligió «Mi imagen» y aún no hay imagen | — | Informativo: se fabrica sin dibujo |
+| IMG_ROTA | La imagen guardada no se puede leer | — | Se fabrica sin dibujo; pide volver a subirla |
+| IMG_VACIA / IMG_LLENA | Con el ajuste «Cuánto dibujo» no queda nada, o todo es dibujo (> 97 %) | — | Pide mover el deslizador o usar «Al revés» |
+| IMG (limpieza) | Trazos de la imagen de menos de 0,4 mm y motas de menos de 0,5 mm² | — | Se quitan solos; lo demás lo vigila A1 |
 | DIB_TAPA_TEXTO | Dibujo encima de las letras | > 3 % del dibujo dentro del texto ensanchado 0,6 mm | Solo aviso (el alumno decide); el tablero lo marca en color |
 
 ## 3. Reglas de construcción (las garantiza el motor)

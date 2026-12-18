@@ -4,7 +4,7 @@
 import type { Forma, Icono } from '../../motor/kit';
 import { PROPORCION_NATURAL } from '../../motor/formas';
 import type { FuenteId } from '../../motor/fuentes';
-import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
+import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, ajustesImagen, campoImagen, RANGO_NIVEL_IMAGEN, VALORES_IMAGEN, type ConImagen, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
@@ -54,7 +54,7 @@ export const HOLGURA_PROFUNDIDAD = 0.2;
 /** Material mínimo que queda por encima del hueco del imán (mm). */
 export const SUELO_MINIMO = 1.2;
 
-export interface ParamsIman {
+export interface ParamsIman extends ConImagen {
   forma: Forma;
   ancho: number;
   alto: number;
@@ -94,7 +94,7 @@ export const iman: Plantilla<ParamsIman> = {
     forma: 'circulo', ancho: 50, alto: 50, grosor: GROSOR_IMAN,
     texto: '¡Hola!', fuente: 'redonda', alturaLetra: 10,
     acabado: 'relieve', alturaRelieve: 1.2,
-    icono: 'ninguno', posicionIcono: 'arriba', iconoX: 0, iconoY: 10, tamanoIcono: 14,
+    icono: 'ninguno', posicionIcono: 'arriba', iconoX: 0, iconoY: 10, tamanoIcono: 14, ...VALORES_IMAGEN,
     iman: IMAN_POR_DEFECTO, holgura: HOLGURA_IMAN,
   },
   campos: [
@@ -103,6 +103,7 @@ export const iman: Plantilla<ParamsIman> = {
     { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
     { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
+    campoImagen<ParamsIman>(),
     { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
       { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, OPCION_LIBRE],
       grupo: 'decoracion', visible: (p) => p.icono !== 'ninguno' },
@@ -133,6 +134,7 @@ export const iman: Plantilla<ParamsIman> = {
       alturaRelieve: { min: 0.6, max: 3 },
       holgura: { min: 0.1, max: 0.6 },
       ...rangosDibujoLibre(p.ancho, p.alto, p.tamanoIcono),
+    nivelImagen: RANGO_NIVEL_IMAGEN,
     };
   },
   alCambiar: (clave, p, anterior, efectivos) => {
@@ -156,7 +158,7 @@ export const iman: Plantilla<ParamsIman> = {
     const opcionesCara: OpcionesCara = {
       zona: zonaIman(p), fuente: fuente(p.fuente), texto: p.texto,
       alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
-      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono },
+      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono }, imagen: ajustesImagen(p),
     };
     const cara = componerCara(kit, opcionesCara);
     const t = terminarCara(kit, cara, opcionesCara, { permitida: contorno.offset(-1, 'Round'), silueta: contorno });
