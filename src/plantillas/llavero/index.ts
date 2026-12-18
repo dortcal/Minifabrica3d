@@ -24,8 +24,16 @@ export interface ParamsLlavero extends ConImagen {
   iconoY: number;
   tamanoIcono: number;
   diametroAgujero: number;
-  posicionAnilla: 'izquierda' | 'arriba';
+  posicionAnilla: LadoAnilla;
 }
+
+/** Lado de la base en el que sale la lengüeta con el agujero de la anilla. */
+export type LadoAnilla = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
+
+/** Dirección (x, y) hacia la que sale la anilla en cada lado. */
+const DIRECCION_ANILLA: Record<LadoAnilla, readonly [number, number]> = {
+  izquierda: [-1, 0], derecha: [1, 0], arriba: [0, 1], abajo: [0, -1],
+};
 
 /** Material mínimo alrededor del agujero de la anilla (mm). */
 export const ANILLO_MINIMO = 2.5;
@@ -64,7 +72,8 @@ export const llavero: Plantilla<ParamsLlavero> = {
     { clave: 'grosor', tipo: 'numero', etiqueta: 'Grosor', unidad: 'mm', paso: 0.2, grupo: 'medidas' },
     { clave: 'diametroAgujero', tipo: 'numero', etiqueta: 'Agujero de la anilla', unidad: 'mm', paso: 0.5, grupo: 'medidas' },
     { clave: 'posicionAnilla', tipo: 'opcion', etiqueta: 'Dónde va la anilla', opciones: [
-      { valor: 'izquierda', etiqueta: 'A un lado' }, { valor: 'arriba', etiqueta: 'Arriba' }], grupo: 'medidas' },
+      { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' },
+      { valor: 'arriba', etiqueta: 'Arriba' }, { valor: 'abajo', etiqueta: 'Abajo' }], grupo: 'medidas', recolocarVista: true },
     { clave: 'acabado', tipo: 'opcion', etiqueta: 'Letras', opciones: OPCIONES_ACABADO, grupo: 'acabado' },
     { clave: 'alturaRelieve', tipo: 'numero', etiqueta: 'Profundidad de las letras', unidad: 'mm', paso: 0.2, grupo: 'acabado' },
   ],
@@ -90,12 +99,14 @@ export const llavero: Plantilla<ParamsLlavero> = {
     // así queda siempre unida sea cual sea la forma.
     const radioAgujero = p.diametroAgujero / 2;
     const radioLengueta = radioAgujero + ANILLO_MINIMO;
-    const enLado = p.posicionAnilla === 'izquierda';
-    const distancia = (enLado ? p.ancho : p.alto) / 2 + radioAgujero + 0.5;
-    const [hx, hy] = enLado ? [-distancia, 0] : [0, distancia];
-    const puente = enLado
-      ? kit.CS.square([distancia, 2 * radioLengueta], false).translate([-distancia, -radioLengueta])
-      : kit.CS.square([2 * radioLengueta, distancia], false).translate([-radioLengueta, 0]);
+    const [dx, dy] = DIRECCION_ANILLA[p.posicionAnilla] ?? DIRECCION_ANILLA.izquierda;
+    const horizontal = dx !== 0;
+    const distancia = (horizontal ? p.ancho : p.alto) / 2 + radioAgujero + 0.5;
+    const [hx, hy] = [dx * distancia, dy * distancia];
+    // El puente va del centro de la base al centro del agujero (rectángulo de ancho 2·radioLengueta).
+    const puente = horizontal
+      ? kit.CS.square([distancia, 2 * radioLengueta], false).translate([dx < 0 ? -distancia : 0, -radioLengueta])
+      : kit.CS.square([2 * radioLengueta, distancia], false).translate([-radioLengueta, dy < 0 ? -distancia : 0]);
     contorno = kit.CS.union([contorno, puente, kit.circulo(radioLengueta, hx, hy)]);
 
     let solido = kit.extruir(contorno, p.grosor);

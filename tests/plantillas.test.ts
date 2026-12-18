@@ -47,12 +47,33 @@ describe('llavero', () => {
     expect(g.informe.imprimible).toBe(true);
   });
 
-  it.each(FORMAS)('forma %s: imprimible, una pieza, anilla a un lado y arriba', (forma) => {
-    for (const posicionAnilla of ['izquierda', 'arriba'] as const) {
+  it.each(FORMAS)('forma %s: imprimible, una pieza, anilla en los cuatro lados', (forma) => {
+    for (const posicionAnilla of ['izquierda', 'derecha', 'arriba', 'abajo'] as const) {
       const r = procesar(wasm, llavero, { forma, posicionAnilla, texto: 'Ana', icono: 'estrella' });
       expect(bloqueos(r), `${forma}/${posicionAnilla}`).toEqual([]);
       expect(r.informe.piezas).toBe(1);
     }
+  });
+
+  it('la anilla sale por el lado elegido (rectángulo 60 × 22)', () => {
+    const caja = (posicionAnilla: 'izquierda' | 'derecha' | 'arriba' | 'abajo') => {
+      const pos = procesar(wasm, llavero, { posicionAnilla, texto: '' }).malla.posiciones;
+      const c = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      for (let i = 0; i < pos.length; i += 3) {
+        c.minX = Math.min(c.minX, pos[i]); c.maxX = Math.max(c.maxX, pos[i]);
+        c.minY = Math.min(c.minY, pos[i + 1]); c.maxY = Math.max(c.maxY, pos[i + 1]);
+      }
+      return c;
+    };
+    // Base de ±30 × ±11 mm; la lengüeta (agujero 5 mm + 2,5 mm de anillo) sobresale unos 8 mm.
+    const izq = caja('izquierda'), der = caja('derecha'), arr = caja('arriba'), aba = caja('abajo');
+    expect(izq.minX).toBeLessThan(-35); expect(izq.maxX).toBeCloseTo(30, 1);
+    expect(der.maxX).toBeGreaterThan(35); expect(der.minX).toBeCloseTo(-30, 1);
+    expect(arr.maxY).toBeGreaterThan(16); expect(arr.minY).toBeCloseTo(-11, 1);
+    expect(aba.minY).toBeLessThan(-16); expect(aba.maxY).toBeCloseTo(11, 1);
+    // Simetría: derecha es el reflejo de izquierda, abajo el de arriba.
+    expect(der.maxX).toBeCloseTo(-izq.minX, 2);
+    expect(aba.minY).toBeCloseTo(-arr.maxY, 2);
   });
 
   it.each(ICONOS)('icono %s en todas las posiciones', (icono) => {

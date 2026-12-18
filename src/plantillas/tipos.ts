@@ -15,6 +15,11 @@ interface CampoBase<P> {
   grupo: GrupoId;
   /** Si se indica, el control solo aparece cuando devuelve true (p. ej. tamaño del dibujo libre). */
   visible?: (p: P) => boolean;
+  /**
+   * Si es true, al cambiar este valor el visor vuelve a la vista inicial: el cambio desplaza la
+   * pieza (p. ej. la anilla pasa de un lado a otro) y con la cámara anterior quedaría cortada.
+   */
+  recolocarVista?: boolean;
 }
 
 export type Campo<P> =
