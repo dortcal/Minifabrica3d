@@ -35,6 +35,11 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-forma-camiseta', 'llavero', { forma: 'camiseta', ancho: 45, alto: 45, texto: '7', posicionAnilla: 'arriba' }],
   ['iman-forma-camiseta', 'iman', { forma: 'camiseta', ancho: 60, alto: 59, texto: 'ANA' }],
   ['placa-dibujo-libre-tornillos', 'placa', { fijacion: 'tornillos', icono: 'corazon', posicionIcono: 'libre', iconoX: 40, iconoY: -10, tamanoIcono: 14 }],
+  ['llavero-triangulo-arriba', 'llavero', { forma: 'triangulo', ancho: 46, alto: 40, texto: 'Teo', posicionAnilla: 'arriba' }],
+  ['llavero-casa-llaves', 'llavero', { forma: 'casa', ancho: 42, alto: 40, texto: 'CASA', fuente: 'clara', posicionAnilla: 'arriba' }],
+  ['iman-triangulo-grabado', 'iman', { forma: 'triangulo', ancho: 70, alto: 61, texto: 'A', alturaLetra: 18, acabado: 'grabado', alturaRelieve: 1 }],
+  ['iman-casa-icono', 'iman', { forma: 'casa', ancho: 60, alto: 58, texto: 'HOGAR', icono: 'corazon', posicionIcono: 'arriba' }],
+  ['placa-ovalo-colgar', 'placa', { forma: 'ovalo', ancho: 110, alto: 60, texto: 'AULA 5', fijacion: 'colgar' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 

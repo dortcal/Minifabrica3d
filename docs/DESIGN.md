@@ -60,7 +60,7 @@ debajo los pasos, los controles y «Comprobar».
 - Los pasos salen de los `grupo` de los campos de cada plantilla: si una plantilla añade un grupo, aparece un paso nuevo sin tocar el editor.
 - Las formas y los dibujos se eligen con tarjetas que muestran el contorno real que calcula el motor (`src/motor/miniaturas.ts`).
 - Las medidas se cambian con deslizadores y botones − y + de 48 px (pensados para usar con el dedo).
-- Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo) guardan su proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
+- Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo y casa) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
 - El consejo del paso «Tamaño» compara la pieza con objetos conocidos (una moneda, una goma de borrar, una tarjeta).
 - Al descargar aparece «¿Y ahora?», con los tres pasos en el laminador. La guía completa se hará en la tarea 8.
 

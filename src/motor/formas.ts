@@ -3,7 +3,7 @@
 /**
  * Catálogo de formas e iconos (datos puros, sin WASM): lo usan el motor y también la interfaz.
  */
-export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta'] as const;
+export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta', 'triangulo', 'ovalo', 'casa'] as const;
 export type Forma = (typeof FORMAS)[number];
 
 export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon'] as const;
@@ -23,4 +23,7 @@ export const PROPORCION_NATURAL: Record<Forma, number | null> = {
   escudo: 0.912,
   nube: 1.569,
   camiseta: 1.01,
+  triangulo: 1.14,
+  ovalo: null,
+  casa: 1.04,
 };
