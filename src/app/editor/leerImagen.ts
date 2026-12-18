@@ -25,7 +25,7 @@ function cargar(url: string): Promise<HTMLImageElement> {
   return new Promise((ok, ko) => {
     const img = new Image();
     img.onload = () => ok(img);
-    img.onerror = () => ko(new ErrorImagen('No podemos abrir esta imagen. Guárdala como PNG o JPG y vuelve a probar.'));
+    img.onerror = () => ko(new ErrorImagen('No podemos abrir esta imagen. Guárdala como SVG o PNG y vuelve a probar.'));
     img.src = url;
   });
 }
@@ -42,7 +42,7 @@ async function proporcionSvg(archivo: File): Promise<number | null> {
 /** Convierte un archivo de imagen en rejilla de tinta y propone un nivel de «Cuánto dibujo». */
 export async function leerImagen(archivo: File): Promise<ImagenLeida> {
   if (!archivo.type.startsWith('image/') && !EXTENSIONES.test(archivo.name)) {
-    throw new ErrorImagen('Este archivo no es una imagen. Elige un PNG, JPG, WebP o SVG.');
+    throw new ErrorImagen('Este archivo no es una imagen. Elige un SVG (el mejor), PNG o JPG.');
   }
   if (archivo.size > PESO_MAXIMO) throw new ErrorImagen('Esta imagen pesa demasiado. Prueba con una más pequeña.');
   const esSvg = archivo.type === 'image/svg+xml' || /\.svg$/i.test(archivo.name);
