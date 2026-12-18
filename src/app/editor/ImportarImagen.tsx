@@ -103,6 +103,7 @@ export function ImportarImagen({ codigo, nivel, invertir, rangoNivel, onImagen, 
           {leyendo ? 'Leyendo la imagen…' : hay ? 'Cambiar la imagen' : 'Elegir una imagen'}
         </label>
         {!hay && <p className="control__ayuda">O arrástrala aquí. También puedes copiar una imagen y pegarla con Ctrl + V.</p>}
+        <p className="imagen-propia__consejo" data-testid="consejo-svg"><b>Consejo:</b> elige una imagen <b>SVG</b>. Es la que mejor sale.</p>
       </div>
       {error && <p className="aviso aviso--aviso" role="alert">{error}</p>}
 
@@ -129,8 +130,9 @@ export function ImportarImagen({ codigo, nivel, invertir, rangoNivel, onImagen, 
       <details className="imagen-propia__ayuda">
         <summary>¿Qué imagen sale mejor?</summary>
         <ul>
-          <li><b>La mejor:</b> un dibujo oscuro sobre fondo blanco, o un <b>PNG con fondo transparente</b>.</li>
-          <li>También sirven <b>SVG</b>, <b>JPG</b>, WebP y GIF.</li>
+          <li><b>La mejor: SVG.</b> Es un dibujo hecho con líneas, no con puntitos, así que sus bordes salen limpios. Al buscar, escribe «svg» (por ejemplo, «gato svg»).</li>
+          <li>Si no hay SVG, usa un <b>PNG con fondo transparente</b> o un dibujo oscuro sobre fondo blanco.</li>
+          <li>También sirven JPG, WebP y GIF, pero sus bordes salen peor.</li>
           <li>Busca siluetas e iconos sencillos, con trazos gruesos. Las fotos salen como manchas.</li>
           <li>Usa dibujos tuyos o imágenes que se puedan compartir (por ejemplo, con licencia libre).</li>
           <li>Tu imagen no se envía a ningún sitio: se queda en este ordenador.</li>

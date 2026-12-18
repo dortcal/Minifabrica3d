@@ -28,9 +28,11 @@ test('llavero con imagen propia: PNG transparente, SVG y JPG, ajustes y descarga
   await esperarModelo(page);
   // Antes de subir nada: botón grande, ayuda de formatos y aviso tranquilo (se puede descargar igual).
   await expect(page.getByText('Elegir una imagen')).toBeVisible();
+  await expect(page.getByTestId('consejo-svg')).toContainText('SVG');
   await expect(page.getByText('Sube una imagen para ponerla en tu pieza.').first()).toBeVisible();
   await page.getByText('¿Qué imagen sale mejor?').click();
   await expect(page.getByText(/PNG con fondo transparente/)).toBeVisible();
+  await expect(page.getByText(/La mejor: SVG/)).toBeVisible();
   await page.screenshot({ path: info.outputPath('imagen-sin-subir.png') });
 
   // PNG con fondo transparente
