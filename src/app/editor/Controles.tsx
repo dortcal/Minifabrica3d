@@ -126,6 +126,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
         </label>
       );
     case 'colocar':
+    case 'imagen':
       return null; // Lo dibuja el editor con <Colocador>, que necesita la vista de la pieza.
   }
 }

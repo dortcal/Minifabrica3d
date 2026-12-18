@@ -7,6 +7,7 @@
 import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
 import type { Aviso, Pieza } from '../motor/tipos';
+import { decodificarImagen } from '../motor/imagen';
 
 interface CampoBase<P> {
   clave: keyof P & string;
@@ -25,7 +26,12 @@ export type Campo<P> =
    * Tablero para colocar a mano la capa móvil del plano (`Pieza.plano.movil`): `clave` es la x
    * y `claveY` la y del centro (mm). Al moverla se fija antes `activar` (p. ej. «Donde yo quiera»).
    */
-  | (CampoBase<P> & { tipo: 'colocar'; claveY: keyof P & string; activar?: { clave: keyof P & string; valor: string } });
+  | (CampoBase<P> & { tipo: 'colocar'; claveY: keyof P & string; activar?: { clave: keyof P & string; valor: string } })
+  /**
+   * Imagen propia del alumno: `clave` guarda la rejilla en texto (motor/imagen.ts), `claveNivel`
+   * el deslizador «Cuánto dibujo» y `claveInvertir` el interruptor «Al revés».
+   */
+  | (CampoBase<P> & { tipo: 'imagen'; claveNivel: keyof P & string; claveInvertir: keyof P & string });
 
 export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso';
 
@@ -94,6 +100,8 @@ export function normalizarParametros<P extends object>(pl: Plantilla<P>, entrada
   for (const campo of pl.campos) {
     if (campo.tipo === 'opcion' && !campo.opciones.some((o) => o.valor === p[campo.clave])) p[campo.clave] = ini[campo.clave];
     if (campo.tipo === 'texto') p[campo.clave] = String(p[campo.clave]).slice(0, campo.maxLongitud);
+    // Una imagen que no se puede leer (archivo manipulado o estropeado) se descarta entera.
+    if (campo.tipo === 'imagen' && p[campo.clave] !== '' && !decodificarImagen(String(p[campo.clave]))) p[campo.clave] = '';
   }
   // Los rangos pueden depender de otros valores: se aplican dos veces para estabilizar.
   for (let i = 0; i < 2; i++) {
@@ -121,6 +129,7 @@ export const OPCIONES_ICONO = [
   { valor: 'luna', etiqueta: 'Luna' },
   { valor: 'flor', etiqueta: 'Flor' },
   { valor: 'balon', etiqueta: 'Balón' },
+  { valor: 'imagen', etiqueta: 'Mi imagen' },
 ] as const;
 
 export const OPCIONES_FORMA = [

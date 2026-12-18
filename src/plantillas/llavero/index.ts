@@ -3,11 +3,11 @@
 /** Plantilla piloto: llavero personalizado con anilla. */
 import type { Forma, Icono } from '../../motor/kit';
 import type { FuenteId } from '../../motor/fuentes';
-import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, type OpcionesCara, type PosicionIcono } from '../comun';
+import { ajustarDibujo, componerCara, OPCION_LIBRE, rangosDibujoLibre, terminarCara, zonaUtil, ajustesImagen, campoImagen, RANGO_NIVEL_IMAGEN, VALORES_IMAGEN, type ConImagen, type OpcionesCara, type PosicionIcono } from '../comun';
 import { ajustarProporcion } from '../proporciones';
 import { OPCIONES_ACABADO, OPCIONES_FORMA, OPCIONES_FUENTE, OPCIONES_ICONO, type Plantilla } from '../tipos';
 
-export interface ParamsLlavero {
+export interface ParamsLlavero extends ConImagen {
   forma: Forma;
   ancho: number;
   alto: number;
@@ -42,7 +42,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     forma: 'rectangulo', ancho: 60, alto: 22, grosor: 3,
     texto: 'LUCÍA', fuente: 'redonda', alturaLetra: 10,
     acabado: 'relieve', alturaRelieve: 1.2,
-    icono: 'ninguno', posicionIcono: 'izquierda', iconoX: -20, iconoY: 0, tamanoIcono: 10,
+    icono: 'ninguno', posicionIcono: 'izquierda', iconoX: -20, iconoY: 0, tamanoIcono: 10, ...VALORES_IMAGEN,
     diametroAgujero: 5, posicionAnilla: 'izquierda',
   },
   campos: [
@@ -51,6 +51,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },
     { clave: 'icono', tipo: 'opcion', etiqueta: 'Dibujo', opciones: OPCIONES_ICONO, grupo: 'decoracion' },
+    campoImagen<ParamsLlavero>(),
     { clave: 'posicionIcono', tipo: 'opcion', etiqueta: 'Dónde va el dibujo', opciones: [
       { valor: 'izquierda', etiqueta: 'Izquierda' }, { valor: 'derecha', etiqueta: 'Derecha' }, { valor: 'arriba', etiqueta: 'Arriba' }, OPCION_LIBRE],
       grupo: 'decoracion', visible: (p) => p.icono !== 'ninguno' },
@@ -75,6 +76,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     alturaRelieve: { min: 0.6, max: p.acabado === 'grabado' ? Math.max(0.6, p.grosor - 1.2) : 3 },
     diametroAgujero: { min: 3, max: 8 },
     ...rangosDibujoLibre(p.ancho, p.alto, p.tamanoIcono),
+    nivelImagen: RANGO_NIVEL_IMAGEN,
   }),
   alCambiar: (clave, p, anterior, efectivos) => {
     const medidas = ajustarProporcion(clave, p, anterior, llavero.valoresIniciales);
@@ -102,7 +104,7 @@ export const llavero: Plantilla<ParamsLlavero> = {
     const opcionesCara: OpcionesCara = {
       zona: zonaLlavero(p), fuente: fuente(p.fuente), texto: p.texto,
       alturaLetra: p.alturaLetra, icono: p.icono, posicionIcono: p.posicionIcono,
-      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono },
+      libre: { x: p.iconoX, y: p.iconoY, tamano: p.tamanoIcono }, imagen: ajustesImagen(p),
     };
     const cara = componerCara(kit, opcionesCara);
     // La decoración nunca puede salirse de la base (quedaría en el aire) ni pisar la anilla.

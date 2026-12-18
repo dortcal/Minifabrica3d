@@ -21,6 +21,7 @@ import { Comprobar } from './Comprobar';
 import { COLOR_POR_DEFECTO } from './filamentos';
 import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
+import { ImportarImagen } from './ImportarImagen';
 import { PiezasCompradas } from './PiezasCompradas';
 import { comparaTamano, CONSEJO, NOMBRE_PASO } from './textos';
 
@@ -231,7 +232,12 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         </nav>
 
         <div className="panel__controles" key={grupo}>
-          {campos.map((c) => (c.tipo === 'colocar'
+          {campos.map((c) => (c.tipo === 'imagen'
+            ? <ImportarImagen key={c.clave} codigo={String(params[c.clave] ?? '')} nivel={Number(params[c.claveNivel])} invertir={Boolean(params[c.claveInvertir])}
+                rangoNivel={rangos[c.claveNivel]}
+                onImagen={(codigo, nivel) => { cambiar(c.clave, codigo); cambiar(c.claveNivel, nivel); cambiar(c.claveInvertir, false); }}
+                onNivel={(n) => cambiar(c.claveNivel, n)} onInvertir={(v) => cambiar(c.claveInvertir, v)} />
+            : c.tipo === 'colocar'
             ? <Colocador key={c.clave} etiqueta={c.etiqueta} plano={resultado?.plano}
                 centro={{ x: Number(params[c.clave]), y: Number(params[c.claveY]) }}
                 activo={!c.activar || params[c.activar.clave] === c.activar.valor}

@@ -58,7 +58,8 @@ describe('dibujo donde yo quiera', () => {
     }
   });
 
-  it.each(ICONOS.filter((i) => i !== 'ninguno'))('icono %s colocado a mano en las tres plantillas', (icono) => {
+  // «imagen» necesita una imagen subida: se prueba en imagen.test.ts.
+  it.each(ICONOS.filter((i) => i !== 'ninguno' && i !== 'imagen'))('icono %s colocado a mano en las tres plantillas', (icono) => {
     for (const pl of [llavero, iman, placa] as Plantilla<object>[]) {
       const r = procesar(wasm, pl, { icono, posicionIcono: 'libre' });
       expect(bloqueos(r), `${pl.id}/${icono}`).toEqual([]);

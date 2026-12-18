@@ -60,7 +60,7 @@ export interface Plantilla<P extends object> {
 }
 ```
 
-> Contrato real implementado: ver `src/plantillas/tipos.ts`. Además de número, texto, opción e interruptor existe el campo `colocar` (tablero 2D para mover la capa móvil de `Pieza.plano`, ADR-22) y cualquier campo admite `visible(p)`.
+> Contrato real implementado: ver `src/plantillas/tipos.ts`. El campo `imagen` (ADR-27) sube una imagen propia; la interfaz la lee en `app/editor/leerImagen.ts` y la dibuja `ImportarImagen.tsx`. Además de número, texto, opción e interruptor existe el campo `colocar` (tablero 2D para mover la capa móvil de `Pieza.plano`, ADR-22) y cualquier campo admite `visible(p)`.
 
 Los controles son **declarativos** (`deslizador`, `texto`, `opciones`, `forma`, `icono`, `posicion`, `interruptor`). El editor los dibuja; así cada plantilla tiene sus herramientas sin tocar el núcleo.
 
@@ -88,7 +88,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 
 | Módulo | Archivos |
 |---|---|
-| Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos}.ts` |
+| Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27) |
 | Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`) |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
 | Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
