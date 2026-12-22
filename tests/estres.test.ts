@@ -3,7 +3,8 @@
 /**
  * Prueba de estrés: simula alumnos que tocan los controles al azar (valores extremos, textos raros,
  * emojis, acentos) y comprueba que el motor nunca falla, nunca pierde memoria WASM y que todo lo que
- * marca como «listo para imprimir» es un sólido cerrado de una sola pieza dentro de la cama.
+ * marca como «listo para imprimir» es un sólido cerrado, con las piezas justas (una, salvo que el diseño
+ * se monte después) y dentro de la cama.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ManifoldToplevel } from 'manifold-3d';
@@ -13,6 +14,7 @@ import { tamanoArenaActual } from '../src/motor/memoria';
 import { CONFIG_POR_DEFECTO } from '../src/validacion/config';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aplicarCambio, normalizarParametros, type Campo, type Plantilla } from '../src/plantillas/tipos';
+import { EJEMPLOS } from '../src/plantillas/dibujo/ejemplos';
 import { entorno } from './entorno';
 
 let wasm: ManifoldToplevel;
@@ -33,6 +35,8 @@ function valorAlAzar(c: Campo<P>, r: () => number, rango?: { min: number; max: n
     case 'opcion': return c.opciones[Math.floor(r() * c.opciones.length)].valor;
     case 'interruptor': return r() < 0.5;
     case 'texto': return TEXTOS[Math.floor(r() * TEXTOS.length)].slice(0, c.maxLongitud + 4);
+    case 'figura': return ['', 'pf3dfig1:roto', ...Object.values(EJEMPLOS).map((e) => e.codigo)][Math.floor(r() * 6)];
+    case 'zonas': return Array.from({ length: 1 + Math.floor(r() * 7) }, () => '01234x9'[Math.floor(r() * 7)]).join('');
     case 'numero': {
       const x = r();
       if (x < 0.1) return Number.NaN;
@@ -44,7 +48,8 @@ function valorAlAzar(c: Campo<P>, r: () => number, rango?: { min: number; max: n
   }
 }
 
-const VUELTAS = 150;
+/** El dibujo con volumen tarda más en cada vuelta y tiene menos controles. */
+const vueltas = (id: string) => (id === 'dibujo' ? 60 : 150);
 
 /** Comprobación independiente del motor: cada arista orientada aparece una vez y su inversa también. */
 function cerradaYOrientada(m: Malla): boolean {
@@ -66,6 +71,7 @@ function cerradaYOrientada(m: Malla): boolean {
 }
 
 describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
+  const VUELTAS = vueltas(id);
   it(`aguanta ${VUELTAS} diseños al azar sin fallos ni fugas`, () => {
     const pl = PLANTILLAS[id] as Plantilla<P>;
     const r = azar(id.length * 7919);
@@ -94,7 +100,7 @@ describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
       const inf = res.informe;
       if (inf.imprimible) {
         imprimibles++;
-        expect(inf.piezas, JSON.stringify(p)).toBe(1);
+        expect(inf.piezas, JSON.stringify(p)).toBe(res.montaje?.length ?? 1);
         expect(inf.volumenMm3).toBeGreaterThan(0);
         expect(cerradaYOrientada(res.malla), JSON.stringify(p)).toBe(true);
         expect(res.malla.posiciones.every(Number.isFinite)).toBe(true);

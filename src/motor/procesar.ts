@@ -10,10 +10,11 @@ import { normalizarParametros, type Plantilla } from '../plantillas/tipos';
 import { CONFIG_POR_DEFECTO, type ConfigImpresion } from '../validacion/config';
 import { inspeccionar } from '../validacion/inspeccionar';
 import { fuenteCargada } from './fuentes';
-import { Kit } from './kit';
+import { Kit, type ParteColor } from './kit';
 import { conArena, instrumentarManifold } from './memoria';
 import { aPoligonos, type Poligonos } from './poligonos';
-import type { Aviso, Informe, Malla, PartesColor, Pieza, PlanoPieza } from './tipos';
+import { contarRoces } from './roces';
+import type { Aviso, Informe, Malla, PartesColor, Pieza, PiezaMontada, PlanoPieza } from './tipos';
 
 export type Plano = PlanoPieza<Poligonos>;
 
@@ -27,6 +28,7 @@ export interface Resultado<P> {
   /** Vista desde arriba (si la plantilla la ofrece), en contornos listos para dibujar. */
   plano?: Plano;
   efectivos?: Record<string, number>;
+  montaje?: PiezaMontada[];
   milisegundos: number;
 }
 
@@ -55,7 +57,7 @@ export function procesar<P extends object>(
   return conArena(() => {
     k.empezarColores(Boolean(opciones.dosColores));
     let pieza: Pieza;
-    let segundo: Manifold[];
+    let segundo: ParteColor[];
     try {
       pieza = plantilla.build(parametros, { kit: k, fuente: fuenteCargada });
     } finally {
@@ -80,7 +82,7 @@ export function procesar<P extends object>(
       capas: pl.capas.map((c) => ({ nombre: c.nombre, perfil: aPoligonos(c.perfil) })),
       movil: pl.movil && { nombre: pl.movil.nombre, perfil: aPoligonos(pl.movil.perfil), ancla: pl.movil.ancla },
     };
-    return { parametros, malla, partes, informe, plano, efectivos: pieza.efectivos, milisegundos: Math.round(performance.now() - t0) };
+    return { parametros, malla, partes, informe, plano, efectivos: pieza.efectivos, montaje: pieza.montaje, milisegundos: Math.round(performance.now() - t0) };
   });
 }
 
@@ -89,23 +91,41 @@ const AVISO_SIN_DECORACION: Aviso = {
   mensaje: 'Para usar el segundo color, escribe algo o añade un dibujo.',
 };
 
+/** Lo que se puede mover el corte entre colores (mm) para que las partes no se rocen: no se nota al imprimir. */
+const MARGENES_CORTE = [-0.02, 0.02, -0.04, 0.04, -0.06, 0.06, -0.08, 0.08, -0.1, 0.12, -0.15];
+
 /**
  * Divide la pieza en base (primer color) y decoración (segundo color) sin solaparlas:
  * decoración = lo apuntado por el kit dentro de la pieza; base = pieza − decoración.
  * Así las dos partes juntas son exactamente la pieza que se ha validado y que se ve.
  */
-function separarColores(k: Kit, solido: Manifold, segundo: Manifold[]) {
+function separarColores(k: Kit, solido: Manifold, segundo: ParteColor[]) {
   if (segundo.length === 0 || solido.isEmpty()) return null;
-  const detalle = k.M.union(segundo).intersect(solido);
-  if (detalle.isEmpty() || detalle.volume() < 1e-3) return null;
-  const base = solido.subtract(detalle);
+  const separar = (margen: number) => {
+    const detalle = k.M.union(segundo.map((s) => (typeof s === 'function' ? s(margen) : s))).intersect(solido);
+    const base = solido.subtract(detalle);
+    return { detalle, base, mallas: { base: aMalla(base), detalle: aMalla(detalle) } };
+  };
+  let corte = separar(0);
+  if (corte.detalle.isEmpty() || corte.detalle.volume() < 1e-3) return null;
+  if (segundo.some((s) => typeof s === 'function')) {
+    // En las figuras el corte sigue paredes del relieve y las partes pueden rozarse: se queda el corte más limpio.
+    const roces = (c: typeof corte) => contarRoces(c.mallas.detalle) + contarRoces(c.mallas.base);
+    let menos = roces(corte);
+    for (const margen of MARGENES_CORTE) {
+      if (!menos) break;
+      const otro = separar(margen), n = roces(otro);
+      if (n < menos) { menos = n; corte = otro; }
+    }
+  }
+  const { detalle, base, mallas } = corte;
   const cajaBase = base.boundingBox();
   const cajaDetalle = detalle.boundingBox();
   // Se puede imprimir con un cabezal (cambio de filamento por altura) si nada de la base
   // sobresale por encima del punto donde empieza la decoración.
   const alturaCambio = cajaBase.max[2] <= cajaDetalle.min[2] + 1e-4 ? Math.round(cajaDetalle.min[2] * 100) / 100 : null;
   return {
-    partes: { base: aMalla(base), detalle: aMalla(detalle) },
+    partes: mallas,
     informe: { volumenDetalleMm3: Math.round(detalle.volume() * 100) / 100, alturaCambio },
   };
 }

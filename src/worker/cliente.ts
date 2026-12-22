@@ -3,7 +3,7 @@
 /** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
 import type { Miniaturas } from '../motor/miniaturas';
 import type { Plano } from '../motor/procesar';
-import type { Informe, Malla, PartesColor } from '../motor/tipos';
+import type { Informe, Malla, PartesColor, PiezaMontada } from '../motor/tipos';
 import type { Peticion, Respuesta } from './mensajes';
 
 export interface ResultadoMotor {
@@ -14,6 +14,7 @@ export interface ResultadoMotor {
   informe: Informe;
   plano?: Plano;
   efectivos?: Record<string, number>;
+  montaje?: PiezaMontada[];
   milisegundos: number;
 }
 
@@ -55,7 +56,7 @@ export class ClienteMotor {
     const id = this.siguienteId - 1;
     const r = await pr;
     if (r.tipo !== 'resultado' || id !== this.ultimoProcesar) return null;
-    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, partes: r.partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos };
+    return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, partes: r.partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, montaje: r.montaje, milisegundos: r.milisegundos };
   }
 
   async exportar(formato: 'stl' | '3mf', nombre: string, color?: string, color2?: string): Promise<Blob> {

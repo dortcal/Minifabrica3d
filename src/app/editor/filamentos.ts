@@ -29,6 +29,18 @@ export const FILAMENTOS: readonly Filamento[] = [
   { nombre: 'Negro', hex: '#2e3038' },
 ];
 
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+/** El filamento más parecido a un color cualquiera (distancia «redmean», cercana a lo que ve el ojo). */
+export function filamentoParecido(hex: string): Filamento {
+  const [r, g, b] = rgb(hex);
+  const distancia = (f: Filamento) => {
+    const [r2, g2, b2] = rgb(f.hex), m = (r + r2) / 2;
+    return (2 + m / 256) * (r - r2) ** 2 + 4 * (g - g2) ** 2 + (2 + (255 - m) / 256) * (b - b2) ** 2;
+  };
+  return FILAMENTOS.reduce((mejor, f) => (distancia(f) < distancia(mejor) ? f : mejor));
+}
+
 /** Color de un diseño nuevo (el naranja de siempre). */
 export const COLOR_POR_DEFECTO = '#ff6b2c';
 

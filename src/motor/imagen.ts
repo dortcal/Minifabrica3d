@@ -26,7 +26,7 @@ export interface RejillaImagen {
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-function aBase64(bytes: Uint8Array): string {
+export function aBase64(bytes: Uint8Array): string {
   let s = '';
   for (let i = 0; i < bytes.length; i += 3) {
     const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
@@ -37,7 +37,7 @@ function aBase64(bytes: Uint8Array): string {
   return s;
 }
 
-function deBase64(s: string): Uint8Array | null {
+export function deBase64(s: string): Uint8Array | null {
   if (s.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) return null;
   const relleno = s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0;
   const bytes = new Uint8Array((s.length / 4) * 3 - relleno);

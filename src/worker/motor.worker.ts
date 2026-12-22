@@ -50,7 +50,7 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       const partes = r.partes && { base: copia(r.partes.base), detalle: copia(r.partes.detalle) };
       const transferir: Transferable[] = [posiciones.buffer, indices.buffer];
       if (partes) for (const x of [partes.base, partes.detalle]) transferir.push(x.posiciones.buffer, x.indices.buffer);
-      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, milisegundos: r.milisegundos },
+      responder({ tipo: 'resultado', id: p.id, parametros: r.parametros as Record<string, unknown>, posiciones, indices, partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, montaje: r.montaje, milisegundos: r.milisegundos },
         transferir);
     } else if (p.tipo === 'exportar') {
       if (!ultimaMalla) throw new Error('Todavía no hay ningún modelo para descargar.');

@@ -84,6 +84,23 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
           <path d="m80 20 4.6 9.2 10.2 1.5-7.4 7.2 1.8 10.1-9.2-4.8-9.2 4.8 1.8-10.1-7.4-7.2 10.2-1.5z" fill="#fff" />
         </g>
       )}
+      {id === 'dibujo' && (
+        <g>
+          <path d="M10 22h52v66H10z" fill="#fff" stroke="var(--tinta)" strokeWidth="3" transform="rotate(-6 36 55)" />
+          <g fill="none" stroke="var(--tinta)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" transform="rotate(-6 36 55)">
+            <path d="m22 48 1-13 9 6h8l9-6 1 13c0 9-6 14-14 14s-14-5-14-14z" />
+            <path d="M25 62c-3 5-4 10-4 17h30c0-7-1-12-4-17M31 48v1M41 48v1" />
+          </g>
+          <path d="M68 55h14m-6-7 7 7-7 7" fill="none" stroke="var(--turquesa)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <Pieza color="var(--tinta)" capas={capas} d="M90 94h60v10H90z" />
+          <Pieza color={color} capas={capas} d="M106 58c-6 8-9 20-7 36h42c2-16-1-28-7-36z" />
+          <Pieza color={color} capas={capas} d="m96 38 2-26c0-4 4-5 7-3l10 8h10l10-8c3-2 7-1 7 3l2 26c0 15-10 24-24 24S96 53 96 38z" />
+          <ellipse cx="120" cy="79" rx="12" ry="14" fill="#ffd9b8" />
+          <circle cx="110" cy="36" r="4.5" fill="var(--tinta)" /><circle cx="130" cy="36" r="4.5" fill="var(--tinta)" />
+          <path d="m116 45 4 4 4-4z" fill="var(--tinta)" />
+          <path d="M104 24c3-4 6-5 9-5" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )}
       {id === 'figuras' && (
         <g>
           <Pieza color="var(--azul)" capas={capas} d="M18 50h40v46H18z" />

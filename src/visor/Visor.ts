@@ -7,7 +7,8 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Malla, PartesColor } from '../motor/tipos';
+import { montarPuntos } from '../motor/montaje';
+import type { Malla, PartesColor, PiezaMontada } from '../motor/tipos';
 
 /** Se dibujan las aristas de más de 40°: las de letras y bordes, no las facetas de una curva. */
 const ANGULO_ARISTA = 40;
@@ -46,10 +47,14 @@ export class Visor {
 
   /** Pieza que se mira de pie (un trofeo): la vista inicial es de frente, a la altura de los ojos. */
   private dePie: boolean;
+  private siempreDePie: boolean;
+  private anguloArista: number;
 
-  constructor(contenedor: HTMLElement, color = '#ff7a1a', dePie = false) {
+  /** `anguloArista`: las piezas infladas piden un ángulo mayor, para no marcar las facetas del borde. */
+  constructor(contenedor: HTMLElement, color = '#ff7a1a', dePie = false, anguloArista = ANGULO_ARISTA) {
+    this.anguloArista = anguloArista;
     this.contenedor = contenedor;
-    this.dePie = dePie;
+    this.dePie = this.siempreDePie = dePie;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     contenedor.appendChild(this.renderer.domElement);
@@ -101,14 +106,16 @@ export class Visor {
 
   /**
    * Muestra la pieza. Con `partes` (dos colores) se ven la base y la decoración con su color;
-   * juntas son exactamente la pieza entera.
+   * juntas son exactamente la pieza entera. Con `montaje`, las piezas se enseñan ya montadas y de pie:
+   * son las mismas, solo cambian de sitio.
    */
-  setMalla(m: Malla, reencuadrar = false, partes?: PartesColor) {
-    const g = geometria(m);
+  setMalla(m: Malla, reencuadrar = false, partes?: PartesColor, montaje?: PiezaMontada[]) {
+    this.dePie = this.siempreDePie || Boolean(montaje);
+    const g = geometria(m, montaje);
     const primera = !this.malla;
     this.quitarPartes();
     if (partes) {
-      this.partes = { base: new THREE.Mesh(geometria(partes.base), this.material), detalle: new THREE.Mesh(geometria(partes.detalle), this.material2) };
+      this.partes = { base: new THREE.Mesh(geometria(partes.base, montaje), this.material), detalle: new THREE.Mesh(geometria(partes.detalle, montaje), this.material2) };
       this.grupo.add(this.partes.base, this.partes.detalle);
     }
     if (this.malla) {
@@ -126,10 +133,10 @@ export class Visor {
 
   private ponerAristas(entera: THREE.BufferGeometry, partes: { base: THREE.Mesh; detalle: THREE.Mesh } | null) {
     this.quitarAristas();
-    this.aristas = new THREE.LineSegments(new THREE.EdgesGeometry(partes?.base.geometry ?? entera, ANGULO_ARISTA), this.materialAristas);
+    this.aristas = new THREE.LineSegments(new THREE.EdgesGeometry(partes?.base.geometry ?? entera, this.anguloArista), this.materialAristas);
     this.grupo.add(this.aristas);
     if (!partes) return;
-    this.aristas2 = new THREE.LineSegments(new THREE.EdgesGeometry(partes.detalle.geometry, ANGULO_ARISTA), this.materialAristas2);
+    this.aristas2 = new THREE.LineSegments(new THREE.EdgesGeometry(partes.detalle.geometry, this.anguloArista), this.materialAristas2);
     this.grupo.add(this.aristas2);
   }
 
@@ -290,9 +297,9 @@ export class Visor {
   }
 }
 
-function geometria(m: Malla): THREE.BufferGeometry {
+function geometria(m: Malla, montaje?: PiezaMontada[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(m.posiciones, 3));
+  g.setAttribute('position', new THREE.BufferAttribute(montaje ? montarPuntos(m.posiciones, montaje) : m.posiciones, 3));
   g.setIndex(new THREE.BufferAttribute(m.indices, 1));
   g.computeBoundingBox();
   return g;

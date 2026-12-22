@@ -9,8 +9,14 @@ import { procesar } from '../src/motor/procesar';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
 import { a3MF, a3MFDosColores } from '../src/exportar/tresmf';
+import { EJEMPLOS } from '../src/plantillas/dibujo/ejemplos';
 import { entorno } from './entorno';
 import { CARA, HUELLA } from './imagenes-prueba';
+
+const { dinosaurio, robot, pulpo } = EJEMPLOS;
+const figura = ({ codigo, ...e }: (typeof EJEMPLOS)[keyof typeof EJEMPLOS]) => ({ figura: codigo, ...e });
+/** Piezas de un modelo: una, salvo que el nombre diga otra cosa («-2p», «-3p»). Lo usa también validar_modelos.py. */
+const piezas = (nombre: string) => Number(/-(\d)p(?:-2c)?$/.exec(nombre)?.[1] ?? 1);
 
 export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-relieve-lucia', 'llavero', { texto: 'LUCÍA' }],
@@ -67,6 +73,12 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['trofeo-estrella-robotica', 'trofeo', { remate: 'estrella', peana: 'cuadrada', centro: 'dibujo', icono: 'robot', texto: 'RETO ROBÓTICO\n5º B', reves: 'CEIP\n2026' }],
   ['trofeo-balon-grande', 'trofeo', { remate: 'balon', altura: 150, ancho: 100, texto: 'FÚTBOL SALA\nÑANDÚ', fuente: 'deportiva', alturaLetra: 10 }],
   ['trofeo-medallon-imagen', 'trofeo', { remate: 'medallon', centro: 'dibujo', icono: 'imagen', imagen: CARA, fuente: 'cursiva', alturaLetra: 8, texto: 'Mejor lectora' }],
+  ['dibujo-gato-2p', 'dibujo', {}],
+  ['dibujo-dinosaurio-dos-caras-3p', 'dibujo', { ...figura(dinosaurio), caras: 'dos', texto: 'DINO', tamano: 80 }],
+  ['dibujo-robot-pisos-2p', 'dibujo', { ...figura(robot), estilo: 'pisos', escalon: 1.4, texto: 'ROBI', fuente: 'videojuego' }],
+  ['dibujo-pulpo-sin-peana', 'dibujo', { ...figura(pulpo), peana: false, tamano: 60 }],
+  ['dibujo-gato-liso-grande', 'dibujo', { estilo: 'liso', peana: false, tamano: 150, grosor: 4 }],
+  ['dibujo-gato-mitades-2p', 'dibujo', { caras: 'dos', peana: false }],
 ];
 
 /** Diseños a dos colores: se exportan solo en 3MF (el STL no guarda colores) con el sufijo «-2c». */
@@ -85,6 +97,8 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['ficha-cinco-2c', 'ficha', {}],
   ['trofeo-copa-2c', 'trofeo', { reves: 'CEIP 2026' }],
   ['trofeo-medallon-2c', 'trofeo', { remate: 'medallon', textoCentro: '2º' }],
+  ['dibujo-gato-2p-2c', 'dibujo', { texto: 'MICHI' }],
+  ['dibujo-robot-3p-2c', 'dibujo', { ...figura(robot), caras: 'dos' }],
 ];
 
 let wasm: ManifoldToplevel;
@@ -98,7 +112,7 @@ describe('batería de modelos de referencia', () => {
   it.each(BATERIA)('%s', (nombre, plantilla, params) => {
     const r = procesar(wasm, PLANTILLAS[plantilla], params);
     expect(r.informe.avisos.filter((a) => a.gravedad === 'bloqueo')).toEqual([]);
-    expect(r.informe.piezas).toBe(1);
+    expect(r.informe.piezas).toBe(piezas(nombre));
     writeFileSync(new URL(`${nombre}.stl`, dir), aSTLBinario(r.malla, nombre));
     writeFileSync(new URL(`${nombre}.3mf`, dir), a3MF(r.malla, { nombre }));
     resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };
@@ -108,7 +122,7 @@ describe('batería de modelos de referencia', () => {
   it.each(BATERIA_DOS_COLORES)('%s', (nombre, plantilla, params) => {
     const r = procesar(wasm, PLANTILLAS[plantilla], params, undefined, { dosColores: true });
     expect(r.informe.avisos.filter((a) => a.gravedad === 'bloqueo')).toEqual([]);
-    expect(r.informe.piezas).toBe(1);
+    expect(r.informe.piezas).toBe(piezas(nombre));
     expect(r.partes).toBeDefined();
     writeFileSync(new URL(`${nombre}.3mf`, dir), a3MFDosColores(r.partes!, { nombre, color: '#ffc531', color2: '#2e3038' }));
     resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };

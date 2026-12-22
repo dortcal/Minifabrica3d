@@ -30,6 +30,21 @@ export interface Pieza {
   efectivos?: Record<string, number>;
   /** Vista desde arriba para colocar cosas a mano en la interfaz (opcional). */
   plano?: PlanoPieza<CrossSection>;
+  /** Cómo se colocan las piezas al montarlas. Sin esto, la pieza se usa tal como se imprime. */
+  montaje?: PiezaMontada[];
+}
+
+/**
+ * Una de las piezas de un diseño que se monta después de imprimir. No lleva geometría propia: dice qué
+ * parte de la malla es (todo lo que cae en `caja`) y adónde va. Así, lo que se ve montado son
+ * exactamente las piezas que se descargan.
+ */
+export interface PiezaMontada {
+  /** Rectángulo de la cama que ocupa la pieza: x mínima, y mínima, x máxima, y máxima (mm). */
+  caja: [number, number, number, number];
+  /** Giro por filas (9 números) y, después, desplazamiento (mm). */
+  giro: readonly number[];
+  mover: readonly [number, number, number];
 }
 
 /**
@@ -84,5 +99,10 @@ export interface PartesColor {
 }
 
 /** Cómo se llama cada parte a dos colores en la interfaz y en el 3MF. */
-export interface NombresPartes { base: string; detalle: string }
+export interface NombresPartes {
+  base: string;
+  detalle: string;
+  /** El segundo color está repartido en trozos («los detalles»), no es una parte entera («el trofeo»). */
+  repartido?: boolean;
+}
 export const PARTES_POR_DEFECTO: NombresPartes = { base: 'base', detalle: 'letras y dibujos' };

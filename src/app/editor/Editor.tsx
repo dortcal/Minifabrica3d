@@ -7,7 +7,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { PLANTILLAS } from '../../plantillas/registro';
 import { proporcionFija } from '../../plantillas/proporciones';
 import { aplicarCambio, normalizarParametros, type Campo, type GrupoId, type Plantilla, type Rango } from '../../plantillas/tipos';
+import { cabeceraFigura, digito } from '../../motor/figura';
 import type { Forma } from '../../motor/formas';
+import { medidasMontado } from '../../motor/montaje';
 import type { Miniaturas } from '../../motor/miniaturas';
 import { proyectoAJSON } from '../../exportar/proyecto';
 import { Disenos, nuevoId, type Diseno } from '../../almacen/disenos';
@@ -18,11 +20,14 @@ import { descargar, nombreSeguro } from '../descargar';
 import { Marca } from '../Marca';
 import { enlaceInicio } from '../ruta';
 import { Comprobar, segundoPorDefecto } from './Comprobar';
-import { COLOR_POR_DEFECTO } from './filamentos';
+import { COLOR_POR_DEFECTO, filamentoParecido } from './filamentos';
 import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
+import { ImportarFigura } from './ImportarFigura';
 import { ImportarImagen } from './ImportarImagen';
+import type { FiguraParaGuardar } from './leerFigura';
 import { PiezasCompradas } from './PiezasCompradas';
+import { ZonasColor } from './ZonasColor';
 import { comparaTamano, consejoPaso, NOMBRE_PASO } from './textos';
 
 type Params = Record<string, unknown>;
@@ -64,6 +69,14 @@ export default function PaginaEditor(props: { plantillaId: string } | { disenoId
   return <Editor key={plantillaId} plantillaId={plantillaId} diseno={null} />;
 }
 
+/** El filamento que más se parece al primer color marcado como «segundo» (y que no sea igual que el principal). */
+function segundoDelDibujo(p: Params, principal: string): string {
+  const colores = cabeceraFigura(String(p.figura ?? ''))?.colores ?? [];
+  const zona = colores.find((_, i) => digito(String(p.segundo ?? ''), i, 1) === 1);
+  const parecido = zona && filamentoParecido(zona).hex;
+  return parecido && parecido !== principal ? parecido : segundoPorDefecto(principal);
+}
+
 function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno | null }) {
   const plantilla = PLANTILLAS[plantillaId] as Plantilla<Params>;
   const motor = useMemo(obtenerMotor, []);
@@ -90,7 +103,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const [sin3D, setSin3D] = useState(false);
   useEffect(() => {
     try {
-      visorRef.current = new Visor(lienzoRef.current!, color, plantilla.dePie);
+      visorRef.current = new Visor(lienzoRef.current!, color, plantilla.dePie, plantilla.anguloArista);
     } catch {
       // Sin WebGL (ordenador antiguo o gráficos bloqueados) no hay vista 3D, pero el motor
       // sigue calculando la pieza: se puede comprobar y descargar igual.
@@ -108,6 +121,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const cambiarColor = (c: string) => { setColor(c); setGuardado('pendiente'); };
   const cambiarColor2 = (c: string | null) => { setColor2(c); setGuardado('pendiente'); };
   const cambiarNumeroColores = (dos: boolean) => {
+    if (plantilla.partesColor?.repartido) return cambiarColor2(dos ? segundoDelDibujo(params, color) : null);
     if (!plantilla.partesColor) return cambiarColor2(dos ? segundoPorDefecto(color) : null);
     // La parte de arriba es la protagonista: conserva el color elegido y la peana pasa a negro.
     if (dos) { cambiarColor2(color); cambiarColor(segundoPorDefecto(color)); }
@@ -132,6 +146,15 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     return () => clearTimeout(t);
   });
 
+  // Un diseño de varias piezas se ve montado; con el botón, tal como sale de la impresora.
+  const [montado, setMontado] = useState(true);
+  const verMontado = useRef(true);
+  const cambiarMontado = (m: boolean) => {
+    setMontado(m);
+    verMontado.current = m;
+    if (resultado) visorRef.current?.setMalla(resultado.malla, true, resultado.partes, m ? resultado.montaje : undefined);
+  };
+
   /** Pide al visor la vista inicial con la próxima malla (lo marca un campo con `recolocarVista`). */
   const recolocar = useRef(false);
   useEffect(() => {
@@ -142,7 +165,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         if (!r) return; // llegó una petición más reciente
         setResultado(r);
         setError(null);
-        visorRef.current?.setMalla(r.malla, recolocar.current, r.partes);
+        visorRef.current?.setMalla(r.malla, recolocar.current, r.partes, verMontado.current ? r.montaje : undefined);
         recolocar.current = false;
         setCalculando(false);
       } catch (e) {
@@ -159,6 +182,19 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     setParams((p) => aplicarCambio(plantilla, p, clave, valor, resultado?.efectivos));
     setGuardado('pendiente');
   };
+  /** Dibujo nuevo: llega con sus alturas y su color, y el filamento se pone del color que más ocupa. */
+  const elegirFigura = (campo: Extract<Campo<Params>, { tipo: 'figura' }>, f: FiguraParaGuardar) => {
+    recolocar.current = true;
+    const nuevos: Params = { [campo.clave]: f.codigo, [campo.claveAlturas]: f.alturas, [campo.claveSegundo]: f.segundo, [campo.claveRellenar]: f.rellenar };
+    setParams((p) => normalizarParametros(plantilla, { ...p, ...nuevos }));
+    const principal = cabeceraFigura(f.codigo)?.colores[0];
+    if (principal) {
+      const parecido = filamentoParecido(principal).hex;
+      setColor(parecido);
+      if (color2) setColor2(segundoDelDibujo({ figura: f.codigo, segundo: f.segundo }, parecido));
+    }
+    setGuardado('pendiente');
+  };
   /** Mueve la capa móvil del plano: primero activa el modo a mano (si hace falta) y luego coloca. */
   const colocar = (campo: Extract<Campo<Params>, { tipo: 'colocar' }>, mover: (actual: Punto) => Punto) => {
     setParams((p) => {
@@ -173,7 +209,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
     });
     setGuardado('pendiente');
   };
-  const nombre = String(params.texto ?? plantilla.nombre).split('\n')[0].trim() || plantilla.nombre;
+  const nombre = String(params.texto ?? '').split('\n')[0].trim() || (plantilla.nombreSinTexto?.(params) ?? plantilla.nombre);
   const nombreDiseno = `${plantilla.nombreCorto}: ${nombre}`;
   const archivo = nombreSeguro(`${plantillaId}-${nombre}`);
 
@@ -213,6 +249,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const piezas = plantilla.piezasCompradas?.(params) ?? [];
   /** Con texto por detrás, la vista de abajo se gira para que se lea del derecho. */
   const tieneReves = plantilla.campos.some((c) => c.grupo === 'reves');
+  const varias = Boolean(resultado?.montaje);
+  const altoMontado = useMemo(() => (resultado?.montaje ? medidasMontado(resultado.malla.posiciones, resultado.montaje).alto : undefined), [resultado]);
   const pasoDelIman = grupo === 'iman' || grupo === 'uso';
 
   return (
@@ -251,6 +289,11 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
                 rangoNivel={rangos[c.claveNivel]}
                 onImagen={(codigo, nivel) => { cambiar(c.clave, codigo); cambiar(c.claveNivel, nivel); cambiar(c.claveInvertir, false); }}
                 onNivel={(n) => cambiar(c.claveNivel, n)} onInvertir={(v) => cambiar(c.claveInvertir, v)} />
+            : c.tipo === 'figura'
+            ? <ImportarFigura key={c.clave} codigo={String(params[c.clave] ?? '')} rellenar={Boolean(params[c.claveRellenar])} onFigura={(f) => elegirFigura(c, f)} />
+            : c.tipo === 'zonas'
+            ? <ZonasColor key={c.clave} etiqueta={c.etiqueta} figura={String(params[c.claveFigura] ?? '')} alturas={String(params[c.clave])} segundo={String(params[c.claveSegundo])}
+                conAlturas={c.conAlturas(params)} dosColores={dosColores} onAlturas={(v) => cambiar(c.clave, v)} onSegundo={(v) => cambiar(c.claveSegundo, v)} />
             : c.tipo === 'colocar'
             ? <Colocador key={c.clave} etiqueta={c.etiqueta} plano={resultado?.plano}
                 centro={{ x: Number(params[c.clave]), y: Number(params[c.claveY]) }}
@@ -263,7 +306,9 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
           )}
           {pasoDelIman && <PiezasCompradas piezas={piezas} onVerHueco={sin3D ? undefined : () => visorRef.current?.vistaInferior()} />}
           <p className="consejo">
-            {grupo === 'medidas' && informe && plantilla.dePie
+            {grupo === 'medidas' && altoMontado
+              ? `De pie mide ${Math.round(altoMontado)} mm de alto: ${comparaTamano(altoMontado)}. Cuanto más grande, más horas de impresora.`
+              : grupo === 'medidas' && informe && plantilla.dePie
               ? `Mide ${Math.round(informe.dimensiones.z)} mm de alto: ${comparaTamano(informe.dimensiones.z)}. Cuanto más grande, más horas de impresora.`
               : grupo === 'medidas' && informe
               ? `Mide ${Math.round(Math.max(informe.dimensiones.x, informe.dimensiones.y))} mm en su lado más largo: ${comparaTamano(Math.max(informe.dimensiones.x, informe.dimensiones.y))}.`
@@ -290,7 +335,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         )}
         <div className="escenario__vistas" role="group" aria-label="Cambiar la vista" hidden={sin3D}>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInicial()}>Vista inicial</button>
-          {plantilla.dePie ? (
+          {plantilla.dePie || (varias && montado) ? (
             <>
               <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaFrontal()}>De frente</button>
               <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaTrasera()}>Desde detrás</button>
@@ -302,10 +347,16 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
             </>
           )}
         </div>
+        {varias && !sin3D && (
+          <div className="escenario__montaje" role="group" aria-label="Cómo ver las piezas">
+            <button type="button" className="boton-vista" aria-pressed={montado} onClick={() => cambiarMontado(true)}>Montado</button>
+            <button type="button" className="boton-vista" aria-pressed={!montado} onClick={() => cambiarMontado(false)}>En la impresora</button>
+          </div>
+        )}
         <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
-      <Comprobar piezas={piezas} resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDosColores={cambiarNumeroColores} partes={plantilla.partesColor} dePie={plantilla.dePie} onDescargar={onDescargar} onGuardar={onGuardar} />
+      <Comprobar piezas={piezas} resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDosColores={cambiarNumeroColores} partes={plantilla.partesColor} dePie={plantilla.dePie} altoMontado={altoMontado} instrucciones={plantilla.instrucciones?.(params)} onDescargar={onDescargar} onGuardar={onGuardar} />
     </div>
   );
 }

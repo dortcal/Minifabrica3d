@@ -32,11 +32,15 @@ interface Props {
   partes?: NombresPartes;
   /** Pieza que se mira de pie: la medida z es el alto, no el grosor. */
   dePie?: boolean;
+  /** Alto (mm) una vez montadas las piezas, si el diseño tiene varias. */
+  altoMontado?: number;
+  /** Qué hacer con las piezas al sacarlas de la impresora. */
+  instrucciones?: string[];
   onDescargar: (formato: 'stl' | '3mf') => Promise<void>;
   onGuardar: () => void;
 }
 
-export function Comprobar({ piezas, resultado, calculando, error, color, onColor, color2, onColor2, onDosColores, partes, dePie, onDescargar, onGuardar }: Props) {
+export function Comprobar({ piezas, resultado, calculando, error, color, onColor, color2, onColor2, onDosColores, partes, dePie, altoMontado, instrucciones, onDescargar, onGuardar }: Props) {
   const [descargado, setDescargado] = useState(false);
   const informe = resultado?.informe;
   const nombres = partes ?? PARTES_POR_DEFECTO;
@@ -75,12 +79,15 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
 
       {informe && (
         <div>
-        <p className="medidas__titulo">Medidas de la pieza entera</p>
+        <p className="medidas__titulo">{altoMontado ? 'Lo que ocupa en la impresora' : 'Medidas de la pieza entera'}</p>
         <dl className="medidas" data-testid="medidas">
           <div><dt>{dePie ? 'Ancho' : 'Largo'}</dt><dd>{mm(informe.dimensiones.x, informe.dimensiones.x % 1 ? 1 : 0)}</dd></div>
           <div><dt>{dePie ? 'Fondo' : 'Alto'}</dt><dd>{mm(informe.dimensiones.y, informe.dimensiones.y % 1 ? 1 : 0)}</dd></div>
           <div><dt>{dePie ? 'Alto' : 'Grosor'}</dt><dd>{mm(informe.dimensiones.z, informe.dimensiones.z % 1 ? 1 : 0)}</dd></div>
         </dl>
+        {altoMontado && (
+          <p className="medidas__montaje" data-testid="montaje">Son <b>{informe.piezas} piezas</b> que se montan después. De pie mide <b>{mm(altoMontado, 0)}</b> de alto.</p>
+        )}
         </div>
       )}
 
@@ -101,7 +108,7 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
         <Paleta nombre="filamento" titulo={color2 === null ? 'Color de la pieza' : `Color de la ${nombres.base}`} valor={color} onCambio={onColor} />
         {color2 !== null && (
           <>
-            <Paleta nombre="filamento2" titulo={partes ? `Color del ${partes.detalle}` : 'Color de las letras y dibujos'} valor={color2} onCambio={onColor2} />
+            <Paleta nombre="filamento2" titulo={partes ? `Color ${partes.repartido ? 'de los' : 'del'} ${partes.detalle}` : 'Color de las letras y dibujos'} valor={color2} onCambio={onColor2} />
             <ConsejoDosColores informe={informe} igual={color2 === color} partes={partes} />
           </>
         )}
@@ -134,9 +141,10 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
           <ol>
             <li>Abre el archivo en el programa de impresión de tu clase (Cura, PrusaSlicer, Bambu Studio u OrcaSlicer).</li>
             <li>Elige la impresora y el material que te diga tu profe.</li>
-            {color2 !== null && <li>Dos colores: la {nombres.base} va con el filamento 1 y {partes ? `el ${partes.detalle}` : 'las letras y dibujos'} con el 2. Si el programa pregunta si es un objeto con varias partes, contesta que sí.</li>}
+            {color2 !== null && <li>Dos colores: la {nombres.base} va con el filamento 1 y {partes ? `${partes.repartido ? 'los' : 'el'} ${partes.detalle}` : 'las letras y dibujos'} con el 2. Si el programa pregunta si es un objeto con varias partes, contesta que sí.</li>}
             {color2 !== null && <li>El programa no sabe qué colores hay en la impresora: pulsa el cuadradito de color del filamento 1 y del 2 y elige los de verdad.</li>}
             <li>Pide que lo revisen antes de imprimir.</li>
+            {instrucciones?.map((t) => <li key={t}>{t}</li>)}
             {piezas.map((p, i) => <li key={i}>Al terminar, mete en el hueco de atrás un imán redondo de {mm(p.diametro, p.diametro % 1 ? 1 : 0)} × {mm(p.grosor, p.grosor % 1 ? 1 : 0)}.</li>)}
           </ol>
           <a className="despues__guia" href={enlaceImprimir}>Ver la guía «¡Vamos a imprimirlo!»</a>
@@ -196,6 +204,8 @@ function ConsejoDosColores({ informe, igual, partes }: { informe: ResultadoMotor
           <p><b>Impresora de varios colores:</b> descarga el 3MF y cada parte saldrá con su filamento.</p>
           {cambio != null
             ? <p><b>Impresora de un color:</b> también se puede. Pide a tu profe que pause la impresión para cambiar el filamento a los <b>{mm(cambio, cambio % 1 ? 1 : 0)}</b>, {partes ? `donde empieza el ${partes.detalle}` : 'donde empiezan las letras'}.</p>
+            : partes?.repartido
+            ? <p>Los detalles están a distintas alturas. Para esto hace falta una impresora de varios colores.</p>
             : <p>Las letras hundidas se rellenan con el segundo color y quedan lisas. Para esto hace falta una impresora de varios colores.</p>}
         </>
       )}

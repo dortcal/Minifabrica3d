@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validación independiente de los modelos exportados (no usa nuestro código).
 
-- trimesh: malla estanca, orientación coherente, una pieza, sin triángulos degenerados.
+- trimesh: malla estanca, orientación coherente, número de piezas esperado, sin triángulos degenerados.
 - lib3mf (biblioteca oficial del 3MF Consortium) en modo estricto: el 3MF se lee sin avisos
   y la malla es «manifold y orientada»; unidad = milímetros.
 - 3MF a dos colores (*-2c.3mf): dos mallas estancas sin solaparse agrupadas en un objeto.
@@ -16,13 +16,20 @@ import lib3mf
 import trimesh
 
 
+def piezas_esperadas(ruta):
+    """Una pieza, salvo que el nombre del modelo diga otra cosa: «…-2p.stl», «…-3p-2c.3mf»."""
+    m = re.search(r"-(\d)p(?:-2c)?\.\w+$", ruta)
+    return int(m.group(1)) if m else 1
+
+
 def validar_stl(ruta):
     m = trimesh.load(ruta, force="mesh")
     errores = []
     if not m.is_watertight: errores.append("no es estanca")
     if not m.is_winding_consistent: errores.append("orientación incoherente")
     if m.volume <= 0: errores.append("volumen no positivo (normales invertidas)")
-    if len(m.split(only_watertight=False)) != 1: errores.append("más de una pieza")
+    n = len(m.split(only_watertight=False))
+    if n != piezas_esperadas(ruta): errores.append(f"{n} piezas (se esperaban {piezas_esperadas(ruta)})")
     if int((m.area_faces < 1e-10).sum()): errores.append("triángulos degenerados")
     return errores, {"volumen": round(float(m.volume), 1), "medidas": [round(float(x), 2) for x in m.extents]}
 
@@ -87,7 +94,8 @@ def laminar(ruta, partes=1):
     errores = []
     if p.returncode != 0 or not os.path.exists(salida): errores.append(f"PrusaSlicer falló ({p.returncode})")
     if "manifold = yes" not in texto: errores.append("PrusaSlicer: no manifold")
-    if partes == 1 and not re.search(r"number_of_parts =\s+1\b", texto): errores.append("PrusaSlicer: nº de partes ≠ 1")
+    n = piezas_esperadas(ruta)
+    if partes == 1 and not re.search(rf"number_of_parts =\s+{n}\b", texto): errores.append(f"PrusaSlicer: nº de partes ≠ {n}")
     if os.path.exists(salida): os.remove(salida)
     return errores
 

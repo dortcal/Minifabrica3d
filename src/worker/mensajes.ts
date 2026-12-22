@@ -3,7 +3,7 @@
 /** Protocolo tipado entre la interfaz y el worker de geometría. */
 import type { Miniaturas } from '../motor/miniaturas';
 import type { Plano } from '../motor/procesar';
-import type { Informe, PartesColor } from '../motor/tipos';
+import type { Informe, PartesColor, PiezaMontada } from '../motor/tipos';
 
 export type Peticion =
   | { tipo: 'procesar'; id: number; plantilla: string; parametros: Record<string, unknown>; dosColores?: boolean }
@@ -12,7 +12,7 @@ export type Peticion =
 
 export type Respuesta =
   | { tipo: 'listo' }
-  | { tipo: 'resultado'; id: number; parametros: Record<string, unknown>; posiciones: Float32Array; indices: Uint32Array; partes?: PartesColor; informe: Informe; plano?: Plano; efectivos?: Record<string, number>; milisegundos: number }
+  | { tipo: 'resultado'; id: number; parametros: Record<string, unknown>; posiciones: Float32Array; indices: Uint32Array; partes?: PartesColor; informe: Informe; plano?: Plano; efectivos?: Record<string, number>; montaje?: PiezaMontada[]; milisegundos: number }
   | { tipo: 'archivo'; id: number; bytes: Uint8Array; mime: string; extension: string }
   | { tipo: 'miniaturas'; id: number; miniaturas: Miniaturas }
   | { tipo: 'error'; id: number; mensaje: string };
