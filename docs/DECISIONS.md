@@ -296,3 +296,13 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Síntoma:** la prueba de estrés del trofeo abortaba. Medido: cada cambio dejaba sin liberar unos 9 MB en la medalla y entre 13 y 25 MB en el trofeo, hasta agotar la memoria del motor. Afectaba a **todos** los proyectos ya publicados.
 - **Causa:** en manifold-3d 4 `Manifold` es una función envoltorio y los métodos reales están en la clase interna, un nivel más arriba en la cadena de prototipos. `instrumentarManifold` solo miraba el primer nivel, así que los sólidos creados con `extrude`, `translate`, `subtract`… nunca entraban en el Arena. Los contadores no lo veían porque solo cuentan lo registrado.
 - **Arreglo:** se recorre toda la cadena de prototipos. `tests/memoria.test.ts` pregunta a cada objeto si está borrado de verdad (falla con el código anterior).
+
+## ADR-32. Descarga también en OBJ (22/12/2026)
+
+**Petición del autor:** poder guardar las creaciones también en OBJ.
+
+- **Para qué:** llevar la pieza a otros programas de 3D (Blender, por ejemplo). Para imprimir se sigue recomendando 3MF, que es el botón principal; STL y OBJ quedan debajo, a la misma altura.
+- **Cómo:** escritor propio en `src/exportar/obj.ts`, con la misma malla validada que el STL: milímetros, z hacia arriba, vértices compartidos y una sola pieza.
+- **Sin colores:** en OBJ los colores van en un segundo archivo (`.mtl`) que se pierde al copiar solo el `.obj`. La variante con color por vértice no es parte del formato original y no todos los programas la leen. A dos colores, el OBJ es la pieza entera, como el STL.
+- **Ejes:** OBJ no dice qué eje va hacia arriba. Se usa z, como en el STL, para que en el laminador salga apoyada. En programas que esperan y hacia arriba saldrá tumbada; la guía explica cómo importarla en Blender.
+- **Verificación:** `scripts/validar_modelos.py --laminar` comprueba cada OBJ con trimesh (y que mide lo mismo que el STL) y lo lamina con PrusaSlicer. Cura, OrcaSlicer y Bambu Studio lo admiten según su documentación; falta probarlo en ellos.

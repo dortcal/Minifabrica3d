@@ -4,6 +4,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import { procesar } from '../src/motor/procesar';
 import { llavero } from '../src/plantillas/llavero';
 import { aSTLBinario } from '../src/exportar/stl';
+import { aOBJ } from '../src/exportar/obj';
 import { a3MF } from '../src/exportar/tresmf';
 import { crearProyecto, ErrorProyecto, leerProyecto, proyectoAJSON } from '../src/exportar/proyecto';
 import { entorno } from './entorno';
@@ -42,6 +43,32 @@ describe('STL binario', () => {
       }
     }
     expect(abajo).toBeGreaterThan(0);
+  });
+});
+
+describe('OBJ', () => {
+  const leer = (bytes: Uint8Array) => {
+    const lineas = new TextDecoder().decode(bytes).trimEnd().split('\n');
+    const filas = (letra: string) => lineas.filter((l) => l.startsWith(`${letra} `)).map((l) => l.split(' ').slice(1).map(Number));
+    return { lineas, v: filas('v'), f: filas('f') };
+  };
+
+  it('lleva la malla completa en mm, con los índices desde 1 y el mismo orden de giro', () => {
+    const { malla } = procesar(wasm, llavero, { texto: 'Ñandú' });
+    const { v, f } = leer(aOBJ(malla, 'Ñandú'));
+    expect(v.length).toBe(malla.posiciones.length / 3);
+    expect(f.flat()).toEqual(Array.from(malla.indices, (i) => i + 1));
+    const desvio = v.flat().reduce((m, x, i) => Math.max(m, Math.abs(x - malla.posiciones[i])), 0);
+    expect(desvio).toBeLessThan(1e-5);
+  });
+
+  it('un nombre con tildes, símbolos o saltos de línea no rompe el archivo', () => {
+    const { malla } = procesar(wasm, llavero, { texto: '' });
+    const { lineas } = leer(aOBJ(malla, 'Peña y\nv 1 2 3 Zoé'));
+    expect(lineas[0]).toBe('# Pena yv 1 2 3 Zoe - PequeFabrica 3D - unidades: mm');
+    expect(lineas[1]).toBe('o Pena_yv_1_2_3_Zoe');
+    expect(lineas.slice(2).every((l) => /^(v( -?[\d.]+(e-\d+)?){3}|f( \d+){3})$/.test(l))).toBe(true);
+    expect(leer(aOBJ(malla, '★')).lineas[1]).toBe('o Mi_diseno');
   });
 });
 

@@ -49,6 +49,7 @@ kbd {
 .guia__docente { padding: 18px 22px; border-radius: var(--radio-grande); border: 2px dashed #8e97b8; }
 .guia__docente h2 { font-size: 1.25rem; margin-bottom: 6px; }
 .guia__docente p { margin: 0; color: var(--tinta-suave); }
+.guia__docente p + p { margin-top: 8px; }
 
 @media (max-width: 640px) {
   .guia__pasos::before { display: none; }

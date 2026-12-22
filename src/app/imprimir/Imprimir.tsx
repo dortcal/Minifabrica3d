@@ -163,7 +163,7 @@ export default function Imprimir() {
 
         <section className="guia__programas" aria-labelledby="titulo-programas">
           <h2 id="titulo-programas">Pistas para cada programa</h2>
-          <p className="guia__nota">Todos aceptan los archivos 3MF y STL de PequeFábrica 3D. Y en todos puedes arrastrar el archivo a la ventana.</p>
+          <p className="guia__nota">Todos aceptan los archivos 3MF, STL y OBJ de PequeFábrica 3D. Y en todos puedes arrastrar el archivo a la ventana.</p>
           <ul className="programas">
             {PROGRAMAS.map((p) => (
               <li key={p.nombre} className="programa">
@@ -175,10 +175,11 @@ export default function Imprimir() {
         </section>
 
         <section className="guia__formatos" aria-labelledby="titulo-formatos">
-          <h2 id="titulo-formatos">¿3MF o STL?</h2>
+          <h2 id="titulo-formatos">¿3MF, STL u OBJ?</h2>
           <dl>
             <div><dt>3MF</dt><dd>Guarda las medidas en milímetros, el nombre y el color. Es la mejor opción si tu programa lo abre.</dd></div>
-            <div><dt>STL</dt><dd>Lo abren todos los programas, pero solo guarda la forma: ni color ni unidades. PequeFábrica 3D lo hace siempre en milímetros.</dd></div>
+            <div><dt>STL</dt><dd>Lo abren todos los programas de impresión, pero solo guarda la forma: ni color ni unidades. PequeFábrica 3D lo hace siempre en milímetros.</dd></div>
+            <div><dt>OBJ</dt><dd>Sirve para seguir trabajando la pieza en otros programas de 3D, como Blender. También se puede imprimir. Guarda solo la forma, en milímetros y sin color.</dd></div>
           </dl>
         </section>
 
@@ -205,6 +206,9 @@ export default function Imprimir() {
             PequeFábrica 3D no crea el archivo de impresión (G-code) ni decide temperatura, altura de capa, relleno o soportes:
             eso depende de cada impresora y filamento. Recomendamos tener un perfil de clase ya preparado en el laminador
             y revisar cada pieza antes de enviarla.
+          </p>
+          <p>
+            Si abres un OBJ en Blender y la pieza sale tumbada, elige al importar «Y» como eje hacia delante y «Z» como eje hacia arriba.
           </p>
         </aside>
       </main>

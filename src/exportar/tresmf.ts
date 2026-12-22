@@ -19,15 +19,11 @@
  */
 import { strToU8, zipSync } from 'fflate';
 import { APLICACION, DISENADO_POR } from '../creditos';
+import { num } from './numeros';
 import { PARTES_POR_DEFECTO, type Malla, type NombresPartes, type PartesColor } from '../motor/tipos';
 
 const escaparXml = (s: string) =>
   s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
-
-const num = (n: number) => {
-  const r = Math.round(n * 1e5) / 1e5;
-  return Object.is(r, -0) ? '0' : String(r);
-};
 
 const COLOR_POR_DEFECTO = '#FF7A1A';
 const colorValido = (c: string | undefined, porDefecto = COLOR_POR_DEFECTO) =>
