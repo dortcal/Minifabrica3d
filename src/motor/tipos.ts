@@ -82,3 +82,7 @@ export interface PartesColor {
   base: Malla;
   detalle: Malla;
 }
+
+/** Cómo se llama cada parte a dos colores en la interfaz y en el 3MF. */
+export interface NombresPartes { base: string; detalle: string }
+export const PARTES_POR_DEFECTO: NombresPartes = { base: 'base', detalle: 'letras y dibujos' };

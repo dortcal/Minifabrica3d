@@ -14,6 +14,14 @@ const ANGULO_ARISTA = 40;
 /** Aleja un poco las caras para que el contorno no parpadee sobre ellas. */
 const DETRAS_DEL_CONTORNO = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
 
+/** Contorno oscuro sobre los filamentos claros y claro sobre el negro, donde uno oscuro no se vería. */
+function contornoPara(material: THREE.LineBasicMaterial, pieza: THREE.Color) {
+  const luminancia = 0.2126 * pieza.r + 0.7152 * pieza.g + 0.0722 * pieza.b;
+  const oscura = luminancia < 0.06;
+  material.color.set(oscura ? '#ffffff' : '#141a3a');
+  material.opacity = oscura ? 0.55 : 0.4;
+}
+
 export class Visor {
   private renderer: THREE.WebGLRenderer;
   private escena = new THREE.Scene();
@@ -27,14 +35,21 @@ export class Visor {
   private material2: THREE.MeshStandardMaterial;
   /** Contorno de las aristas marcadas de la malla: sin él, un relieve del mismo color casi no se lee de frente. */
   private aristas: THREE.LineSegments | null = null;
-  private materialAristas = new THREE.LineBasicMaterial({ color: '#141a3a', transparent: true, opacity: 0.4 });
+  private materialAristas = new THREE.LineBasicMaterial({ transparent: true });
+  /** Aristas de la segunda parte cuando la pieza está de pie: cada parte lleva el contorno que se lee sobre su color. */
+  private aristas2: THREE.LineSegments | null = null;
+  private materialAristas2 = new THREE.LineBasicMaterial({ transparent: true });
   private observador: ResizeObserver;
   private cama: THREE.GridHelper;
 
   private contenedor: HTMLElement;
 
-  constructor(contenedor: HTMLElement, color = '#ff7a1a') {
+  /** Pieza que se mira de pie (un trofeo): la vista inicial es de frente, a la altura de los ojos. */
+  private dePie: boolean;
+
+  constructor(contenedor: HTMLElement, color = '#ff7a1a', dePie = false) {
     this.contenedor = contenedor;
+    this.dePie = dePie;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     contenedor.appendChild(this.renderer.domElement);
@@ -59,6 +74,8 @@ export class Visor {
 
     this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true, ...DETRAS_DEL_CONTORNO });
     this.material2 = new THREE.MeshStandardMaterial({ color: '#2e3038', roughness: 0.55, metalness: 0.05, flatShading: true, ...DETRAS_DEL_CONTORNO });
+    contornoPara(this.materialAristas, this.material.color);
+    contornoPara(this.materialAristas2, this.material2.color);
     this.controles = new OrbitControls(this.camara, this.renderer.domElement);
     this.controles.enableDamping = true;
     this.controles.addEventListener('change', () => this.dibujar());
@@ -71,12 +88,14 @@ export class Visor {
 
   setColor(color: string) {
     this.material.color.set(color);
+    contornoPara(this.materialAristas, this.material.color);
     this.dibujar();
   }
 
   /** Color de la decoración en los diseños a dos colores. */
   setColor2(color: string) {
     this.material2.color.set(color);
+    contornoPara(this.materialAristas2, this.material2.color);
     this.dibujar();
   }
 
@@ -100,20 +119,27 @@ export class Visor {
       this.grupo.add(this.malla);
     }
     this.malla.visible = !partes;
-    this.ponerAristas(g);
+    this.ponerAristas(g, this.dePie ? this.partes : null);
     if (primera || reencuadrar) this.vistaInicial();
     this.dibujar();
   }
 
-  private ponerAristas(g: THREE.BufferGeometry) {
-    const lineas = new THREE.EdgesGeometry(g, ANGULO_ARISTA);
-    if (this.aristas) {
-      this.aristas.geometry.dispose();
-      this.aristas.geometry = lineas;
-    } else {
-      this.aristas = new THREE.LineSegments(lineas, this.materialAristas);
-      this.grupo.add(this.aristas);
+  private ponerAristas(entera: THREE.BufferGeometry, partes: { base: THREE.Mesh; detalle: THREE.Mesh } | null) {
+    this.quitarAristas();
+    this.aristas = new THREE.LineSegments(new THREE.EdgesGeometry(partes?.base.geometry ?? entera, ANGULO_ARISTA), this.materialAristas);
+    this.grupo.add(this.aristas);
+    if (!partes) return;
+    this.aristas2 = new THREE.LineSegments(new THREE.EdgesGeometry(partes.detalle.geometry, ANGULO_ARISTA), this.materialAristas2);
+    this.grupo.add(this.aristas2);
+  }
+
+  private quitarAristas() {
+    for (const a of [this.aristas, this.aristas2]) {
+      if (!a) continue;
+      this.grupo.remove(a);
+      a.geometry.dispose();
     }
+    this.aristas = this.aristas2 = null;
   }
 
   private quitarPartes() {
@@ -133,7 +159,7 @@ export class Visor {
   }
 
   private colocarVistaInicial() {
-    this.encuadrar(new THREE.Vector3(0.35, 0.8, 0.75));
+    this.encuadrar(this.dePie ? new THREE.Vector3(0.32, 0.3, 1) : new THREE.Vector3(0.35, 0.8, 0.75));
   }
 
   /**
@@ -201,7 +227,14 @@ export class Visor {
 
   /** La cara de atrás como al dar la vuelta a una medalla que cuelga: lo de arriba sigue arriba. */
   vistaTrasera() {
-    this.encuadrar(new THREE.Vector3(0, -1, -0.22));
+    this.encuadrar(this.dePie ? new THREE.Vector3(0, 0.12, -1) : new THREE.Vector3(0, -1, -0.22));
+    this.controles.update();
+    this.dibujar();
+  }
+
+  /** De frente, sin perspectiva inclinada (piezas de pie). */
+  vistaFrontal() {
+    this.encuadrar(new THREE.Vector3(0, 0.08, 1));
     this.controles.update();
     this.dibujar();
   }
@@ -248,8 +281,9 @@ export class Visor {
     this.quitarPartes();
     this.material.dispose();
     this.material2.dispose();
-    this.aristas?.geometry.dispose();
+    this.quitarAristas();
     this.materialAristas.dispose();
+    this.materialAristas2.dispose();
     this.cama.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

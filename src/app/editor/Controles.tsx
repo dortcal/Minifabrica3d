@@ -56,6 +56,8 @@ function visualOpcion(clave: string, valor: string, miniaturas: Miniaturas | nul
   if (clave === 'contorno') return <Miniatura poligonos={miniaturas?.contornos[valor as keyof Miniaturas['contornos']]} />;
   if (clave === 'orilla') return <Miniatura poligonos={miniaturas?.orillas[valor as keyof Miniaturas['orillas']]} />;
   if (clave === 'adorno') return <Miniatura poligonos={miniaturas?.adornos[valor as keyof Miniaturas['adornos']]} />;
+  if (clave === 'remate') return <Miniatura poligonos={miniaturas?.remates[valor as keyof Miniaturas['remates']]} />;
+  if (clave === 'peana') return <Miniatura poligonos={miniaturas?.peanas[valor as keyof Miniaturas['peanas']]} />;
   if (clave === 'fuente') return <span className="muestra-fuente" style={{ fontFamily: FAMILIA_FUENTE[valor], fontWeight: PESO_FUENTE[valor] }} aria-hidden="true">Abc</span>;
   if (clave === 'acabado') return <DibujoAcabado valor={valor} />;
   return null;
@@ -73,7 +75,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
   const id = useId();
   switch (campo.tipo) {
     case 'opcion': {
-      const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'fuente', 'acabado'].includes(campo.clave);
+      const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado'].includes(campo.clave);
       return (
         <fieldset className="control">
           <legend className="control__etiqueta">{campo.etiqueta}</legend>

@@ -22,6 +22,14 @@ export type Orilla = (typeof ORILLAS)[number];
 export const ADORNOS = ['laurel', 'estrellas', 'ninguno'] as const;
 export type Adorno = (typeof ADORNOS)[number];
 
+/** Lo que corona un trofeo. Ver motor/trofeos.ts. */
+export const REMATES = ['copa', 'estrella', 'balon', 'medallon'] as const;
+export type Remate = (typeof REMATES)[number];
+
+/** Peanas de los trofeos. */
+export const PEANAS = ['cuadrada', 'escalones', 'redonda'] as const;
+export type Peana = (typeof PEANAS)[number];
+
 /**
  * Relación ancho / alto con la que cada forma se ve bien (medida sobre su perfil sin estirar;
  * una prueba comprueba que coincide). `null` = la forma admite cualquier proporción.

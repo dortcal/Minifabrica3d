@@ -62,6 +62,11 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['ficha-hexagono-copa', 'ficha', { contorno: 'hexagono', orilla: 'liso', centro: 'dibujo', icono: 'copa', diametro: 35 }],
   ['ficha-pequena-puntos', 'ficha', { contorno: 'circulo', orilla: 'puntos', diametro: 25, texto: '1', grosor: 2 }],
   ['ficha-premio-estrellas', 'ficha', { contorno: 'roseta', texto: '10', textoArriba: 'PREMIO', adorno: 'estrellas', diametro: 50, reves: 'AULA\n5º B' }],
+  ['trofeo-copa', 'trofeo', {}],
+  ['trofeo-copa-pequena-redonda', 'trofeo', { altura: 70, peana: 'redonda', centro: 'dibujo', icono: 'rayo', texto: 'ATLETISMO' }],
+  ['trofeo-estrella-robotica', 'trofeo', { remate: 'estrella', peana: 'cuadrada', centro: 'dibujo', icono: 'robot', texto: 'RETO ROBÓTICO\n5º B', reves: 'CEIP\n2026' }],
+  ['trofeo-balon-grande', 'trofeo', { remate: 'balon', altura: 150, ancho: 100, texto: 'FÚTBOL SALA\nÑANDÚ', fuente: 'deportiva', alturaLetra: 10 }],
+  ['trofeo-medallon-imagen', 'trofeo', { remate: 'medallon', centro: 'dibujo', icono: 'imagen', imagen: CARA, fuente: 'cursiva', alturaLetra: 8, texto: 'Mejor lectora' }],
 ];
 
 /** Diseños a dos colores: se exportan solo en 3MF (el STL no guarda colores) con el sufijo «-2c». */
@@ -78,6 +83,8 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['medalla-campeones-2c', 'medalla', { reves: 'LUCÍA' }],
   ['medalla-grabada-2c', 'medalla', { acabado: 'grabado', alturaRelieve: 1, reves: 'LUCÍA' }],
   ['ficha-cinco-2c', 'ficha', {}],
+  ['trofeo-copa-2c', 'trofeo', { reves: 'CEIP 2026' }],
+  ['trofeo-medallon-2c', 'trofeo', { remate: 'medallon', textoCentro: '2º' }],
 ];
 
 let wasm: ManifoldToplevel;

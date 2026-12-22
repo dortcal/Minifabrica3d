@@ -76,6 +76,14 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
           <text x="64" y="69" textAnchor="middle" className="ilustracion__texto">5</text>
         </g>
       )}
+      {id === 'trofeo' && (
+        <g>
+          <path d="M58 20H42v10a18 18 0 0 0 18 18M102 20h16v10a18 18 0 0 1-18 18" fill="none" stroke={color} strokeWidth="6" />
+          <Pieza color={color} capas={capas} d="M54 8h52v28c0 18-12 26-21 30v10h11v8H64v-8h11V66c-9-4-21-12-21-30z" />
+          <Pieza color="var(--tinta)" capas={capas} d="M52 82h56v16h6v8H46v-8h6z" />
+          <path d="m80 20 4.6 9.2 10.2 1.5-7.4 7.2 1.8 10.1-9.2-4.8-9.2 4.8 1.8-10.1-7.4-7.2 10.2-1.5z" fill="#fff" />
+        </g>
+      )}
       {id === 'figuras' && (
         <g>
           <Pieza color="var(--azul)" capas={capas} d="M18 50h40v46H18z" />

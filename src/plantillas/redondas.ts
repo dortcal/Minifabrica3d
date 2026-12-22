@@ -60,7 +60,7 @@ export interface ParamsRedonda extends ConImagen {
 }
 
 /** Tarjeta «Mi imagen» solo cuando el centro es un dibujo. */
-export function campoImagenCentro<P extends ParamsRedonda>(): Campo<P> {
+export function campoImagenCentro<P extends Pick<ParamsRedonda, 'centro' | 'icono' | keyof ConImagen>>(): Campo<P> {
   return { ...campoImagen<P>(), visible: (p) => p.centro === 'dibujo' && p.icono === 'imagen' };
 }
 

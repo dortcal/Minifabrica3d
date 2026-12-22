@@ -439,4 +439,44 @@ export class Kit {
   alojamientoInferior(solido: Manifold, perfil: CrossSection, profundidad: number): Manifold {
     return solido.subtract(perfil.extrude(profundidad + 1).translate([0, 0, -1]));
   }
+
+  // ---------- Piezas de pie (trofeos) ----------
+  // El frente mira hacia -y. Los perfiles se dan «como se leen»: x a la derecha, y hacia arriba.
+
+  /** Gira un perfil alrededor del eje vertical. El perfil es simétrico: x = radio, y = altura. */
+  revolucion(perfil: CrossSection): Manifold {
+    return perfil.revolve(SEG * 1.5);
+  }
+
+  /** Placa vertical con la silueta del perfil, centrada en el eje y. */
+  placaDePie(perfil: CrossSection, grosor: number): Manifold {
+    return perfil.extrude(grosor).translate([0, 0, -grosor / 2]).rotate([90, 0, 0]);
+  }
+
+  /** Prisma que sale del eje de la pieza hacia el frente (o hacia atrás, legible desde atrás). */
+  private haciaFuera(perfil: CrossSection, lado: 'frente' | 'detras'): Manifold {
+    const p = perfil.extrude(200).rotate([90, 0, 0]);
+    return lado === 'frente' ? p : p.rotate([0, 0, 180]);
+  }
+
+  /**
+   * Relieve sobre una superficie vertical, plana o curva. `mayor` es el cuerpo hinchado lo que
+   * tiene que sobresalir el relieve: así las letras siguen la curva y salen lo mismo en todas partes.
+   */
+  relieveDePie(solido: Manifold, perfil: CrossSection, mayor: Manifold, lado: 'frente' | 'detras' = 'frente'): Manifold {
+    return perfil.isEmpty() ? solido : solido.add(this.haciaFuera(perfil, lado).intersect(mayor));
+  }
+
+  /** Lo mismo, pero hundido: `menor` es el cuerpo encogido la profundidad del grabado. */
+  grabadoDePie(solido: Manifold, perfil: CrossSection, menor: Manifold, lado: 'frente' | 'detras' = 'frente'): Manifold {
+    return perfil.isEmpty() ? solido : solido.subtract(this.haciaFuera(perfil, lado).subtract(menor));
+  }
+
+  /**
+   * A dos colores, todo lo que queda por encima de `z` va con el segundo. El corte es plano: basta
+   * cambiar una vez de filamento, también en impresoras de un solo color.
+   */
+  segundoColorDesde(solido: Manifold, z: number): void {
+    if (this.dosColores) this.segundoColor.push(solido.trimByPlane([0, 0, 1], z));
+  }
 }

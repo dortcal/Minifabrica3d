@@ -6,7 +6,7 @@
  */
 import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
-import type { Aviso, Pieza } from '../motor/tipos';
+import type { Aviso, NombresPartes, Pieza } from '../motor/tipos';
 import { decodificarImagen } from '../motor/imagen';
 
 interface CampoBase<P> {
@@ -69,6 +69,13 @@ export interface Plantilla<P extends object> {
   build: (p: P, ctx: ContextoBuild) => Pieza;
   /** Piezas compradas que necesita con estos parámetros: el editor las enseña al alumno. */
   piezasCompradas?: (p: P) => PiezaComprada[];
+  /** La pieza se imprime y se mira de pie (un trofeo): el visor la enseña de frente. */
+  dePie?: boolean;
+  /**
+   * Nombre de cada parte a dos colores, si no son «base» y «letras y dibujos». Con esto, el segundo
+   * color es una parte entera de la pieza (ver Kit.segundoColorDesde).
+   */
+  partesColor?: NombresPartes;
   /** Avisos propios de la plantilla (además de las reglas generales). */
   reglas?: (p: P) => Aviso[];
   /**

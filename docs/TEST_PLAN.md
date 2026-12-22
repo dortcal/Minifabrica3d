@@ -46,6 +46,12 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Batería ampliada a 61 archivos, todos válidos con trimesh y lib3mf y laminados con PrusaSlicer (también a dos colores).
 - Playwright: medalla (personalizar, ver por detrás y descargar) y ficha (la del carro oculta los pasos que no necesita); accesibilidad con axe en los dos editores.
 
+## 4a bis. Trofeos y memoria (22/12/2026)
+
+- Vitest (`tests/trofeo.test.ts`): medidas, una sola pieza, estabilidad, voladizos capa a capa, copa hueca, texto legible por delante y por detrás, corte de color y nombres del 3MF. `tests/memoria.test.ts`: el Arena libera todos los objetos (ADR-31).
+- Batería ampliada a 68 archivos, todos válidos con trimesh y lib3mf y laminados con PrusaSlicer (también a dos colores).
+- Playwright: trofeo (los cuatro remates, dos colores, por detrás y descarga) y accesibilidad con axe.
+
 ## 4b. Resultado de las tareas 4-5 (portada y editor, 14/12/2026)
 
 - Vitest: proporciones de cada forma comparadas con su perfil real, `aplicarCambio` (forma fija, forma libre, rangos) y miniaturas sin fugas de memoria WASM.

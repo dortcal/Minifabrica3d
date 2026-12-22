@@ -17,7 +17,7 @@ import { Visor } from '../../visor/Visor';
 import { descargar, nombreSeguro } from '../descargar';
 import { Marca } from '../Marca';
 import { enlaceInicio } from '../ruta';
-import { Comprobar } from './Comprobar';
+import { Comprobar, segundoPorDefecto } from './Comprobar';
 import { COLOR_POR_DEFECTO } from './filamentos';
 import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
@@ -90,7 +90,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const [sin3D, setSin3D] = useState(false);
   useEffect(() => {
     try {
-      visorRef.current = new Visor(lienzoRef.current!, color);
+      visorRef.current = new Visor(lienzoRef.current!, color, plantilla.dePie);
     } catch {
       // Sin WebGL (ordenador antiguo o gráficos bloqueados) no hay vista 3D, pero el motor
       // sigue calculando la pieza: se puede comprobar y descargar igual.
@@ -107,6 +107,12 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   // Guardado automático en «Mis diseños» (solo cuando el alumno ha cambiado algo).
   const cambiarColor = (c: string) => { setColor(c); setGuardado('pendiente'); };
   const cambiarColor2 = (c: string | null) => { setColor2(c); setGuardado('pendiente'); };
+  const cambiarNumeroColores = (dos: boolean) => {
+    if (!plantilla.partesColor) return cambiarColor2(dos ? segundoPorDefecto(color) : null);
+    // La parte de arriba es la protagonista: conserva el color elegido y la peana pasa a negro.
+    if (dos) { cambiarColor2(color); cambiarColor(segundoPorDefecto(color)); }
+    else { if (color2) cambiarColor(color2); cambiarColor2(null); }
+  };
   const dosColores = color2 !== null;
   useEffect(() => {
     if (guardado !== 'pendiente' || calculando || !resultado || error) return;
@@ -257,7 +263,9 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
           )}
           {pasoDelIman && <PiezasCompradas piezas={piezas} onVerHueco={sin3D ? undefined : () => visorRef.current?.vistaInferior()} />}
           <p className="consejo">
-            {grupo === 'medidas' && informe
+            {grupo === 'medidas' && informe && plantilla.dePie
+              ? `Mide ${Math.round(informe.dimensiones.z)} mm de alto: ${comparaTamano(informe.dimensiones.z)}. Cuanto más grande, más horas de impresora.`
+              : grupo === 'medidas' && informe
               ? `Mide ${Math.round(Math.max(informe.dimensiones.x, informe.dimensiones.y))} mm en su lado más largo: ${comparaTamano(Math.max(informe.dimensiones.x, informe.dimensiones.y))}.`
               : consejoPaso(plantillaId, grupo)}
             {grupo === 'medidas' && typeof params.forma === 'string' && proporcionFija(params.forma as Forma) && ' Esta forma guarda su proporción: el largo y el alto cambian juntos.'}
@@ -282,13 +290,22 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         )}
         <div className="escenario__vistas" role="group" aria-label="Cambiar la vista" hidden={sin3D}>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInicial()}>Vista inicial</button>
-          <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaSuperior()}>Desde arriba</button>
-          <button type="button" className="boton-vista" onClick={() => (tieneReves ? visorRef.current?.vistaTrasera() : visorRef.current?.vistaInferior())}>Ver por debajo</button>
+          {plantilla.dePie ? (
+            <>
+              <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaFrontal()}>De frente</button>
+              <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaTrasera()}>Desde detrás</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaSuperior()}>Desde arriba</button>
+              <button type="button" className="boton-vista" onClick={() => (tieneReves ? visorRef.current?.vistaTrasera() : visorRef.current?.vistaInferior())}>Ver por debajo</button>
+            </>
+          )}
         </div>
         <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>
 
-      <Comprobar piezas={piezas} resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDescargar={onDescargar} onGuardar={onGuardar} />
+      <Comprobar piezas={piezas} resultado={resultado} calculando={calculando} error={error} color={color} onColor={cambiarColor} color2={color2} onColor2={cambiarColor2} onDosColores={cambiarNumeroColores} partes={plantilla.partesColor} dePie={plantilla.dePie} onDescargar={onDescargar} onGuardar={onGuardar} />
     </div>
   );
 }
