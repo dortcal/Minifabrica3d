@@ -179,6 +179,13 @@ export class Visor {
     this.dibujar();
   }
 
+  /** La cara de atrás como al dar la vuelta a una medalla que cuelga: lo de arriba sigue arriba. */
+  vistaTrasera() {
+    this.encuadrar(new THREE.Vector3(0, -1, -0.22));
+    this.controles.update();
+    this.dibujar();
+  }
+
   /** Vista cenital: el diseño visto desde arriba, como un dibujo. */
   vistaSuperior() {
     this.encuadrar(new THREE.Vector3(0, 1, 0.0005));

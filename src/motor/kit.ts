@@ -24,6 +24,12 @@ export interface ResultadoTexto {
   omitidos: string[];
 }
 
+/** Altura de una mayúscula en fracción del cuerpo de letra. */
+function proporcionMayuscula(fuente: Fuente): number {
+  const os2 = (fuente.tables as { os2?: { sCapHeight?: number } }).os2;
+  return os2?.sCapHeight ? os2.sCapHeight / fuente.unitsPerEm : 0.7;
+}
+
 export class Kit {
   readonly CS: ManifoldToplevel['CrossSection'];
   readonly M: ManifoldToplevel['Manifold'];
@@ -228,6 +234,32 @@ export class Kit {
         }
         break;
       }
+      case 'copa': {
+        const asa = this.circulo(16).subtract(this.circulo(8));
+        p = this.CS.union([
+          this.poligono([[-28, 48], [28, 48], [26, 20], [16, 2], [6, -5], [-6, -5], [-16, 2], [-26, 20]]),
+          asa.translate([-29, 28]), asa.translate([29, 28]),
+          this.rectanguloRedondeado(12, 30, 0).translate([0, -16]),
+          this.rectanguloRedondeado(48, 16, 4).translate([0, -36]),
+        ]);
+        break;
+      }
+      case 'corona':
+        p = this.CS.union([
+          this.poligono([[-40, -34], [40, -34], [46, 22], [22, -2], [0, 34], [-22, -2], [-46, 22]]),
+          this.circulo(8, -46, 24), this.circulo(8, 46, 24), this.circulo(8, 0, 36),
+        ]);
+        break;
+      case 'robot': {
+        const cabeza = this.CS.union([
+          this.rectanguloRedondeado(76, 60, 12), this.rectanguloRedondeado(96, 24, 6),
+          this.rectanguloRedondeado(10, 24, 0).translate([0, 38]), this.circulo(10, 0, 52),
+        ]);
+        p = cabeza.subtract(this.CS.union([
+          this.circulo(10, -18, 8), this.circulo(10, 18, 8), this.rectanguloRedondeado(38, 10, 5).translate([0, -15]),
+        ]));
+        break;
+      }
       case 'imagen': {
         // Solo para la tarjeta «Mi imagen»: un cuadro con montañas y sol.
         const marco = this.rectanguloRedondeado(100, 80, 8).subtract(this.rectanguloRedondeado(84, 64, 3));
@@ -265,9 +297,7 @@ export class Kit {
    */
   texto(fuente: Fuente, cadena: string, alturaMayuscula: number, interlineado = 1.25, espaciado = 0): ResultadoTexto {
     const omitidos = new Set<string>();
-    const os2 = (fuente.tables as { os2?: { sCapHeight?: number } }).os2;
-    const proporcionMayus = os2?.sCapHeight ? os2.sCapHeight / fuente.unitsPerEm : 0.7;
-    const cuerpo = alturaMayuscula / proporcionMayus;
+    const cuerpo = alturaMayuscula / proporcionMayuscula(fuente);
     const lineas = cadena.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
     const perfiles: CrossSection[] = [];
     lineas.forEach((linea, i) => {
@@ -287,6 +317,73 @@ export class Kit {
     });
     const perfil = perfiles.length ? this.centrar(this.CS.union(perfiles)) : this.vacio();
     return { perfil, omitidos: [...omitidos] };
+  }
+
+  /** Lo que sube y baja una línea respecto a la mayúscula (0 = base, 1 = mayúscula): tildes, «ç», «g»… */
+  extremosTexto(fuente: Fuente, cadena: string): { abajo: number; arriba: number } {
+    const mayus = proporcionMayuscula(fuente) * fuente.unitsPerEm;
+    let abajo = 0, arriba = 1;
+    for (const ch of cadena.trim()) {
+      const glifo = fuente.charToGlyph(ch);
+      if (ch === ' ' || !glifo || glifo.index === 0) continue;
+      const b = glifo.getBoundingBox();
+      abajo = Math.min(abajo, b.y1 / mayus);
+      arriba = Math.max(arriba, b.y2 / mayus);
+    }
+    return { abajo, arriba };
+  }
+
+  /**
+   * Texto en curva, centrado arriba o abajo de un círculo con centro en el origen y siempre legible
+   * del derecho. `radio` es el de la línea media de las letras. Si ocupa más de `gradosMax`, se
+   * reducen las letras (la altura real se devuelve en `altura`).
+   */
+  textoArco(
+    fuente: Fuente, cadena: string, alturaMayuscula: number, radio: number, lugar: 'arriba' | 'abajo', gradosMax: number,
+  ): ResultadoTexto & { altura: number; grados: number } {
+    const omitidos = new Set<string>();
+    const letras = [...cadena.trim()].filter((ch) => {
+      const glifo = fuente.charToGlyph(ch);
+      const vale = ch === ' ' || (glifo && glifo.index !== 0);
+      if (!vale) omitidos.add(ch);
+      return vale;
+    }).map((ch) => fuente.charToGlyph(ch));
+    const { abajo, arriba } = this.extremosTexto(fuente, cadena);
+    // Separación extra: en curva, los pies (o las cabezas) de las letras se acercan entre sí.
+    const EXTRA = 0.06;
+    const avances = letras.map((g, i) => (g.advanceWidth ?? 0) / fuente.unitsPerEm
+      + (i < letras.length - 1 ? fuente.getKerningValue(g, letras[i + 1]) / fuente.unitsPerEm + EXTRA : 0));
+    const totalEm = avances.reduce((s, a) => s + a, 0);
+    if (letras.length === 0 || totalEm <= 0 || radio <= 0) return { perfil: this.vacio(), omitidos: [...omitidos], altura: 0, grados: 0 };
+
+    const mayus = proporcionMayuscula(fuente);
+    const maximo = (gradosMax * Math.PI) / 180;
+    const cuerpo = Math.min(alturaMayuscula / mayus, (maximo * radio) / totalEm);
+    const altura = cuerpo * mayus;
+    const total = (totalEm * cuerpo) / radio;
+    const base = (lugar === 'arriba' ? radio : -radio) - ((abajo + arriba) / 2) * altura;
+    const perfiles: CrossSection[] = [];
+    let angulo = -total / 2;
+    letras.forEach((g, i) => {
+      const propio = ((g.advanceWidth ?? 0) / fuente.unitsPerEm) * cuerpo;
+      const contornos = aplanarTrazado(g.getPath(0, 0, cuerpo).commands as ComandoTrazado[], Math.max(0.08, cuerpo / 80));
+      if (contornos.length) {
+        const centro = angulo + propio / 2 / radio;
+        const giro = ((lugar === 'arriba' ? -centro : centro) * 180) / Math.PI;
+        perfiles.push(this.poligono(contornos).translate([-propio / 2, base]).rotate(giro));
+      }
+      angulo += (avances[i] * cuerpo) / radio;
+    });
+    return { perfil: perfiles.length ? this.CS.union(perfiles) : this.vacio(), omitidos: [...omitidos], altura, grados: (total * 180) / Math.PI };
+  }
+
+  /** Centra un perfil y lo escala para que quepa entero en un círculo de `radio` mm. */
+  encajarEnCirculo(cs: CrossSection, radio: number, maxEscala = Infinity): { perfil: CrossSection; escala: number } {
+    const c = this.centrar(cs);
+    if (c.isEmpty()) return { perfil: c, escala: 1 };
+    const lejos = Math.max(...c.toPolygons().flat().map(([x, y]) => Math.hypot(x, y)));
+    const s = Math.min(radio / lejos, maxEscala);
+    return { perfil: c.scale([s, s]), escala: s };
   }
 
   // ---------- 3D ----------
@@ -313,6 +410,22 @@ export class Kit {
       return solido;
     }
     return solido.subtract(perfil.extrude(profundidad + 1).translate([0, 0, zSuperior - profundidad]));
+  }
+
+  /**
+   * Graba un perfil en la cara de abajo. El perfil se da «como se lee» y aquí se refleja, para que
+   * salga del derecho al dar la vuelta a la pieza de lado (como una medalla que cuelga). Nunca lleva
+   * segundo color: queda hundido, y así se puede seguir cambiando el filamento por altura.
+   */
+  grabadoInferior(solido: Manifold, perfil: CrossSection, profundidad: number): Manifold {
+    if (perfil.isEmpty() || profundidad <= 0) return solido;
+    return solido.subtract(perfil.mirror([1, 0]).extrude(profundidad + 1).translate([0, 0, -1]));
+  }
+
+  /** Agujero pasante vertical con cualquier forma (p. ej. la ranura de una cinta). */
+  ranura(solido: Manifold, perfil: CrossSection): Manifold {
+    const alto = solido.boundingBox().max[2] + 2;
+    return solido.subtract(perfil.extrude(alto + 2).translate([0, 0, -2]));
   }
 
   /** Agujero pasante vertical. */

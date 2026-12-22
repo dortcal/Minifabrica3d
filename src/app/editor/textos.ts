@@ -13,6 +13,7 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
   iman: 'Imán',
   fijacion: 'Colgar',
   uso: 'Para qué',
+  reves: 'Por detrás',
 };
 
 export const CONSEJO: Record<GrupoId, string> = {
@@ -25,12 +26,30 @@ export const CONSEJO: Record<GrupoId, string> = {
   iman: 'Mejor un imán de neodimio (plateado y brillante): pequeño pero muy fuerte. Mídelo con una regla antes de elegirlo.',
   fijacion: 'Para colgarla en un clavo, elige el agujero de arriba. Para atornillarla, los dos agujeros.',
   uso: 'Para la nevera hace falta un imán pequeño. Para colgar, la camiseta lleva una anilla en el cuello, como en una percha.',
+  reves: 'Aquí puedes poner tu nombre, la clase o la fecha. Las letras van hundidas para que la pieza se apoye bien en la impresora.',
 };
 
 const formato = (decimales: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
 export const decimalesDePaso = (paso: number) => (paso >= 1 ? 0 : paso >= 0.1 ? 1 : 2);
 export const mm = (valor: number, decimales = 1) => `${formato(decimales).format(valor)} mm`;
+
+/** Consejos propios de un proyecto (si no hay, se usa el general de `CONSEJO`). */
+const CONSEJO_PROYECTO: Record<string, Partial<Record<GrupoId, string>>> = {
+  medalla: {
+    forma: 'El engranaje queda genial para un premio de robótica, y el escudo, para un equipo.',
+    texto: 'Arriba, el premio o el equipo. Abajo, el año o la clase. Las palabras cortas se leen mejor.',
+    decoracion: 'Para un podio, haz tres medallas: 1º, 2º y 3º. Cambia solo el número del centro.',
+    fijacion: 'Mide tu cinta con una regla antes de elegir. Las de medalla suelen medir unos 20 o 25 mm.',
+  },
+  ficha: {
+    forma: 'El canto de «Moneda» lleva rayitas alrededor, como las monedas de verdad.',
+    texto: 'El texto en curva es opcional: en una ficha pequeña, mejor solo el número.',
+    decoracion: 'Haz fichas de 1, 5 y 10 en colores distintos. En el programa de la impresora puedes poner muchas copias.',
+  },
+};
+
+export const consejoPaso = (plantilla: string, grupo: GrupoId) => CONSEJO_PROYECTO[plantilla]?.[grupo] ?? CONSEJO[grupo];
 
 /** Comparación con objetos conocidos para que el tamaño se entienda (medidas aproximadas). */
 export function comparaTamano(mayorMm: number): string {

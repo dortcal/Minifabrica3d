@@ -1,7 +1,7 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Tarjetas de la portada. `plantilla` enlaza con el registro; sin ella, el proyecto está en camino. */
-export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'figuras' | 'mas';
+export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'figuras' | 'mas';
 
 export interface ProyectoPortada {
   id: IdIlustracion;
@@ -16,7 +16,8 @@ export const PROYECTOS: ProyectoPortada[] = [
   { id: 'iman', titulo: 'Imán para la nevera', frase: 'Con un hueco detrás para pegar el imán.', color: 'var(--turquesa)', plantilla: 'iman' },
   { id: 'placa', titulo: 'Placa con nombre', frase: 'Para la puerta de tu cuarto o de la clase.', color: 'var(--azul)', plantilla: 'placa' },
   { id: 'camiseta', titulo: 'Camiseta de equipo', frase: 'Con tu nombre, tu número y franjas.', color: 'var(--amarillo)', plantilla: 'camiseta' },
-  { id: 'medalla', titulo: 'Medallas y fichas', frase: 'Para juegos, premios y torneos.', color: 'var(--amarillo)' },
+  { id: 'medalla', titulo: 'Medalla', frase: 'Para premios y torneos, con sitio para la cinta.', color: 'var(--violeta)', plantilla: 'medalla' },
+  { id: 'ficha', titulo: 'Fichas y monedas', frase: 'Para juegos, premios de clase o el carro.', color: 'var(--turquesa)', plantilla: 'ficha' },
   { id: 'figuras', titulo: 'Figuras', frase: 'Cubos, cilindros y esferas para combinar.', color: 'var(--rosa)' },
   { id: 'mas', titulo: 'Y mucho más', frase: 'Marcapáginas, letras gigantes, sellos…', color: 'var(--violeta)' },
 ];

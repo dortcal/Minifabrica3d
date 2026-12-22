@@ -38,7 +38,7 @@ export type Campo<P> =
    */
   | (CampoBase<P> & { tipo: 'imagen'; claveNivel: keyof P & string; claveInvertir: keyof P & string });
 
-export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso';
+export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso' | 'reves';
 
 export type Rango = { min: number; max: number };
 
@@ -134,6 +134,9 @@ export const OPCIONES_ICONO = [
   { valor: 'luna', etiqueta: 'Luna' },
   { valor: 'flor', etiqueta: 'Flor' },
   { valor: 'balon', etiqueta: 'Balón' },
+  { valor: 'copa', etiqueta: 'Copa' },
+  { valor: 'corona', etiqueta: 'Corona' },
+  { valor: 'robot', etiqueta: 'Robot' },
   { valor: 'imagen', etiqueta: 'Mi imagen' },
 ] as const;
 

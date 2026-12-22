@@ -5,7 +5,8 @@
  * Salen del MISMO kit que construye las piezas: lo que el alumno elige es lo que se fabrica.
  */
 import type { ManifoldToplevel } from 'manifold-3d';
-import { FORMAS, ICONOS, type Forma, type Icono } from './formas';
+import { ADORNOS, CONTORNOS, FORMAS, ICONOS, ORILLAS, type Adorno, type Contorno, type Forma, type Icono, type Orilla } from './formas';
+import { muestraAdorno, perfilOrilla, siluetaMedalla } from './medallas';
 import { conArena } from './memoria';
 import { prepararKit } from './procesar';
 
@@ -16,6 +17,9 @@ export type { Poligonos };
 export interface Miniaturas {
   formas: Record<Forma, Poligonos>;
   iconos: Record<Icono, Poligonos>;
+  contornos: Record<Contorno, Poligonos>;
+  orillas: Record<Orilla, Poligonos>;
+  adornos: Record<Adorno, Poligonos>;
 }
 
 
@@ -24,5 +28,9 @@ export function miniaturas(wasm: ManifoldToplevel): Miniaturas {
   return conArena(() => ({
     formas: Object.fromEntries(FORMAS.map((f) => [f, aPoligonos(kit.perfilForma(f))])) as Record<Forma, Poligonos>,
     iconos: Object.fromEntries(ICONOS.map((i) => [i, aPoligonos(kit.icono(i, 100))])) as Record<Icono, Poligonos>,
+    // Tamaños pequeños para que los detalles (estrías, bolitas) se distingan en la tarjeta.
+    contornos: Object.fromEntries(CONTORNOS.map((c) => [c, aPoligonos(siluetaMedalla(kit, c, 24).perfil)])) as Record<Contorno, Poligonos>,
+    orillas: Object.fromEntries(ORILLAS.map((o) => [o, aPoligonos(perfilOrilla(kit, o, siluetaMedalla(kit, 'circulo', 24), 0))])) as Record<Orilla, Poligonos>,
+    adornos: Object.fromEntries(ADORNOS.map((a) => [a, aPoligonos(muestraAdorno(kit, a))])) as Record<Adorno, Poligonos>,
   }));
 }

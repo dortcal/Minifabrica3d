@@ -66,6 +66,16 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
           <path d="m80 50 6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#fff" />
         </g>
       )}
+      {id === 'ficha' && (
+        <g>
+          <Pieza color="var(--rosa)" capas={capas} d="M112 22a22 22 0 1 1 0 44a22 22 0 1 1 0-44z" />
+          <path d="M112 53c-3-3-11-7-11-13 0-7 9-8 11-2 2-6 11-5 11 2 0 6-8 10-11 13z" fill="#fff" />
+          <circle cx="64" cy="58" r="40" fill="var(--papel)" />
+          <Pieza color={color} capas={capas} d="M64 22a36 36 0 1 1 0 72a36 36 0 1 1 0-72z" />
+          <circle cx="64" cy="58" r="31" fill="none" stroke="#fff" strokeWidth="7" strokeDasharray="13.6 10.75" strokeDashoffset="6.8" />
+          <text x="64" y="69" textAnchor="middle" className="ilustracion__texto">5</text>
+        </g>
+      )}
       {id === 'figuras' && (
         <g>
           <Pieza color="var(--azul)" capas={capas} d="M18 50h40v46H18z" />
