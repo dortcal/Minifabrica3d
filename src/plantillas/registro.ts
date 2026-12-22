@@ -3,13 +3,15 @@
 /** Registro de plantillas disponibles. Para añadir un proyecto, impórtalo y añádelo aquí. */
 import { camiseta } from './camiseta';
 import { ficha } from './ficha';
+import { figura } from './figura';
 import { iman } from './iman';
 import { llavero } from './llavero';
 import { medalla } from './medalla';
+import { muneco } from './muneco';
 import { placa } from './placa';
 import { trofeo } from './trofeo';
 import type { Plantilla } from './tipos';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const PLANTILLAS: Record<string, Plantilla<any>> = { llavero, iman, placa, camiseta, medalla, ficha, trofeo };
-export type PlantillaId = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'trofeo';
+export const PLANTILLAS: Record<string, Plantilla<any>> = { llavero, iman, placa, camiseta, medalla, ficha, trofeo, muneco, figura };
+export type PlantillaId = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'trofeo' | 'muneco' | 'figura';

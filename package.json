@@ -8,11 +8,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "oxlint src tests",
+    "lint": "oxlint src tests herramientas",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
     "modelos": "vitest run tests/modelos-referencia.test.ts",
+    "muestras": "node scripts/muestras.mjs",
     "e2e": "playwright test",
     "validar": "npm run modelos && python3 -I scripts/validar_modelos.py salida/modelos"
   },

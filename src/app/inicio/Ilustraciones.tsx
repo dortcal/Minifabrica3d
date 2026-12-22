@@ -84,6 +84,18 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
           <path d="m80 20 4.6 9.2 10.2 1.5-7.4 7.2 1.8 10.1-9.2-4.8-9.2 4.8 1.8-10.1-7.4-7.2 10.2-1.5z" fill="#fff" />
         </g>
       )}
+      {id === 'muneco' && (
+        <g>
+          <path d="M53 74 34 58M107 74l19-16" stroke={color} strokeWidth="11" strokeLinecap="round" />
+          <Pieza color={color} capas={capas} d="M62 62h36l6 34a6 6 0 0 1-6 7H62a6 6 0 0 1-6-7z" />
+          <Pieza color="var(--tinta)" capas={capas} d="M56 104a11 8 0 0 1 22 0zM82 104a11 8 0 0 1 22 0z" />
+          <Pieza color={color} capas={capas} d="M46 26 48 4l17 9a40 34 0 0 1 30 0l17-9 2 22a36 30 0 0 1 2 11c0 17-16 29-36 29S44 54 44 37a36 30 0 0 1 2-11z" />
+          <ellipse cx="66" cy="36" rx="6" ry="8" fill="var(--tinta)" /><circle cx="68" cy="33" r="2.4" fill="#fff" />
+          <ellipse cx="94" cy="36" rx="6" ry="8" fill="var(--tinta)" /><circle cx="96" cy="33" r="2.4" fill="#fff" />
+          <path d="M71 50q9 8 18 0" fill="none" stroke="var(--tinta)" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M80 91c-3-3-11-7-11-12 0-6 9-7 11-2 2-5 11-4 11 2 0 5-8 9-11 12z" fill="#fff" />
+        </g>
+      )}
       {id === 'figuras' && (
         <g>
           <Pieza color="var(--azul)" capas={capas} d="M18 50h40v46H18z" />

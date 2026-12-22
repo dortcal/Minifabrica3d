@@ -13,13 +13,13 @@ async function esperarModelo(page: Page) {
   await expect(page.getByTestId('fabricando')).toHaveCount(0, { timeout: 20_000 });
 }
 
-test('portada: nueve proyectos, siete disponibles', async ({ page }, info) => {
+test('portada: diez proyectos, nueve disponibles', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
-  await expect(page.locator('.proyectos__lista > li')).toHaveCount(9);
-  await expect(page.locator('.proyectos__lista a')).toHaveCount(7);
-  await expect(page.getByText('Muy pronto')).toHaveCount(2);
+  await expect(page.locator('.proyectos__lista > li')).toHaveCount(10);
+  await expect(page.locator('.proyectos__lista a')).toHaveCount(9);
+  await expect(page.getByText('Muy pronto')).toHaveCount(1);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });
   // Autoría y licencia con los logotipos oficiales de Creative Commons
@@ -481,5 +481,66 @@ test('trofeo: elegir remate, dos colores, por detrás y descargar', async ({ pag
   expect(descarga.suggestedFilename()).toBe('trofeo-liga-escolar.3mf');
   await page.locator('.numero-colores__opcion', { hasText: 'Un color' }).click();
   await expect(page.getByTestId('filamento-elegido')).not.toHaveText('Negro');
+  expect(errores).toEqual([]);
+});
+
+test('muñeco: elegir personaje, cambiar piezas, sorpresa, dos colores y descargar', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await page.getByTestId('proyecto-muneco').click();
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  // Todas las fotos de las tarjetas se cargan
+  const fotos = page.locator('.opcion__foto');
+  await expect(fotos).toHaveCount(12);
+  for (const f of await fotos.all()) {
+    await f.scrollIntoViewIfNeeded();
+    await expect.poll(() => f.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.getByRole('radio', { name: 'Gato', exact: true }).check();
+  await esperarModelo(page);
+  await page.screenshot({ path: info.outputPath('muneco-personaje.png') });
+
+  // Una pieza distinta: al gato se le pone corona
+  const pasos = page.getByRole('navigation', { name: 'Pasos' });
+  await pasos.getByRole('button', { name: 'Pelo y gorro' }).click();
+  await page.getByRole('group', { name: 'En la cabeza' }).getByRole('radio', { name: 'Corona' }).check();
+  await esperarModelo(page);
+
+  // La sorpresa se puede deshacer
+  await page.getByRole('button', { name: '¡Sorpréndeme!' }).click();
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.getByRole('button', { name: 'Volver al de antes' }).click();
+  await esperarModelo(page);
+  await expect(page.getByRole('group', { name: 'En la cabeza' }).getByRole('radio', { name: 'Corona' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Volver al de antes' })).toHaveCount(0);
+
+  // Con dos colores, la figura conserva el suyo
+  const antes = await page.getByTestId('filamento-elegido').textContent();
+  await page.getByRole('radio', { name: 'Dos colores' }).check();
+  await esperarModelo(page);
+  await expect(page.getByTestId('filamento-elegido')).toHaveText(antes!);
+  await expect(page.getByTestId('dos-colores')).toContainText('impresora de varios colores');
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar 3MF' }).click()]);
+  expect(descarga.suggestedFilename()).toBe('muneco-mi-muneco.3mf');
+  expect((await readFile((await descarga.path())!)).subarray(0, 2).toString()).toBe('PK');
+  expect(errores).toEqual([]);
+});
+
+test('figura: elegir idea, cambiar pisos y ponerle cara', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/figura');
+  await esperarModelo(page);
+  await expect(medidas(page)).toContainText('84,0 mm');
+  await page.getByRole('radio', { name: 'Empezar con un cubo' }).check();
+  await esperarModelo(page);
+  await expect(medidas(page)).toContainText('40 mm');
+  const pasos = page.getByRole('navigation', { name: 'Pasos' });
+  await expect(pasos.getByRole('button', { name: 'Arriba' })).toHaveCount(0); // con una sola figura no hay más pisos
+  await pasos.getByRole('button', { name: 'Efectos' }).click();
+  await page.getByText('Ponerle cara a la figura de arriba').click();
+  await expect(page.getByRole('group', { name: 'Ojos' })).toBeVisible();
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
   expect(errores).toEqual([]);
 });

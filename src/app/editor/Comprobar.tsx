@@ -196,7 +196,9 @@ function ConsejoDosColores({ informe, igual, partes }: { informe: ResultadoMotor
           <p><b>Impresora de varios colores:</b> descarga el 3MF y cada parte saldrá con su filamento.</p>
           {cambio != null
             ? <p><b>Impresora de un color:</b> también se puede. Pide a tu profe que pause la impresión para cambiar el filamento a los <b>{mm(cambio, cambio % 1 ? 1 : 0)}</b>, {partes ? `donde empieza el ${partes.detalle}` : 'donde empiezan las letras'}.</p>
-            : <p>Las letras hundidas se rellenan con el segundo color y quedan lisas. Para esto hace falta una impresora de varios colores.</p>}
+            : partes
+              ? <p>Los dos colores se mezclan en muchas capas: hace falta una impresora de varios colores. Con una de un color, imprime la pieza entera y pinta los detalles con rotulador o pintura acrílica.</p>
+              : <p>Las letras hundidas se rellenan con el segundo color y quedan lisas. Para esto hace falta una impresora de varios colores.</p>}
         </>
       )}
     </div>

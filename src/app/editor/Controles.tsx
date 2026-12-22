@@ -11,6 +11,10 @@ import { decimalesDePaso, mm } from './textos';
 
 type Params = Record<string, unknown>;
 
+/** Fotos en 3D de cada pieza (`npm run muestras`): son archivos aparte, el navegador solo pide las que se ven. */
+const MUESTRAS = import.meta.glob<string>('../muestras/*.webp', { query: '?no-inline', import: 'default', eager: true });
+
+
 export function Miniatura({ poligonos, etiqueta }: { poligonos?: Poligonos; etiqueta?: string }) {
   if (!poligonos) return <span className="miniatura miniatura--cargando" aria-hidden="true" />;
   if (poligonos.length === 0) {
@@ -75,16 +79,19 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
   const id = useId();
   switch (campo.tipo) {
     case 'opcion': {
+      const muestra = (v: string) => (campo.muestras ? MUESTRAS[`../muestras/${campo.muestras}-${v}.webp`] : undefined);
       const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado'].includes(campo.clave);
       return (
         <fieldset className="control">
           <legend className="control__etiqueta">{campo.etiqueta}</legend>
-          <div className={conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
+          <div className={campo.muestras ? `opciones opciones--dibujo opciones--foto${campo.opciones.length <= 3 ? ' opciones--pocas' : ''}` : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
             {campo.opciones.map((o) => (
               <label key={o.valor} className="opcion">
                 <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
                 <span className="opcion__caja">
-                  {visualOpcion(campo.clave, o.valor, miniaturas)}
+                  {campo.muestras
+                    ? <img className="opcion__foto" src={muestra(o.valor)} alt="" width={84} height={84} loading="lazy" decoding="async" />
+                    : visualOpcion(campo.clave, o.valor, miniaturas)}
                   <span className="opcion__nombre">{o.etiqueta}</span>
                 </span>
               </label>
@@ -103,7 +110,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
         <div className="control">
           <div className="control__cabecera">
             <label className="control__etiqueta" htmlFor={id}>{campo.etiqueta}</label>
-            <output className="control__valor" htmlFor={id}>{mm(n, dec)}</output>
+            <output className="control__valor" htmlFor={id}>{campo.unidad ? mm(n, dec) : n}</output>
           </div>
           <div className="deslizador">
             <button type="button" className="boton-redondo" aria-label={`Menos: ${campo.etiqueta}`} disabled={n <= min} onClick={() => onCambio(Math.max(min, redondear(n - campo.paso)))}>−</button>

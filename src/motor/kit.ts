@@ -440,7 +440,7 @@ export class Kit {
     return solido.subtract(perfil.extrude(profundidad + 1).translate([0, 0, -1]));
   }
 
-  // ---------- Piezas de pie (trofeos) ----------
+  // ---------- Piezas de pie (trofeos, muñecos y figuras) ----------
   // El frente mira hacia -y. Los perfiles se dan «como se leen»: x a la derecha, y hacia arriba.
 
   /** Gira un perfil alrededor del eje vertical. El perfil es simétrico: x = radio, y = altura. */
@@ -470,6 +470,19 @@ export class Kit {
   /** Lo mismo, pero hundido: `menor` es el cuerpo encogido la profundidad del grabado. */
   grabadoDePie(solido: Manifold, perfil: CrossSection, menor: Manifold, lado: 'frente' | 'detras' = 'frente'): Manifold {
     return perfil.isEmpty() ? solido : solido.subtract(this.haciaFuera(perfil, lado).subtract(menor));
+  }
+
+  /**
+   * Solo la piel de un relieve: el trozo de perfil que va desde el cuerpo encogido (`menor`) hasta el
+   * hinchado (`mayor`). Sirve para pintarlo del segundo color sin que ese color llegue al centro.
+   */
+  parcheDePie(perfil: CrossSection, mayor: Manifold, menor: Manifold, lado: 'frente' | 'detras' = 'frente'): Manifold {
+    return this.haciaFuera(perfil, lado).intersect(mayor).subtract(menor);
+  }
+
+  /** Apunta un cuerpo ya colocado para que se imprima con el segundo color. */
+  pintar(cuerpo: Manifold): void {
+    if (this.dosColores) this.segundoColor.push(cuerpo);
   }
 
   /**
