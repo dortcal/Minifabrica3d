@@ -4,7 +4,7 @@ import type { Malla } from './tipos';
 
 /**
  * Aristas en las que una malla se roza a sí misma sin llegar a unirse. La malla es correcta, pero los
- * programas que sueldan los vértices iguales (PrusaSlicer) ven ahí una malla abierta y pueden rechazarla.
+ * programas que sueldan los vértices iguales (trimesh, por ejemplo) ven ahí una malla defectuosa.
  */
 export function contarRoces({ posiciones: v, indices: t }: Malla): number {
   const ids = new Map<string, number>();

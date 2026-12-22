@@ -189,7 +189,7 @@ describe('figura con volumen', () => {
     expect(v).toBeLessThan(r.informe.volumenMm3 * 0.05);
   });
 
-  // PrusaSlicer suelda los vértices iguales y rechaza las partes que se rozan a sí mismas.
+  // Los programas que sueldan los vértices iguales ven defectuosa una parte que se roza a sí misma.
   it.each<[EjemploId, Partial<ParamsDibujo>]>([
     ['gato', { segundo: '010000', tamano: 60, escalon: 1.2 }],
     ['gato', { texto: 'MICHI', caras: 'dos' }],

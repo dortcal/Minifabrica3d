@@ -39,6 +39,9 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | CARRO_PROBAR / CARRO_REDONDA | Ficha para el carro de la compra | 23 × 2,2 mm, redonda | Informativos: hay que probarla; si la forma no era redonda, se cambia |
 | Ranura de la medalla | Paso de la cinta | cinta + 2 mm de ancho, 4 mm de alto, 3,5 mm de material alrededor | La calcula el motor |
 | Trofeo sin soportes | Voladizos del remate, las asas y la peana | 45° como mucho | Lo garantiza la geometría y se comprueba capa a capa en las pruebas |
+| Figura de un dibujo | Soportes | Ninguno | Se imprime tumbada, con la cara plana en la cama; cada piso de color se apoya en el de debajo |
+| Encaje de la peana | Holgura de la ranura | 0,2 mm por lado | Fija; pestaña de 3 mm (2 mm en cada mitad si son dos) |
+| Colores que no se rozan | Partes de color que se tocan en una arista | Ninguna | El motor mueve el corte hasta 0,15 mm si hace falta |
 | Trofeo estable | Que no vuelque | más de 20° de inclinación | La peana crece con la altura |
 
 ## 3. Reglas de construcción (las garantiza el motor)
@@ -56,4 +59,5 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 |---|---|---|---|
 | 3MF | Sí (milímetros) | Un color, o dos partes con su color y extrusor (ADR-24) | Recomendado |
 | STL | No (se asume mm) | No | Compatibilidad universal |
+| OBJ | No (se escribe en mm) | No | Seguir la pieza en otros programas de 3D (ADR-32) |
 | `.pf3d.json` | Parámetros del diseño | Sí | Seguir editando más tarde |

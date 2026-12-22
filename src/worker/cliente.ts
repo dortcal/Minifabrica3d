@@ -1,6 +1,7 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Cliente del worker: peticiones con promesa y descarte de resultados obsoletos. */
+import type { Formato } from '../exportar/formatos';
 import type { Miniaturas } from '../motor/miniaturas';
 import type { Plano } from '../motor/procesar';
 import type { Informe, Malla, PartesColor, PiezaMontada } from '../motor/tipos';
@@ -59,7 +60,7 @@ export class ClienteMotor {
     return { parametros: r.parametros, malla: { posiciones: r.posiciones, indices: r.indices }, partes: r.partes, informe: r.informe, plano: r.plano, efectivos: r.efectivos, montaje: r.montaje, milisegundos: r.milisegundos };
   }
 
-  async exportar(formato: 'stl' | '3mf', nombre: string, color?: string, color2?: string): Promise<Blob> {
+  async exportar(formato: Formato, nombre: string, color?: string, color2?: string): Promise<Blob> {
     const r = await this.enviar({ tipo: 'exportar', formato, nombre, color, color2 });
     if (r.tipo !== 'archivo') throw new Error('Respuesta inesperada del motor');
     return new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: r.mime });

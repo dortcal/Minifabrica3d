@@ -296,3 +296,27 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Síntoma:** la prueba de estrés del trofeo abortaba. Medido: cada cambio dejaba sin liberar unos 9 MB en la medalla y entre 13 y 25 MB en el trofeo, hasta agotar la memoria del motor. Afectaba a **todos** los proyectos ya publicados.
 - **Causa:** en manifold-3d 4 `Manifold` es una función envoltorio y los métodos reales están en la clase interna, un nivel más arriba en la cadena de prototipos. `instrumentarManifold` solo miraba el primer nivel, así que los sólidos creados con `extrude`, `translate`, `subtract`… nunca entraban en el Arena. Los contadores no lo veían porque solo cuentan lo registrado.
 - **Arreglo:** se recorre toda la cadena de prototipos. `tests/memoria.test.ts` pregunta a cada objeto si está borrado de verdad (falla con el código anterior).
+
+## ADR-32. Descarga también en OBJ (22/12/2026)
+
+**Petición del autor:** poder guardar las creaciones también en OBJ.
+
+- **Para qué:** llevar la pieza a otros programas de 3D (Blender, por ejemplo). Para imprimir se sigue recomendando 3MF, que es el botón principal; STL y OBJ quedan debajo, a la misma altura.
+- **Cómo:** escritor propio en `src/exportar/obj.ts`, con la misma malla validada que el STL: milímetros, z hacia arriba, vértices compartidos y una sola pieza.
+- **Sin colores:** en OBJ los colores van en un segundo archivo (`.mtl`) que se pierde al copiar solo el `.obj`. La variante con color por vértice no es parte del formato original y no todos los programas la leen. A dos colores, el OBJ es la pieza entera, como el STL.
+- **Ejes:** OBJ no dice qué eje va hacia arriba. Se usa z, como en el STL, para que en el laminador salga apoyada. En programas que esperan y hacia arriba saldrá tumbada; la guía explica cómo importarla en Blender.
+- **Verificación:** `scripts/validar_modelos.py --laminar` comprueba cada OBJ con trimesh (y que mide lo mismo que el STL) y lo lamina con PrusaSlicer. Cura, OrcaSlicer y Bambu Studio lo admiten según su documentación; falta probarlo en ellos.
+
+## ADR-33. Del dibujo al 3D (22/12/2026)
+
+**Petición del autor:** diseñar un muñeco o figura a partir de un SVG plano, dándole volumen y altura.
+
+- **Límite de partida:** un dibujo plano no dice cómo son el perfil ni la espalda. La app no los inventa: ofrece tres volúmenes (inflado, por pisos y liso) y deja elegir la altura de cada color. La espalda queda plana, o lisa e inflada con «dos mitades». Descartado usar IA para adivinar la forma: exige un servicio externo.
+- **Lectura en el navegador:** el SVG (o PNG, JPG…) se pinta en un lienzo y se reduce a una silueta y hasta 6 zonas de color, en una rejilla de 240 puntos como mucho. Admite cualquier SVG sin interpretar sus trazados, pero los detalles más finos que esa rejilla se pierden. El diseño guarda la rejilla, no el archivo.
+- **Inflado:** se resuelve la ecuación de Poisson en la silueta y se toma la raíz: las partes anchas suben más y las estrechas menos, sin costuras.
+- **Se imprime tumbada y sin soportes**, valga el dibujo que valga. Para ponerla de pie lleva una pestaña que encaja en la ranura de una peana aparte. Descartado imprimirla de pie: brazos y orejas necesitarían soportes.
+- **Varias piezas en un archivo:** primer proyecto que las tiene. La pieza declara su `montaje` (qué caja de la cama va dónde) y el visor la enseña montada con la misma malla que se descarga.
+- **Dos colores:** el segundo es una piel de 1,3 mm en las zonas elegidas. Como sigue el relieve, está a distintas alturas y hace falta una impresora de varios colores; la app lo dice.
+- **Partes que se rozan:** una parte de color puede tocarse a sí misma en una arista. PrusaSlicer lo acepta, pero los programas que sueldan vértices iguales (trimesh, en nuestra validación) la ven defectuosa. El motor cuenta esos roces (`src/motor/roces.ts`) y, si hay, mueve el corte unas centésimas. Medido en 288 combinaciones de ejemplos, tamaños y escalones: ninguno.
+- **Tiempo de impresión:** PrusaSlicer con perfil genérico (capa 0,2 mm, sin soportes) estima 1 h 25 min para el gato de 70 mm con peana y 3 h 13 min para el dinosaurio de 80 mm en dos mitades.
+- **Pendiente:** imprimir una figura real (encaje de la peana, pegado de las dos mitades).

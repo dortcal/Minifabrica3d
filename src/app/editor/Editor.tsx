@@ -11,6 +11,7 @@ import { cabeceraFigura, digito } from '../../motor/figura';
 import type { Forma } from '../../motor/formas';
 import { medidasMontado } from '../../motor/montaje';
 import type { Miniaturas } from '../../motor/miniaturas';
+import type { Formato } from '../../exportar/formatos';
 import { proyectoAJSON } from '../../exportar/proyecto';
 import { Disenos, nuevoId, type Diseno } from '../../almacen/disenos';
 import { misDisenos } from '../../almacen/navegador';
@@ -213,7 +214,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const nombreDiseno = `${plantilla.nombreCorto}: ${nombre}`;
   const archivo = nombreSeguro(`${plantillaId}-${nombre}`);
 
-  const onDescargar = async (formato: 'stl' | '3mf') => {
+  const onDescargar = async (formato: Formato) => {
     descargar(await motor.exportar(formato, nombre, color, color2 ?? undefined), `${archivo}.${formato}`);
     // Lo que se descarga también queda en «Mis diseños», aunque no se haya cambiado nada.
     setGuardado((e) => (e === 'nuevo' ? 'pendiente' : e));
