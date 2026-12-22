@@ -46,6 +46,10 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-imagen-cara', 'llavero', { texto: 'SOL', icono: 'imagen', imagen: CARA, posicionIcono: 'izquierda' }],
   ['iman-imagen-huella-grabado', 'iman', { forma: 'circulo', ancho: 50, alto: 50, texto: '', icono: 'imagen', imagen: HUELLA, acabado: 'grabado', alturaRelieve: 1 }],
   ['placa-imagen-libre-alreves', 'placa', { icono: 'imagen', imagen: CARA, imagenAlReves: true, posicionIcono: 'izquierda' }],
+  ['llavero-cursiva-lucia', 'llavero', { texto: 'Lucía', fuente: 'cursiva' }],
+  ['iman-cursiva-grabado', 'iman', { forma: 'circulo', ancho: 55, alto: 55, texto: 'Mamá', fuente: 'cursiva', acabado: 'grabado', alturaRelieve: 1 }],
+  ['llavero-videojuego-nivel', 'llavero', { texto: 'NIVEL 2', fuente: 'videojuego', icono: 'estrella', posicionIcono: 'derecha' }],
+  ['placa-videojuego-aula', 'placa', { texto: 'AULA\nCÓDIGO', alto: 55, fuente: 'videojuego', icono: 'ninguno' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
 ];
 
@@ -56,6 +60,8 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['iman-hola-2c', 'iman', { texto: '¡Hola!', icono: 'corazon' }],
   ['placa-aula-2c', 'placa', {}],
   ['llavero-imagen-huella-2c', 'llavero', { texto: 'TOBY', icono: 'imagen', imagen: HUELLA, posicionIcono: 'derecha' }],
+  ['llavero-cursiva-2c', 'llavero', { texto: 'Sofía', fuente: 'cursiva', icono: 'corazon', posicionIcono: 'derecha' }],
+  ['llavero-videojuego-incrustado-2c', 'llavero', { texto: 'GAME', fuente: 'videojuego', acabado: 'grabado', alturaRelieve: 1 }],
   ['camiseta-dozc-2c', 'camiseta', { nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026', ancho: 106, alto: 105 }],
   ['camiseta-grabada-2c', 'camiseta', { uso: 'colgar', acabado: 'grabado', alturaRelieve: 1, nombre: 'Ñandú', numero: '23', linea2: '' }],
 ];

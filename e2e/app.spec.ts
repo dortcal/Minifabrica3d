@@ -360,3 +360,26 @@ for (const [id, ancho] of [['llavero', 1366], ['iman', 1366], ['placa', 1366], [
     await expect(page.getByTestId('descargas')).toHaveClass(/resaltar/);
   });
 }
+
+test('tipos de letra nuevos: Cursiva y Videojuego se ven en el selector y en la pieza', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/llavero');
+  await esperarModelo(page);
+  await page.getByRole('button', { name: 'Siguiente: Texto' }).click();
+  await expect(page.getByRole('group', { name: 'Tipo de letra' }).getByRole('radio')).toHaveCount(6);
+  // Las muestras «Abc» usan la fuente de verdad (servida por el propio sitio), no una de sustitución.
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => [document.fonts.check("400 20px 'Pacifico'"), document.fonts.check("700 20px 'Pixelify Sans'")])).toEqual([true, true]);
+  await page.getByLabel('Tu nombre o palabra').fill('Lucía');
+  for (const [nombre, archivo] of [['Cursiva', 'cursiva'], ['Videojuego', 'videojuego']] as const) {
+    const antes = await medidas(page).textContent();
+    await page.getByRole('radio', { name: nombre }).check();
+    await esperarModelo(page);
+    await expect(page.getByRole('radio', { name: nombre })).toBeChecked();
+    await expect(page.getByTestId('fabricando')).toHaveCount(0);
+    expect(await medidas(page).textContent()).toBe(antes); // la pieza mide lo mismo: solo cambian las letras
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: info.outputPath(`letra-${archivo}.png`) });
+  }
+  expect(errores).toEqual([]);
+});
