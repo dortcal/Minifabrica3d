@@ -19,7 +19,7 @@ Aplicación web **100 % estática** que se ejecuta en el navegador. No hay servi
 │  Motor (manifold-3d WASM) ← Plantilla.build(params, kit)                 │
 │  Texto (opentype.js) · Iconos (SVG → polígonos)                          │
 │  Validador → InformeImprimible                                           │
-│  Exportadores → STL binario · 3MF                                        │
+│  Exportadores → STL binario · 3MF · OBJ                                  │
 └──────────────────────────────────────────────────────────────────────────┘
                │
          Almacenamiento: IndexedDB (diseños) · descarga/carga .pf3d.json
@@ -34,7 +34,7 @@ Aplicación web **100 % estática** que se ejecuta en el navegador. No hay servi
 | `plantillas/<id>/` | **Una carpeta por proyecto**: `definicion.ts` (metadatos + controles), `build.ts` (geometría), `ayuda.ts` (consejos y retos), `miniatura.svg` | React, Three.js |
 | `motor/` | Inicialización de Manifold, *kit* de construcción (formas base, texto, iconos, agujeros, alojamientos), utilidades 2D | UI |
 | `validacion/` | Reglas de fabricabilidad, informe con mensajes para niños | UI |
-| `exportar/` | `stl.ts`, `tresmf.ts`, `proyecto.ts` (JSON) | UI |
+| `exportar/` | `stl.ts`, `tresmf.ts`, `obj.ts`, `proyecto.ts` (JSON) | UI |
 | `visor/` | Clase `Visor` (escena, luces, cámara, controles de órbita, cotas, vista inicial) | plantillas |
 | `almacen/` | IndexedDB, migraciones de esquema | geometría |
 | `educacion/` | Guía de laminadores, glosario, retos | geometría |
@@ -91,7 +91,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 | Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27) |
 | Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`), `medalla/` y `ficha/` (cara común en `redondas.ts`, siluetas y adornos en `src/motor/medallas.ts`), `trofeo/` (volúmenes en `src/motor/trofeos.ts`, ADR-30) |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
-| Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
+| Exportadores | `src/exportar/{malla,stl,tresmf,obj,formatos,numeros,proyecto}.ts` |
 | Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |
 | Visor | `src/visor/Visor.ts` (contorno de aristas de la malla, solo visual; incluye `captura()` para las miniaturas de «Mis diseños») |
 | Almacén | `src/almacen/disenos.ts` (lógica pura: validar, guardar, listar, importar, límite de 60) y `navegador.ts` (IndexedDB con idb-keyval, respaldo en memoria) |

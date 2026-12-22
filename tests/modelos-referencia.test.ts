@@ -8,6 +8,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import { procesar } from '../src/motor/procesar';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
+import { aOBJ } from '../src/exportar/obj';
 import { a3MF, a3MFDosColores } from '../src/exportar/tresmf';
 import { entorno } from './entorno';
 import { CARA, HUELLA } from './imagenes-prueba';
@@ -100,6 +101,7 @@ describe('batería de modelos de referencia', () => {
     expect(r.informe.avisos.filter((a) => a.gravedad === 'bloqueo')).toEqual([]);
     expect(r.informe.piezas).toBe(1);
     writeFileSync(new URL(`${nombre}.stl`, dir), aSTLBinario(r.malla, nombre));
+    writeFileSync(new URL(`${nombre}.obj`, dir), aOBJ(r.malla, nombre));
     writeFileSync(new URL(`${nombre}.3mf`, dir), a3MF(r.malla, { nombre }));
     resumen[nombre] = { ...r.informe, avisos: r.informe.avisos.map((a) => a.codigo), ms: r.milisegundos };
     writeFileSync(new URL('resumen.json', dir), JSON.stringify(resumen, null, 1));

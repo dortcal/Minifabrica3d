@@ -3,6 +3,7 @@
 /** Panel «¿Se puede imprimir?»: semáforo, avisos explicados, medidas, color y descargas. */
 import { useState } from 'react';
 import { PARTES_POR_DEFECTO, type Aviso, type NombresPartes } from '../../motor/tipos';
+import type { Formato } from '../../exportar/formatos';
 import { enlaceImprimir } from '../ruta';
 import { Creditos } from '../Creditos';
 import type { ResultadoMotor } from '../../worker/cliente';
@@ -32,7 +33,7 @@ interface Props {
   partes?: NombresPartes;
   /** Pieza que se mira de pie: la medida z es el alto, no el grosor. */
   dePie?: boolean;
-  onDescargar: (formato: 'stl' | '3mf') => Promise<void>;
+  onDescargar: (formato: Formato) => Promise<void>;
   onGuardar: () => void;
 }
 
@@ -43,7 +44,7 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
   const listo = Boolean(informe?.imprimible) && !calculando && !error;
   const estado = error || (informe && !informe.imprimible) ? 'ko' : calculando || !informe ? 'calculando' : 'ok';
 
-  const descargar = async (f: 'stl' | '3mf') => {
+  const descargar = async (f: Formato) => {
     await onDescargar(f);
     setDescargado(true);
   };
@@ -112,13 +113,18 @@ export function Comprobar({ piezas, resultado, calculando, error, color, onColor
         <button type="button" className="boton boton--principal" disabled={!listo} onClick={() => descargar('3mf')}>
           Descargar 3MF
         </button>
-        <button type="button" className="boton" disabled={!listo} onClick={() => descargar('stl')}>
-          Descargar STL
-        </button>
+        <div className="descargas__otros">
+          <button type="button" className="boton" disabled={!listo} onClick={() => descargar('stl')}>
+            Descargar STL
+          </button>
+          <button type="button" className="boton" disabled={!listo} onClick={() => descargar('obj')}>
+            Descargar OBJ
+          </button>
+        </div>
         <p className="descargas__nota">
           {color2 === null
-            ? <><b>3MF</b> guarda las medidas en milímetros y el color. <b>STL</b> lo abren todos los programas, pero sin color.</>
-            : <><b>3MF</b> guarda las dos partes, cada una con su color. <b>STL</b> es una sola pieza, sin colores.</>}
+            ? <><b>3MF</b> guarda las medidas en milímetros y el color. <b>STL</b> lo abren todos los programas de impresión, pero sin color. <b>OBJ</b> sirve para seguir en otros programas de 3D, también sin color.</>
+            : <><b>3MF</b> guarda las dos partes, cada una con su color. <b>STL</b> y <b>OBJ</b> son una sola pieza, sin colores.</>}
         </p>
         <button type="button" className="boton boton--suave" disabled={!resultado} onClick={onGuardar}>
           Descargar una copia de mi diseño

@@ -18,6 +18,8 @@ import { miniaturas } from '../motor/miniaturas';
 import { procesar } from '../motor/procesar';
 import type { Malla, NombresPartes, PartesColor } from '../motor/tipos';
 import { PLANTILLAS } from '../plantillas/registro';
+import { MIME } from '../exportar/formatos';
+import { aOBJ } from '../exportar/obj';
 import { aSTLBinario } from '../exportar/stl';
 import { a3MF, a3MFDosColores } from '../exportar/tresmf';
 import type { Peticion, Respuesta } from './mensajes';
@@ -54,14 +56,15 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
         transferir);
     } else if (p.tipo === 'exportar') {
       if (!ultimaMalla) throw new Error('Todavía no hay ningún modelo para descargar.');
-      // El STL no guarda colores: siempre es la pieza entera. El 3MF lleva las dos partes si las hay.
+      // STL y OBJ van sin colores: siempre son la pieza entera. El 3MF lleva las dos partes si las hay.
       const bytes = p.formato === 'stl'
         ? aSTLBinario(ultimaMalla, p.nombre)
-        : ultimasPartes
-          ? a3MFDosColores(ultimasPartes, { nombre: p.nombre, color: p.color, color2: p.color2, partes: ultimosNombres })
-          : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
-      responder({ tipo: 'archivo', id: p.id, bytes, extension: p.formato,
-        mime: p.formato === 'stl' ? 'model/stl' : 'model/3mf' }, [bytes.buffer]);
+        : p.formato === 'obj'
+          ? aOBJ(ultimaMalla, p.nombre)
+          : ultimasPartes
+            ? a3MFDosColores(ultimasPartes, { nombre: p.nombre, color: p.color, color2: p.color2, partes: ultimosNombres })
+            : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
+      responder({ tipo: 'archivo', id: p.id, bytes, extension: p.formato, mime: MIME[p.formato] }, [bytes.buffer]);
     } else if (p.tipo === 'miniaturas') {
       responder({ tipo: 'miniaturas', id: p.id, miniaturas: miniaturas(await wasm) });
     }

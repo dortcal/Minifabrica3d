@@ -81,11 +81,12 @@ test('llavero completo: personalizar, comprobar proporciones y descargar', async
   expect(pintado).toBe(true);
 
   await page.getByRole('radio', { name: 'Turquesa' }).check();
-  for (const formato of ['3MF', 'STL'] as const) {
+  for (const formato of ['3MF', 'STL', 'OBJ'] as const) {
     const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Descargar ${formato}` }).click()]);
     expect(descarga.suggestedFilename()).toBe(`llavero-mateo.${formato.toLowerCase()}`);
     const bytes = await readFile((await descarga.path())!);
     if (formato === 'STL') expect(bytes.length).toBe(84 + 50 * bytes.readUInt32LE(80));
+    else if (formato === 'OBJ') expect(bytes.toString('utf8')).toMatch(/^# Mateo - PequeFabrica 3D - unidades: mm\no Mateo\nv [\s\S]+\nf \d+ \d+ \d+\n$/);
     else expect(bytes.subarray(0, 2).toString()).toBe('PK');
   }
   await expect(page.getByRole('heading', { name: '¿Y ahora?' })).toBeVisible();

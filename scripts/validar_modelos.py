@@ -2,6 +2,7 @@
 """Validación independiente de los modelos exportados (no usa nuestro código).
 
 - trimesh: malla estanca, orientación coherente, una pieza, sin triángulos degenerados.
+- OBJ: las mismas comprobaciones con trimesh, y mismo volumen y medidas que el STL.
 - lib3mf (biblioteca oficial del 3MF Consortium) en modo estricto: el 3MF se lee sin avisos
   y la malla es «manifold y orientada»; unidad = milímetros.
 - 3MF a dos colores (*-2c.3mf): dos mallas estancas sin solaparse agrupadas en un objeto.
@@ -16,7 +17,7 @@ import lib3mf
 import trimesh
 
 
-def validar_stl(ruta):
+def validar_malla(ruta):
     m = trimesh.load(ruta, force="mesh")
     errores = []
     if not m.is_watertight: errores.append("no es estanca")
@@ -146,10 +147,14 @@ def main():
     informe = {}
     for stl in sorted(glob.glob(os.path.join(carpeta, "*.stl"))):
         nombre = os.path.basename(stl)[:-4]
-        errores, datos = validar_stl(stl)
+        errores, datos = validar_malla(stl)
+        errores_obj, datos_obj = validar_malla(stl[:-4] + ".obj")
+        errores += [f"OBJ: {e}" for e in errores_obj]
+        if abs(datos_obj["volumen"] - datos["volumen"]) > 0.11 or any(abs(a - b) > 0.011 for a, b in zip(datos_obj["medidas"], datos["medidas"])):
+            errores.append(f"OBJ distinto del STL: {datos_obj}")
         errores += validar_3mf(stl[:-4] + ".3mf", w)
         if con_laminador:
-            errores += laminar(stl) + laminar(stl[:-4] + ".3mf")
+            errores += laminar(stl) + laminar(stl[:-4] + ".3mf") + laminar(stl[:-4] + ".obj")
         informe[nombre] = {"ok": not errores, "errores": errores, **datos}
         print(("OK   " if not errores else "FALLO") + f" {nombre} {datos} {'; '.join(errores)}")
         fallos += bool(errores)
