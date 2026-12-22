@@ -336,10 +336,11 @@ export class Kit {
   /**
    * Texto en curva, centrado arriba o abajo de un círculo con centro en el origen y siempre legible
    * del derecho. `radio` es el de la línea media de las letras. Si ocupa más de `gradosMax`, se
-   * reducen las letras (la altura real se devuelve en `altura`).
+   * reducen las letras (la altura real se devuelve en `altura`). `ligada`: letra de mano, sin separar
+   * las letras para que sigan enlazadas.
    */
   textoArco(
-    fuente: Fuente, cadena: string, alturaMayuscula: number, radio: number, lugar: 'arriba' | 'abajo', gradosMax: number,
+    fuente: Fuente, cadena: string, alturaMayuscula: number, radio: number, lugar: 'arriba' | 'abajo', gradosMax: number, ligada = false,
   ): ResultadoTexto & { altura: number; grados: number } {
     const omitidos = new Set<string>();
     const letras = [...cadena.trim()].filter((ch) => {
@@ -350,7 +351,7 @@ export class Kit {
     }).map((ch) => fuente.charToGlyph(ch));
     const { abajo, arriba } = this.extremosTexto(fuente, cadena);
     // Separación extra: en curva, los pies (o las cabezas) de las letras se acercan entre sí.
-    const EXTRA = 0.06;
+    const EXTRA = ligada ? 0 : 0.06;
     const avances = letras.map((g, i) => (g.advanceWidth ?? 0) / fuente.unitsPerEm
       + (i < letras.length - 1 ? fuente.getKerningValue(g, letras[i + 1]) / fuente.unitsPerEm + EXTRA : 0));
     const totalEm = avances.reduce((s, a) => s + a, 0);

@@ -10,6 +10,8 @@ import redonda from '@fontsource/fredoka/files/fredoka-latin-700-normal.woff?url
 import divertida from '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff?url';
 import clara from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff?url';
 import deportiva from '@fontsource/oswald/files/oswald-latin-700-normal.woff?url';
+import cursiva from '@fontsource/pacifico/files/pacifico-latin-400-normal.woff?url';
+import videojuego from '@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff?url';
 import { cargarFuente, type FuenteId } from '../motor/fuentes';
 import { iniciarManifold } from '../motor/manifold';
 import { miniaturas } from '../motor/miniaturas';
@@ -20,7 +22,7 @@ import { aSTLBinario } from '../exportar/stl';
 import { a3MF, a3MFDosColores } from '../exportar/tresmf';
 import type { Peticion, Respuesta } from './mensajes';
 
-const URL_FUENTES: Record<FuenteId, string> = { redonda, divertida, clara, deportiva };
+const URL_FUENTES: Record<FuenteId, string> = { redonda, divertida, clara, deportiva, cursiva, videojuego };
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 const responder = (r: Respuesta, transferir: Transferable[] = []) => ctx.postMessage(r, transferir);
 

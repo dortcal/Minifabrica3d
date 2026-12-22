@@ -50,7 +50,8 @@ export function siluetaMedalla(kit: Kit, id: Contorno, diametro: number): Siluet
     }
     case 'engranaje': {
       const n = 12, pts: Vec2[] = [];
-      const perfil: [number, number][] = [[-0.36, 0.86], [-0.23, 1], [0.23, 1], [0.36, 0.86]]; // [fracción de paso, radio]
+      const punta = 1 / Math.cos((0.23 * VUELTA) / 12); // para que de diente a diente mida justo el diámetro
+      const perfil: [number, number][] = [[-0.36, 0.86], [-0.23, punta], [0.23, punta], [0.36, 0.86]]; // [fracción de paso, radio]
       for (let i = 0; i < n; i++) {
         for (const [f, r] of perfil) {
           const a = Math.PI / 2 - ((i + f) * VUELTA) / n;

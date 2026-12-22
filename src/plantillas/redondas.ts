@@ -102,6 +102,7 @@ export function componerRedonda(kit: Kit, o: CaraRedonda) {
   let libre = s.radioCara - margen - anchoOrilla(o.orilla, s.radioCara) - AIRE;
 
   // ---- Franja del texto en curva (y de las estrellas) ----
+  let subir = 0; // cuánto se desplaza el centro cuando solo hay texto a un lado
   const textos: CrossSection[] = [];
   const adornos: CrossSection[] = [];
   const arriba = o.textoArriba.trim(), abajo = o.textoAbajo.trim();
@@ -113,7 +114,7 @@ export function componerRedonda(kit: Kit, o: CaraRedonda) {
     const radio = libre - alto / 2;
     const linea = (texto: string, lugar: 'arriba' | 'abajo', gradosMax: number): number => {
       if (!texto) return 0;
-      const r = kit.textoArco(o.fuente, texto, o.alturaLetra, radio, lugar, gradosMax);
+      const r = kit.textoArco(o.fuente, texto, o.alturaLetra, radio, lugar, gradosMax, o.fuenteId === 'cursiva');
       r.omitidos.forEach((c) => omitidos.add(c));
       if (r.perfil.isEmpty()) return 0;
       textos.push(r.perfil);
@@ -132,13 +133,15 @@ export function componerRedonda(kit: Kit, o: CaraRedonda) {
     const gArriba = linea(arriba, 'arriba', gAbajo ? Math.min(240, 360 - 2 * SEPARACION - gAbajo) : 260);
 
     if (estrellas) {
-      const estrella = kit.icono('estrella', Math.min(o.alturaLetra * 1.15, alto));
-      const ancho = ((o.alturaLetra * 1.15) / radio) * (180 / Math.PI);
+      // Las puntas de menos de 0,8 mm no se pueden imprimir: se redondean.
+      const lado = Math.max(5, o.alturaLetra * 1.15);
+      const estrella = kit.icono('estrella', lado).offset(-0.4, 'Round', 2, 24).offset(0.4, 'Round', 2, 24);
+      const ancho = (lado / radio) * (180 / Math.PI);
       const poner = (grados: number) => adornos.push(estrella.translate([0, radio]).rotate(grados));
       if (gArriba && gAbajo) {
         // Una a cada lado, en mitad del hueco entre los dos textos.
         const hueco = (360 - gArriba - gAbajo) / 2;
-        if (hueco > ancho * 1.25) for (const lado of [1, -1]) poner(lado * (gArriba / 2 + hueco / 2));
+        if (hueco > ancho * 1.25) for (const signo of [1, -1]) poner(signo * (gArriba / 2 + hueco / 2));
       } else {
         // Tres (o las que quepan) en el lado libre.
         const centro = gArriba ? 180 : 0;
@@ -147,13 +150,22 @@ export function componerRedonda(kit: Kit, o: CaraRedonda) {
         for (const i of hueco > paso * 3 ? [-1, 0, 1] : [0]) poner(centro + i * paso);
       }
     }
-    libre = radio - alto / 2 - AIRE;
+    const dentro = radio - alto / 2 - AIRE;
+    if (!estrellas && Boolean(gArriba) !== Boolean(gAbajo)) {
+      // Con texto a un solo lado, el centro se aparta de él y crece sin tocar las letras de los extremos.
+      const medio = ((gArriba + gAbajo) / 2) * (Math.PI / 180);
+      const d = Math.min((libre - dentro) / 2, 1 / Math.max(0.01, 1 - Math.cos(Math.min(medio, Math.PI))));
+      subir = gArriba ? -d : d;
+      libre = dentro + d;
+    } else {
+      libre = dentro;
+    }
   }
 
   // ---- Laurel y centro ----
   libre = Math.max(2, libre);
   if (o.adorno === 'laurel') {
-    adornos.push(perfilLaurel(kit, libre));
+    adornos.push(perfilLaurel(kit, libre).translate([0, subir]));
     libre *= HUECO_LAUREL;
   }
   let centroTexto = kit.vacio(), centroDibujo = kit.vacio();
@@ -179,8 +191,8 @@ export function componerRedonda(kit: Kit, o: CaraRedonda) {
     const llenos = ps.filter((p) => !p.isEmpty());
     return llenos.length ? kit.CS.union(llenos).translate([0, s.cy]).intersect(s.perfil) : kit.vacio();
   };
-  const texto = mover([...textos, centroTexto]);
-  const dibujo = mover([...adornos, centroDibujo]);
+  const texto = mover([...textos, centroTexto.translate([0, subir])]);
+  const dibujo = mover([...adornos, centroDibujo.translate([0, subir])]);
   return { decoracion: kit.CS.union([orilla, texto, dibujo]), detalles: [{ nombre: 'texto', perfil: texto }, { nombre: 'dibujo', perfil: dibujo }], avisos };
 }
 

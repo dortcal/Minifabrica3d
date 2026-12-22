@@ -12,7 +12,9 @@ import type { Kit } from '../src/motor/kit';
 import { llavero } from '../src/plantillas/llavero';
 import { placa } from '../src/plantillas/placa';
 import { camiseta, LETRA_MINIMA } from '../src/plantillas/camiseta';
-import { aplicarCambio, normalizarParametros, type Campo } from '../src/plantillas/tipos';
+import { aplicarCambio, normalizarParametros, OPCIONES_FUENTE, type Campo } from '../src/plantillas/tipos';
+import { FUENTES } from '../src/motor/fuentes';
+import { porcentajeFino } from '../src/validacion/inspeccionar';
 import { entorno } from './entorno';
 
 let wasm: ManifoldToplevel;
@@ -249,7 +251,7 @@ describe('camiseta', () => {
     for (const acabado of ['relieve', 'grabado'] as const)
       for (const [franjasMangas, franjaAbajo] of [[true, true], [true, false], [false, true], [false, false]])
         for (const borde of [true, false])
-          for (const fuente of ['deportiva', 'redonda', 'clara', 'divertida'] as const) {
+          for (const { valor: fuente } of OPCIONES_FUENTE) {
             const r = procesar(wasm, camiseta, { uso, acabado, franjasMangas, franjaAbajo, borde, fuente, alturaRelieve: 1 });
             const id = `${uso}/${acabado}/${franjasMangas}/${franjaAbajo}/${borde}/${fuente}`;
             expect(bloqueos(r), id).toEqual([]);
@@ -335,5 +337,44 @@ describe('rendimiento', () => {
     procesar(wasm, llavero, { texto: 'calentar' });
     const r = procesar(wasm, llavero, { texto: 'VELOCIDAD', icono: 'flor' });
     expect(r.milisegundos).toBeLessThan(150);
+  });
+});
+
+describe('tipos de letra', () => {
+  it('el selector ofrece exactamente las fuentes del catálogo del motor', () => {
+    expect(OPCIONES_FUENTE.map((o) => o.valor).sort()).toEqual(Object.keys(FUENTES).sort());
+  });
+
+  it.each(OPCIONES_FUENTE.map((o) => o.valor))('%s: tiene todas las letras y signos del español', (fuente) => {
+    const f = fuenteCargada(fuente);
+    const faltan = [...'ÁÉÍÓÚÜÑáéíóúüñ¡¿!?·.,-0123456789'].filter((c) => f.charToGlyph(c).index === 0);
+    expect(faltan).toEqual([]);
+  });
+
+  it.each(OPCIONES_FUENTE.map((o) => o.valor))('%s: el llavero de serie sale de una pieza y sin avisos de letras finas', (fuente) => {
+    for (const texto of ['LUCÍA', 'Ñandú ¡Sí!']) {
+      const r = procesar(wasm, llavero, { texto, fuente });
+      expect(bloqueos(r), `${fuente} ${texto}`).toEqual([]);
+      expect(r.informe.piezas).toBe(1);
+      expect(r.informe.avisos.map((a) => a.codigo), `${fuente} ${texto}`).not.toContain('A1_FINO');
+      expect(r.informe.avisos.map((a) => a.codigo)).not.toContain('TXT_OMITIDOS');
+    }
+  });
+
+  it('cursiva: las letras de una palabra salen enlazadas en un solo trozo', () => {
+    conArena(() => {
+      const { perfil } = kit.texto(fuenteCargada('cursiva'), 'mamá', 10);
+      // Solo la tilde queda suelta (va pegada a la base igualmente).
+      expect(perfil.decompose().length).toBe(2);
+    });
+  });
+
+  it.each(['cursiva', 'videojuego'] as const)('%s: la letra mínima de la camiseta cumple la regla A1 y por debajo no', (fuente) => {
+    conArena(() => {
+      const f = fuenteCargada(fuente);
+      const fino = (h: number) => porcentajeFino(kit.texto(f, 'FÚTBOL SALA · 2026 ÑANDÚ', h).perfil, 0.8);
+      expect(fino(LETRA_MINIMA[fuente])).toBeLessThan(5);
+      expect(fino(LETRA_MINIMA[fuente] - 0.5)).toBeGreaterThan(5);
+    });
   });
 });
