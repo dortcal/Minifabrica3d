@@ -35,22 +35,37 @@ function registrar(resultado: unknown, clases: Function[]): void {
 export function instrumentarManifold(m: ManifoldToplevel): void {
   if (instrumentado) return;
   instrumentado = true;
-  const clases: Function[] = [m.CrossSection, m.Manifold];
-  for (const clase of clases) {
-    const objetivos: Record<string, unknown>[] = [clase as unknown as Record<string, unknown>, clase.prototype];
-    for (const obj of objetivos) {
-      for (const nombre of Object.getOwnPropertyNames(obj)) {
-        if (['constructor', 'delete', 'prototype', 'length', 'name'].includes(nombre)) continue;
-        const desc = Object.getOwnPropertyDescriptor(obj, nombre);
-        if (!desc || typeof desc.value !== 'function' || !desc.writable) continue;
-        const original = desc.value as (...a: unknown[]) => unknown;
-        obj[nombre] = function (this: unknown, ...args: unknown[]) {
-          const r = original.apply(this, args);
-          registrar(r, clases);
-          return r;
-        };
-      }
-    }
+  // Desde manifold-3d 4, `Manifold` es una función envoltorio: sus métodos y los objetos que devuelven
+  // cuelgan de la clase interna, un escalón más arriba en la cadena de prototipos. Hay que recorrerla.
+  const clases: Function[] = [];
+  for (const clase of [m.CrossSection, m.Manifold] as Function[]) {
+    const prototipos = cadenaDePrototipos(clase.prototype);
+    clases.push(prototipos.at(-1)!.constructor);
+    for (const obj of [clase as unknown as Record<string, unknown>, ...prototipos]) envolver(obj, clases);
+  }
+}
+
+/** Prototipos propios de una clase de Manifold, sin la base común de embind (la que define `delete`). */
+function cadenaDePrototipos(inicio: object): Record<string, unknown>[] {
+  const cadena: Record<string, unknown>[] = [];
+  for (let p: object | null = inicio; p && !Object.hasOwn(p, 'delete'); p = Object.getPrototypeOf(p)) {
+    cadena.push(p as Record<string, unknown>);
+  }
+  return cadena;
+}
+
+/** Sustituye cada método por otro que además registra en el Arena los objetos que devuelve. */
+function envolver(obj: Record<string, unknown>, clases: Function[]): void {
+  for (const nombre of Object.getOwnPropertyNames(obj)) {
+    if (['constructor', 'prototype', 'length', 'name'].includes(nombre)) continue;
+    const desc = Object.getOwnPropertyDescriptor(obj, nombre);
+    if (!desc || typeof desc.value !== 'function' || !desc.writable) continue;
+    const original = desc.value as (...a: unknown[]) => unknown;
+    obj[nombre] = function (this: unknown, ...args: unknown[]) {
+      const r = original.apply(this, args);
+      registrar(r, clases);
+      return r;
+    };
   }
 }
 

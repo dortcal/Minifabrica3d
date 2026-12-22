@@ -1,7 +1,7 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Tarjetas de la portada. `plantilla` enlaza con el registro; sin ella, el proyecto está en camino. */
-export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'figuras' | 'mas';
+export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'trofeo' | 'figuras' | 'mas';
 
 export interface ProyectoPortada {
   id: IdIlustracion;
@@ -18,6 +18,7 @@ export const PROYECTOS: ProyectoPortada[] = [
   { id: 'camiseta', titulo: 'Camiseta de equipo', frase: 'Con tu nombre, tu número y franjas.', color: 'var(--amarillo)', plantilla: 'camiseta' },
   { id: 'medalla', titulo: 'Medalla', frase: 'Para premios y torneos, con sitio para la cinta.', color: 'var(--violeta)', plantilla: 'medalla' },
   { id: 'ficha', titulo: 'Fichas y monedas', frase: 'Para juegos, premios de clase o el carro.', color: 'var(--turquesa)', plantilla: 'ficha' },
+  { id: 'trofeo', titulo: 'Trofeo', frase: 'Copas y premios de pie para tus competiciones.', color: 'var(--amarillo)', plantilla: 'trofeo' },
   { id: 'figuras', titulo: 'Figuras', frase: 'Cubos, cilindros y esferas para combinar.', color: 'var(--rosa)' },
   { id: 'mas', titulo: 'Y mucho más', frase: 'Marcapáginas, letras gigantes, sellos…', color: 'var(--violeta)' },
 ];

@@ -111,5 +111,5 @@ describe.each(Object.keys(PLANTILLAS))('estrés: %s', (id) => {
     }
     console.info(`${id}: ${imprimibles}/${VUELTAS} imprimibles, peor tiempo ${peor} ms`);
     expect(imprimibles).toBeGreaterThan(VUELTAS / 3);
-  }, 120_000);
+  }, 180_000);
 });

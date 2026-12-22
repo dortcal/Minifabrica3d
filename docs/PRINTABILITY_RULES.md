@@ -38,10 +38,12 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | REVES_PEQUENO | Demasiado texto por detrás | letras muy pequeñas | Se encogen solas; el aviso pide escribir menos |
 | CARRO_PROBAR / CARRO_REDONDA | Ficha para el carro de la compra | 23 × 2,2 mm, redonda | Informativos: hay que probarla; si la forma no era redonda, se cambia |
 | Ranura de la medalla | Paso de la cinta | cinta + 2 mm de ancho, 4 mm de alto, 3,5 mm de material alrededor | La calcula el motor |
+| Trofeo sin soportes | Voladizos del remate, las asas y la peana | 45° como mucho | Lo garantiza la geometría y se comprueba capa a capa en las pruebas |
+| Trofeo estable | Que no vuelque | más de 20° de inclinación | La peana crece con la altura |
 
 ## 3. Reglas de construcción (las garantiza el motor)
 
-- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D.
+- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D y de 45° como mucho en el trofeo.
 - El texto en relieve se solapa 0,01 mm con la base para que la unión sea un único sólido.
 - Los agujeros atraviesan la pieza con 1 mm de margen arriba y abajo (evita caras coplanares).
 - El alojamiento del imán es un **hueco** abierto por la cara inferior; el programa **nunca** genera la geometría del imán.

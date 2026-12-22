@@ -16,7 +16,7 @@ import { cargarFuente, type FuenteId } from '../motor/fuentes';
 import { iniciarManifold } from '../motor/manifold';
 import { miniaturas } from '../motor/miniaturas';
 import { procesar } from '../motor/procesar';
-import type { Malla, PartesColor } from '../motor/tipos';
+import type { Malla, NombresPartes, PartesColor } from '../motor/tipos';
 import { PLANTILLAS } from '../plantillas/registro';
 import { aSTLBinario } from '../exportar/stl';
 import { a3MF, a3MFDosColores } from '../exportar/tresmf';
@@ -28,6 +28,7 @@ const responder = (r: Respuesta, transferir: Transferable[] = []) => ctx.postMes
 
 let ultimaMalla: Malla | null = null;
 let ultimasPartes: PartesColor | null = null;
+let ultimosNombres: NombresPartes | undefined;
 const wasm = iniciarManifold(wasmUrl);
 
 ctx.onmessage = async (e: MessageEvent<Peticion>) => {
@@ -42,6 +43,7 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       const r = procesar(m, plantilla, p.parametros, undefined, { dosColores: p.dosColores });
       ultimaMalla = r.malla;
       ultimasPartes = r.partes ?? null;
+      ultimosNombres = plantilla.partesColor;
       // Se envían copias para conservar las mallas para exportar.
       const copia = (x: Malla): Malla => ({ posiciones: x.posiciones.slice(), indices: x.indices.slice() });
       const { posiciones, indices } = copia(r.malla);
@@ -56,7 +58,7 @@ ctx.onmessage = async (e: MessageEvent<Peticion>) => {
       const bytes = p.formato === 'stl'
         ? aSTLBinario(ultimaMalla, p.nombre)
         : ultimasPartes
-          ? a3MFDosColores(ultimasPartes, { nombre: p.nombre, color: p.color, color2: p.color2 })
+          ? a3MFDosColores(ultimasPartes, { nombre: p.nombre, color: p.color, color2: p.color2, partes: ultimosNombres })
           : a3MF(ultimaMalla, { nombre: p.nombre, color: p.color });
       responder({ tipo: 'archivo', id: p.id, bytes, extension: p.formato,
         mime: p.formato === 'stl' ? 'model/stl' : 'model/3mf' }, [bytes.buffer]);

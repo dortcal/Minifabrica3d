@@ -89,7 +89,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 | Módulo | Archivos |
 |---|---|
 | Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27) |
-| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`), `medalla/` y `ficha/` (cara común en `redondas.ts`, siluetas y adornos en `src/motor/medallas.ts`) |
+| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`), `medalla/` y `ficha/` (cara común en `redondas.ts`, siluetas y adornos en `src/motor/medallas.ts`), `trofeo/` (volúmenes en `src/motor/trofeos.ts`, ADR-30) |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
 | Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
 | Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |

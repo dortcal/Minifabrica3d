@@ -13,12 +13,12 @@ async function esperarModelo(page: Page) {
   await expect(page.getByTestId('fabricando')).toHaveCount(0, { timeout: 20_000 });
 }
 
-test('portada: ocho proyectos, seis disponibles', async ({ page }, info) => {
+test('portada: nueve proyectos, siete disponibles', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
-  await expect(page.locator('.proyectos__lista > li')).toHaveCount(8);
-  await expect(page.locator('.proyectos__lista a')).toHaveCount(6);
+  await expect(page.locator('.proyectos__lista > li')).toHaveCount(9);
+  await expect(page.locator('.proyectos__lista a')).toHaveCount(7);
   await expect(page.getByText('Muy pronto')).toHaveCount(2);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });
@@ -439,5 +439,47 @@ test('ficha: la del carro se queda sin los pasos que no necesita', async ({ page
   await esperarModelo(page);
   await expect(medidas(page)).toContainText('40 mm');
   await expect(letras).toHaveCount(1);
+  expect(errores).toEqual([]);
+});
+
+test('trofeo: elegir remate, dos colores, por detrás y descargar', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await page.getByTestId('proyecto-trofeo').click();
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await expect(medidas(page)).toContainText('100 mm');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('trofeo-inicio.png') });
+  const pasos = page.getByRole('navigation', { name: 'Pasos' });
+  for (const nombre of ['Estrella', 'Medallón', 'Balón']) {
+    await page.locator('.opcion', { hasText: nombre }).click();
+    await page.waitForTimeout(250); // el cálculo empieza con un pequeño retardo
+    await esperarModelo(page);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: info.outputPath(`trofeo-${nombre}.png`) });
+  }
+  // El balón no lleva número ni dibujo: ese paso desaparece.
+  await expect(pasos.getByRole('button', { name: 'Dibujo' })).toHaveCount(0);
+  await page.locator('.opcion', { hasText: 'Copa' }).click();
+  await expect(pasos.getByRole('button', { name: 'Dibujo' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await page.getByLabel(/Texto de la peana/).fill('LIGA ESCOLAR\n6º A');
+  // A dos colores, la copa conserva el suyo y la peana pasa a negro.
+  await page.locator('.numero-colores__opcion', { hasText: 'Dos colores' }).click();
+  await esperarModelo(page);
+  await expect(page.getByTestId('filamento-elegido')).toHaveText('Negro');
+  await expect(page.getByTestId('dos-colores')).toContainText('donde empieza el trofeo');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('trofeo-dos-colores.png') });
+  await page.getByRole('button', { name: 'Por detrás', exact: true }).click();
+  await page.getByLabel(/Texto por detrás/).fill('CEIP\n2026');
+  await esperarModelo(page);
+  await page.getByRole('button', { name: 'Ver por detrás' }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('trofeo-detras.png') });
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar 3MF' }).click()]);
+  expect(descarga.suggestedFilename()).toBe('trofeo-liga-escolar.3mf');
+  await page.locator('.numero-colores__opcion', { hasText: 'Un color' }).click();
+  await expect(page.getByTestId('filamento-elegido')).not.toHaveText('Negro');
   expect(errores).toEqual([]);
 });

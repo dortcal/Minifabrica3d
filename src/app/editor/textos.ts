@@ -42,6 +42,12 @@ const CONSEJO_PROYECTO: Record<string, Partial<Record<GrupoId, string>>> = {
     decoracion: 'Para un podio, haz tres medallas: 1º, 2º y 3º. Cambia solo el número del centro.',
     fijacion: 'Mide tu cinta con una regla antes de elegir. Las de medalla suelen medir unos 20 o 25 mm.',
   },
+  trofeo: {
+    forma: 'Elige lo que va arriba y la peana. Solo la copa está hueca: caben caramelos.',
+    texto: 'Arriba, el premio. Abajo, la competición o el año. Las palabras cortas se leen mejor.',
+    decoracion: 'Para un podio, haz tres trofeos: 1º, 2º y 3º. Cambia el número y baja un poco la altura de cada uno.',
+    reves: 'Buen sitio para el nombre del cole y la fecha. Las letras van hundidas en la peana.',
+  },
   ficha: {
     forma: 'El canto de «Moneda» lleva rayitas alrededor, como las monedas de verdad.',
     texto: 'El texto en curva es opcional: en una ficha pequeña, mejor solo el número.',

@@ -19,7 +19,7 @@
  */
 import { strToU8, zipSync } from 'fflate';
 import { APLICACION, DISENADO_POR } from '../creditos';
-import type { Malla, PartesColor } from '../motor/tipos';
+import { PARTES_POR_DEFECTO, type Malla, type NombresPartes, type PartesColor } from '../motor/tipos';
 
 const escaparXml = (s: string) =>
   s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
@@ -78,19 +78,22 @@ export function a3MF(malla: Malla, opciones: { nombre?: string; color?: string }
   </object>`, '<item objectid="2"/>'));
 }
 
-export const NOMBRE_PARTE_BASE = 'Base · filamento 1';
-export const NOMBRE_PARTE_DETALLE = 'Letras y dibujos · filamento 2';
+const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** 3MF a dos colores: un objeto con dos partes (base = filamento 1, decoración = filamento 2). */
-export function a3MFDosColores(partes: PartesColor, opciones: { nombre?: string; color?: string; color2?: string } = {}): Uint8Array {
+export function a3MFDosColores(partes: PartesColor, opciones: { nombre?: string; color?: string; color2?: string; partes?: NombresPartes } = {}): Uint8Array {
+  // El nombre de cada parte lleva su número de filamento para encontrarla en el laminador.
+  const nombres = opciones.partes ?? PARTES_POR_DEFECTO;
+  const parteBase = escaparXml(`${conMayuscula(nombres.base)} · filamento 1`);
+  const parteDetalle = escaparXml(`${conMayuscula(nombres.detalle)} · filamento 2`);
   const nombre = escaparXml(opciones.nombre ?? 'Mi diseño');
   const c1 = colorValido(opciones.color);
   const c2 = colorValido(opciones.color2, '#2E3038');
-  const recursos = `  <basematerials id="1"><base name="${NOMBRE_PARTE_BASE}" displaycolor="${c1}FF"/><base name="${NOMBRE_PARTE_DETALLE}" displaycolor="${c2}FF"/></basematerials>
-  <object id="2" type="model" name="${NOMBRE_PARTE_BASE}" pid="1" pindex="0">
+  const recursos = `  <basematerials id="1"><base name="${parteBase}" displaycolor="${c1}FF"/><base name="${parteDetalle}" displaycolor="${c2}FF"/></basematerials>
+  <object id="2" type="model" name="${parteBase}" pid="1" pindex="0">
    ${xmlMalla(partes.base)}
   </object>
-  <object id="3" type="model" name="${NOMBRE_PARTE_DETALLE}" pid="1" pindex="1">
+  <object id="3" type="model" name="${parteDetalle}" pid="1" pindex="1">
    ${xmlMalla(partes.detalle)}
   </object>
   <object id="4" type="model" name="${nombre}">
@@ -103,11 +106,11 @@ export function a3MFDosColores(partes: PartesColor, opciones: { nombre?: string;
     <metadata key="name" value="${nombre}"/>
     <metadata key="extruder" value="1"/>
     <part id="2" subtype="normal_part">
-      <metadata key="name" value="${NOMBRE_PARTE_BASE}"/>
+      <metadata key="name" value="${parteBase}"/>
       <metadata key="extruder" value="1"/>
     </part>
     <part id="3" subtype="normal_part">
-      <metadata key="name" value="${NOMBRE_PARTE_DETALLE}"/>
+      <metadata key="name" value="${parteDetalle}"/>
       <metadata key="extruder" value="2"/>
     </part>
   </object>

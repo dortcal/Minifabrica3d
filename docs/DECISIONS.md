@@ -275,3 +275,24 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Contorno en el visor:** un relieve del mismo color casi no se leía desde arriba (el «1º» no se distinguía). El visor dibuja ahora las aristas de más de 40° de la propia malla. Es solo visual, vale para todos los proyectos y no cambia los archivos.
 - **Descartado por ahora:** imprimir las dos caras en relieve (exige soportes o pegar dos mitades), medallas de varias piezas y podio automático de tres medallas.
 - **Pendiente:** imprimir una medalla y una ficha de carro reales (paso de la cinta y ajuste en el carro).
+
+## ADR-30. Trofeos (22/12/2026)
+
+**Petición del autor:** un apartado para hacer pequeños trofeos para las competiciones del centro.
+
+- **Proyecto propio, no una opción de «Medalla»:** la medalla es plana y cuelga; el trofeo se imprime y se mira de pie. Primera plantilla con volumen de verdad (revoluciones), así que el kit gana `revolucion`, `placaDePie`, `relieveDePie` y `grabadoDePie`. Geometría en `src/motor/trofeos.ts`.
+- **Cuatro remates:** copa hueca con asas, estrella, balón (costuras y pentágonos hundidos) y medallón (laurel o estrellas). **Tres peanas:** con escalón, lisa y redonda.
+- **Una sola pieza y sin soportes:** ningún voladizo pasa de 45° (las asas, la estrella y el balón llevan apoyos cónicos). Se comprueba capa a capa en `tests/trofeo.test.ts`. Descartado imprimir remate y peana por separado: obliga a pegar y a ajustar holguras.
+- **Tamaño:** 100 mm de alto por defecto, de 70 a 150. La peana es el 27 % de la altura (mínimo 20 mm) para que quepan dos líneas legibles y no vuelque (aguanta más de 20° de inclinación).
+- **Texto:** en relieve de 1,2 mm delante y hundido 0,8 mm detrás. Los pasos sin sentido desaparecen (el balón no lleva número ni dibujo).
+- **Dos colores = corte plano** encima de la peana. Con una impresora de un solo cabezal basta un cambio de filamento a la altura que indica la app. Por eso las letras de la peana son del color de la peana. En el 3MF las partes se llaman «Peana» y «Trofeo».
+- **Visor:** vista inicial de frente, botones «De frente» y «Desde detrás». Sobre filamento negro el contorno de las aristas es claro, porque uno oscuro no se veía (vale para todos los proyectos; solo cambia lo que se ve, no los archivos).
+- **Tiempo de impresión:** PrusaSlicer con su perfil genérico (capa 0,3 mm, relleno 20 %, sin soportes) estima 2 h 35 min para la copa de 100 mm, 1 h 42 min para una de 70 mm y 7 h para el balón de 150 mm. La impresora real puede tardar otra cosa.
+- **Limitación conocida:** Cursiva y Videojuego necesitan palabras muy cortas en la peana; con palabras largas la app avisa de letra fina.
+- **Pendiente:** imprimir un trofeo real (asas de la copa y apoyo del balón) y podio automático de tres alturas.
+
+## ADR-31. Fuga de memoria del motor (22/12/2026)
+
+- **Síntoma:** la prueba de estrés del trofeo abortaba. Medido: cada cambio dejaba sin liberar unos 9 MB en la medalla y entre 13 y 25 MB en el trofeo, hasta agotar la memoria del motor. Afectaba a **todos** los proyectos ya publicados.
+- **Causa:** en manifold-3d 4 `Manifold` es una función envoltorio y los métodos reales están en la clase interna, un nivel más arriba en la cadena de prototipos. `instrumentarManifold` solo miraba el primer nivel, así que los sólidos creados con `extrude`, `translate`, `subtract`… nunca entraban en el Arena. Los contadores no lo veían porque solo cuentan lo registrado.
+- **Arreglo:** se recorre toda la cadena de prototipos. `tests/memoria.test.ts` pregunta a cada objeto si está borrado de verdad (falla con el código anterior).

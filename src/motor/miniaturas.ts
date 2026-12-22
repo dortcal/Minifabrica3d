@@ -5,8 +5,9 @@
  * Salen del MISMO kit que construye las piezas: lo que el alumno elige es lo que se fabrica.
  */
 import type { ManifoldToplevel } from 'manifold-3d';
-import { ADORNOS, CONTORNOS, FORMAS, ICONOS, ORILLAS, type Adorno, type Contorno, type Forma, type Icono, type Orilla } from './formas';
+import { ADORNOS, CONTORNOS, FORMAS, ICONOS, ORILLAS, PEANAS, REMATES, type Adorno, type Contorno, type Forma, type Icono, type Orilla, type Peana, type Remate } from './formas';
 import { muestraAdorno, perfilOrilla, siluetaMedalla } from './medallas';
+import { muestraPeana, muestraRemate } from './trofeos';
 import { conArena } from './memoria';
 import { prepararKit } from './procesar';
 
@@ -20,6 +21,8 @@ export interface Miniaturas {
   contornos: Record<Contorno, Poligonos>;
   orillas: Record<Orilla, Poligonos>;
   adornos: Record<Adorno, Poligonos>;
+  remates: Record<Remate, Poligonos>;
+  peanas: Record<Peana, Poligonos>;
 }
 
 
@@ -32,5 +35,7 @@ export function miniaturas(wasm: ManifoldToplevel): Miniaturas {
     contornos: Object.fromEntries(CONTORNOS.map((c) => [c, aPoligonos(siluetaMedalla(kit, c, 24).perfil)])) as Record<Contorno, Poligonos>,
     orillas: Object.fromEntries(ORILLAS.map((o) => [o, aPoligonos(perfilOrilla(kit, o, siluetaMedalla(kit, 'circulo', 24), 0))])) as Record<Orilla, Poligonos>,
     adornos: Object.fromEntries(ADORNOS.map((a) => [a, aPoligonos(muestraAdorno(kit, a))])) as Record<Adorno, Poligonos>,
+    remates: Object.fromEntries(REMATES.map((r) => [r, aPoligonos(muestraRemate(kit, r))])) as Record<Remate, Poligonos>,
+    peanas: Object.fromEntries(PEANAS.map((p) => [p, aPoligonos(muestraPeana(kit, p))])) as Record<Peana, Poligonos>,
   }));
 }
