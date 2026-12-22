@@ -257,7 +257,7 @@ describe('camiseta', () => {
             expect(bloqueos(r), id).toEqual([]);
             expect(r.informe.piezas, id).toBe(1);
           }
-  });
+  }, 120_000); // 96 piezas por uso: con 6 tipos de letra roza los 30 s generales en un equipo cargado
 
   it('las franjas y el borde añaden relieve sin salirse de la silueta', () => {
     const vacio = { nombre: '', numero: '', linea1: '', linea2: '' };

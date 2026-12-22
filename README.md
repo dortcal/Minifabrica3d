@@ -1,8 +1,8 @@
 # PequeFábrica 3D
 
-Taller digital para que alumnado de 10 a 12 años diseñe objetos sencillos (llaveros, imanes, placas…) y los descargue listos para imprimir en 3D. Funciona en el navegador, sin cuentas ni servidores; nada sale del dispositivo.
+Taller digital para que alumnado de 10 a 12 años diseñe objetos sencillos (llaveros, imanes, placas, camisetas, medallas, fichas…) y los descargue listos para imprimir en 3D. Funciona en el navegador, sin cuentas ni servidores; nada sale del dispositivo.
 
-> Estado: **portada y editor por pasos funcionando** para llavero, imán y placa, con visor 3D, comprobación de fabricabilidad y descarga STL/3MF validada en PrusaSlicer. Identidad visual en `docs/DESIGN.md`.
+> Estado: **portada y editor por pasos funcionando** para llavero, imán, placa, camiseta, medalla y fichas, con visor 3D, comprobación de fabricabilidad y descarga STL/3MF validada en PrusaSlicer. Identidad visual en `docs/DESIGN.md`.
 
 ## Cómo funciona (para el alumnado)
 1. Elige qué quieres fabricar. 2. Personalízalo (forma, nombre, decoración, medidas). 3. Míralo en 3D desde todos los lados. 4. Comprueba que se puede imprimir. 5. Descárgalo (3MF o STL). 6. Ábrelo en el laminador del centro (Cura, PrusaSlicer, Bambu Studio, OrcaSlicer…).

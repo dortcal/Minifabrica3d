@@ -39,7 +39,7 @@ Las seis letras que se pueden imprimir (Redonda = Fredoka, Divertida = Baloo 2, 
 
 ## Pantallas
 
-**Portada** (`#/`): pregunta «¿Qué fabricamos hoy?», tres pasos (elige, personaliza, descarga) y seis tarjetas. Hay tres proyectos disponibles (llavero, imán y placa) y tres «Muy pronto». La portada no carga Three.js ni el motor: se descargan al abrir un proyecto.
+**Portada** (`#/`): pregunta «¿Qué fabricamos hoy?», tres pasos (elige, personaliza, descarga) y ocho tarjetas. Hay seis proyectos disponibles (llavero, imán, placa, camiseta, medalla y fichas) y dos «Muy pronto». La portada no carga Three.js ni el motor: se descargan al abrir un proyecto.
 
 **Editor** (`#/crear/<plantilla>`):
 
@@ -57,7 +57,7 @@ Tableta vertical y móvil (< 900 px): visor fijo arriba (42 % de la altura),
 debajo los pasos, los controles y «Comprobar».
 ```
 
-- Los pasos salen de los `grupo` de los campos de cada plantilla: si una plantilla añade un grupo, aparece un paso nuevo sin tocar el editor.
+- Los pasos salen de los `grupo` de los campos de cada plantilla: si una plantilla añade un grupo, aparece un paso nuevo sin tocar el editor. Si un paso se queda sin controles visibles, se oculta (ficha de carro).
 - Las formas y los dibujos se eligen con tarjetas que muestran el contorno real que calcula el motor (`src/motor/miniaturas.ts`).
 - Las medidas se cambian con deslizadores y botones − y + de 48 px (pensados para usar con el dedo).
 - Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo y casa) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).

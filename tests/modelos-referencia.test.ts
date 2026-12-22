@@ -51,6 +51,17 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-videojuego-nivel', 'llavero', { texto: 'NIVEL 2', fuente: 'videojuego', icono: 'estrella', posicionIcono: 'derecha' }],
   ['placa-videojuego-aula', 'placa', { texto: 'AULA\nCÓDIGO', alto: 55, fuente: 'videojuego', icono: 'ninguno' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
+  ['medalla-campeones', 'medalla', {}],
+  ['medalla-robotica-engranaje', 'medalla', { contorno: 'engranaje', orilla: 'puntos', texto: 'RETO ROBÓTICO', textoAbajo: '5º B', centro: 'dibujo', icono: 'robot', adorno: 'estrellas', reves: 'LUCÍA\n2026' }],
+  ['medalla-escudo-cordon-grabado', 'medalla', { contorno: 'escudo', colgar: 'cordon', acabado: 'grabado', alturaRelieve: 1, texto: 'EQUIPO ÑANDÚ', reves: 'CURSO 26-27' }],
+  ['medalla-pequena-cinta-ancha', 'medalla', { diametro: 50, cinta: '25', contorno: 'sol', adorno: 'ninguno' }],
+  ['medalla-cursiva-roseta', 'medalla', { contorno: 'roseta', orilla: 'bloques', fuente: 'cursiva', texto: 'Mejor lectora', textoAbajo: '', centro: 'dibujo', icono: 'corona' }],
+  ['medalla-hexagono-imagen', 'medalla', { contorno: 'hexagono', fuente: 'videojuego', texto: 'NIVEL 10', centro: 'dibujo', icono: 'imagen', imagen: CARA, colgar: 'nada' }],
+  ['ficha-cinco', 'ficha', {}],
+  ['ficha-carro', 'ficha', { uso: 'carro', texto: 'ANA', reves: '5º B' }],
+  ['ficha-hexagono-copa', 'ficha', { contorno: 'hexagono', orilla: 'liso', centro: 'dibujo', icono: 'copa', diametro: 35 }],
+  ['ficha-pequena-puntos', 'ficha', { contorno: 'circulo', orilla: 'puntos', diametro: 25, texto: '1', grosor: 2 }],
+  ['ficha-premio-estrellas', 'ficha', { contorno: 'roseta', texto: '10', textoArriba: 'PREMIO', adorno: 'estrellas', diametro: 50, reves: 'AULA\n5º B' }],
 ];
 
 /** Diseños a dos colores: se exportan solo en 3MF (el STL no guarda colores) con el sufijo «-2c». */
@@ -64,6 +75,9 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['llavero-videojuego-incrustado-2c', 'llavero', { texto: 'GAME', fuente: 'videojuego', acabado: 'grabado', alturaRelieve: 1 }],
   ['camiseta-dozc-2c', 'camiseta', { nombre: 'DOZC', numero: '1', linea1: 'V HOMENAJE', linea2: 'FÚTBOL SALA · 2026', ancho: 106, alto: 105 }],
   ['camiseta-grabada-2c', 'camiseta', { uso: 'colgar', acabado: 'grabado', alturaRelieve: 1, nombre: 'Ñandú', numero: '23', linea2: '' }],
+  ['medalla-campeones-2c', 'medalla', { reves: 'LUCÍA' }],
+  ['medalla-grabada-2c', 'medalla', { acabado: 'grabado', alturaRelieve: 1, reves: 'LUCÍA' }],
+  ['ficha-cinco-2c', 'ficha', {}],
 ];
 
 let wasm: ManifoldToplevel;

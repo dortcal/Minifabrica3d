@@ -23,7 +23,7 @@ import { Colocador, type Punto } from './Colocador';
 import { Control } from './Controles';
 import { ImportarImagen } from './ImportarImagen';
 import { PiezasCompradas } from './PiezasCompradas';
-import { comparaTamano, CONSEJO, NOMBRE_PASO } from './textos';
+import { comparaTamano, consejoPaso, NOMBRE_PASO } from './textos';
 
 type Params = Record<string, unknown>;
 
@@ -74,7 +74,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const [color2, setColor2] = useState<string | null>(() => diseno?.color2 ?? null);
   const [guardado, setGuardado] = useState<EstadoGuardado>(diseno ? 'guardado' : 'nuevo');
   const creado = useRef(diseno?.creado);
-  const [paso, setPaso] = useState(0);
+  const [pasoElegido, setPaso] = useState(0);
   const [resultado, setResultado] = useState<ResultadoMotor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculando, setCalculando] = useState(true);
@@ -82,7 +82,9 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const visorRef = useRef<Visor | null>(null);
   const lienzoRef = useRef<HTMLDivElement>(null);
 
-  const grupos = useMemo(() => [...new Set(plantilla.campos.map((c) => c.grupo))], [plantilla]);
+  // Un paso sin ningún control visible (p. ej. «Letras» en la ficha del carro) no se enseña.
+  const grupos = [...new Set((plantilla.campos as Campo<Params>[]).filter((c) => c.visible?.(params) ?? true).map((c) => c.grupo))];
+  const paso = Math.min(pasoElegido, grupos.length - 1);
   const grupo: GrupoId = grupos[paso];
 
   const [sin3D, setSin3D] = useState(false);
@@ -203,6 +205,8 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const ultimo = paso === grupos.length - 1;
   // Lo que hay que comprar (el imán) se enseña en el paso donde se elige y al descargar.
   const piezas = plantilla.piezasCompradas?.(params) ?? [];
+  /** Con texto por detrás, la vista de abajo se gira para que se lea del derecho. */
+  const tieneReves = plantilla.campos.some((c) => c.grupo === 'reves');
   const pasoDelIman = grupo === 'iman' || grupo === 'uso';
 
   return (
@@ -248,11 +252,14 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
                 rangoX={rangos[c.clave]} rangoY={rangos[c.claveY]} avisos={avisosDibujo} onColocar={(m) => colocar(c, m)} />
             : <Control key={c.clave} campo={c} valor={params[c.clave]} rango={rangos[c.clave]} miniaturas={miniaturas} onCambio={(v) => cambiar(c.clave, v)} />
           ))}
+          {grupo === 'reves' && !sin3D && (
+            <button type="button" className="boton boton--suave" onClick={() => visorRef.current?.vistaTrasera()}>Ver por detrás</button>
+          )}
           {pasoDelIman && <PiezasCompradas piezas={piezas} onVerHueco={sin3D ? undefined : () => visorRef.current?.vistaInferior()} />}
           <p className="consejo">
             {grupo === 'medidas' && informe
               ? `Mide ${Math.round(Math.max(informe.dimensiones.x, informe.dimensiones.y))} mm en su lado más largo: ${comparaTamano(Math.max(informe.dimensiones.x, informe.dimensiones.y))}.`
-              : CONSEJO[grupo]}
+              : consejoPaso(plantillaId, grupo)}
             {grupo === 'medidas' && typeof params.forma === 'string' && proporcionFija(params.forma as Forma) && ' Esta forma guarda su proporción: el largo y el alto cambian juntos.'}
           </p>
         </div>
@@ -276,7 +283,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
         <div className="escenario__vistas" role="group" aria-label="Cambiar la vista" hidden={sin3D}>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInicial()}>Vista inicial</button>
           <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaSuperior()}>Desde arriba</button>
-          <button type="button" className="boton-vista" onClick={() => visorRef.current?.vistaInferior()}>Ver por debajo</button>
+          <button type="button" className="boton-vista" onClick={() => (tieneReves ? visorRef.current?.vistaTrasera() : visorRef.current?.vistaInferior())}>Ver por debajo</button>
         </div>
         <p className="escenario__ayuda" hidden={sin3D}>Arrastra para girar. Usa la rueda o dos dedos para acercar.</p>
       </section>

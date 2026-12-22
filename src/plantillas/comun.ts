@@ -80,7 +80,7 @@ export interface OpcionesCara {
 export interface AjustesImagen { codigo: string; nivel: number; invertir: boolean }
 
 /** La imagen se puede leer y deja algo que fabricar. */
-function imagenUtil(im?: AjustesImagen): boolean {
+export function imagenUtil(im?: AjustesImagen): boolean {
   if (!im) return false;
   const r = decodificarImagen(im.codigo);
   return r !== null && fraccionDibujo(r, im.nivel, im.invertir) > 0;
@@ -106,7 +106,7 @@ export function avisosImagen(im?: AjustesImagen): Aviso[] {
 }
 
 /** Perfil del dibujo elegido (un icono del catálogo o la imagen del alumno) en un cuadrado de `tamano` mm. */
-function perfilDibujo(kit: Kit, o: OpcionesCara, tamano: number): CrossSection {
+export function perfilDibujo(kit: Kit, o: Pick<OpcionesCara, 'icono' | 'imagen'>, tamano: number): CrossSection {
   if (o.icono !== 'imagen') return kit.icono(o.icono, tamano);
   const im = o.imagen;
   return im ? kit.imagen(im.codigo, im.nivel, im.invertir, tamano) : kit.vacio();

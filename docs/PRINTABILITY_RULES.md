@@ -34,6 +34,10 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | IMG_VACIA / IMG_LLENA | Con el ajuste «Cuánto dibujo» no queda nada, o todo es dibujo (> 97 %) | — | Pide mover el deslizador o usar «Al revés» |
 | IMG (limpieza) | Trazos de la imagen de menos de 0,4 mm y motas de menos de 0,5 mm² | — | Se quitan solos; lo demás lo vigila A1 |
 | DIB_TAPA_TEXTO | Dibujo encima de las letras | > 3 % del dibujo dentro del texto ensanchado 0,6 mm | Solo aviso (el alumno decide); el tablero lo marca en color |
+| ARCO_PEQUENO | Texto en curva que no cabe | las letras se encogen por debajo de lo legible | Se encogen solas; el aviso pide menos letras o una pieza más grande |
+| REVES_PEQUENO | Demasiado texto por detrás | letras muy pequeñas | Se encogen solas; el aviso pide escribir menos |
+| CARRO_PROBAR / CARRO_REDONDA | Ficha para el carro de la compra | 23 × 2,2 mm, redonda | Informativos: hay que probarla; si la forma no era redonda, se cambia |
+| Ranura de la medalla | Paso de la cinta | cinta + 2 mm de ancho, 4 mm de alto, 3,5 mm de material alrededor | La calcula el motor |
 
 ## 3. Reglas de construcción (las garantiza el motor)
 

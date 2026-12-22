@@ -7,8 +7,20 @@ export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella'
 export type Forma = (typeof FORMAS)[number];
 
 /** «imagen» es la imagen propia del alumno (ver motor/imagen.ts); su miniatura es un cuadro con un paisaje. */
-export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon', 'imagen'] as const;
+export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon', 'copa', 'corona', 'robot', 'imagen'] as const;
 export type Icono = (typeof ICONOS)[number];
+
+/** Contornos de las piezas redondas (medallas y fichas). Ver motor/medallas.ts. */
+export const CONTORNOS = ['circulo', 'estriado', 'roseta', 'sol', 'engranaje', 'hexagono', 'escudo'] as const;
+export type Contorno = (typeof CONTORNOS)[number];
+
+/** Borde decorado de las piezas redondas. */
+export const ORILLAS = ['liso', 'puntos', 'bloques', 'ninguno'] as const;
+export type Orilla = (typeof ORILLAS)[number];
+
+/** Adornos de las piezas redondas. */
+export const ADORNOS = ['laurel', 'estrellas', 'ninguno'] as const;
+export type Adorno = (typeof ADORNOS)[number];
 
 /**
  * Relación ancho / alto con la que cada forma se ve bien (medida sobre su perfil sin estirar;

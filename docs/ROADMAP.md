@@ -15,7 +15,8 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 9 | Guardar/recuperar: IndexedDB + `.pf3d.json` + «Mis diseños» | MEDIO | Pruebas de ida y vuelta | ✅ 14/12/2026 |
 | 10 | QA integral, accesibilidad, rendimiento, navegadores, tablet | ALTO (auditoría) | Informe QA sin errores graves | ✅ 14/12/2026 — `docs/QA_REPORT.md` (falta prueba manual en Firefox/Safari) |
 | 11 | Publicación en GitHub Pages con dominio propio pequefabrica3d.educadozc.es (autorizado) y ficha en educadozc.es | MEDIO | Web pública funcionando | 🔧 preparada; falta activar Pages y el DNS |
-| 12 | Medallas/fichas, formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
+| 12 | Medallas y fichas | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-29; falta imprimirlas) |
+| 13 | Formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
 
 Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 → 9 → 8 → 10 → 11.
 

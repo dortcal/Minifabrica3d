@@ -13,13 +13,13 @@ async function esperarModelo(page: Page) {
   await expect(page.getByTestId('fabricando')).toHaveCount(0, { timeout: 20_000 });
 }
 
-test('portada: siete proyectos, cuatro disponibles', async ({ page }, info) => {
+test('portada: ocho proyectos, seis disponibles', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
-  await expect(page.locator('.proyectos__lista > li')).toHaveCount(7);
-  await expect(page.locator('.proyectos__lista a')).toHaveCount(4);
-  await expect(page.getByText('Muy pronto')).toHaveCount(3);
+  await expect(page.locator('.proyectos__lista > li')).toHaveCount(8);
+  await expect(page.locator('.proyectos__lista a')).toHaveCount(6);
+  await expect(page.getByText('Muy pronto')).toHaveCount(2);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });
   // Autoría y licencia con los logotipos oficiales de Creative Commons
@@ -381,5 +381,63 @@ test('tipos de letra nuevos: Cursiva y Videojuego se ven en el selector y en la 
     await page.waitForTimeout(400);
     await page.screenshot({ path: info.outputPath(`letra-${archivo}.png`) });
   }
+  expect(errores).toEqual([]);
+});
+
+test('medalla: personalizar, ver por detrás y descargar', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./');
+  await page.getByTestId('proyecto-medalla').click();
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await expect(medidas(page)).toContainText('70 mm');
+  await page.screenshot({ path: info.outputPath('medalla-inicio.png') });
+  await page.locator('.opcion', { hasText: 'Engranaje' }).click();
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await page.getByLabel('Texto de arriba').fill('RETO ROBÓTICO');
+  await page.getByLabel('Texto de abajo').fill('5º B');
+  await page.getByRole('button', { name: 'Dibujo', exact: true }).click();
+  await expect(page.getByLabel('Número o palabra del centro')).toHaveValue('1º');
+  await page.locator('.opcion', { hasText: 'Un dibujo' }).click();
+  await expect(page.getByLabel('Número o palabra del centro')).toHaveCount(0);
+  await page.locator('.opcion', { hasText: 'Robot' }).click();
+  await page.locator('.opcion', { hasText: 'Estrellas' }).click();
+  await page.locator('.numero-colores__opcion', { hasText: 'Dos colores' }).click();
+  await esperarModelo(page);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('medalla-robot.png') });
+  await page.getByRole('button', { name: 'Colgar', exact: true }).click();
+  await expect(page.getByRole('radio', { name: '20 mm' })).toBeChecked();
+  await page.getByRole('button', { name: 'Por detrás', exact: true }).click();
+  await page.getByLabel(/Texto por detrás/).fill('LUCÍA\n2026');
+  await esperarModelo(page);
+  await page.getByRole('button', { name: 'Ver por detrás' }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('medalla-detras.png') });
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar 3MF' }).click()]);
+  expect(descarga.suggestedFilename()).toBe('medalla-reto-robotico.3mf');
+  expect(errores).toEqual([]);
+});
+
+test('ficha: la del carro se queda sin los pasos que no necesita', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/ficha');
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  await expect(medidas(page)).toContainText('40 mm');
+  await page.screenshot({ path: info.outputPath('ficha-inicio.png') });
+  const letras = page.getByRole('navigation', { name: 'Pasos' }).getByRole('button', { name: 'Letras' });
+  await expect(letras).toHaveCount(1);
+  await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
+  await page.locator('.opcion', { hasText: 'Carro de la compra' }).click();
+  await esperarModelo(page);
+  await expect(letras).toHaveCount(0);
+  await expect(medidas(page)).toContainText('2,2 mm');
+  await expect(page.getByText(/tamaño de una moneda de 1 euro/)).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('ficha-carro.png') });
+  await page.locator('.opcion', { hasText: 'Juego o premio' }).click();
+  await esperarModelo(page);
+  await expect(medidas(page)).toContainText('40 mm');
+  await expect(letras).toHaveCount(1);
   expect(errores).toEqual([]);
 });
