@@ -191,7 +191,9 @@ export class Visor {
     }
     const vertical = THREE.MathUtils.degToRad(this.camara.fov);
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * this.camara.aspect);
-    const distancia = (radio * 1.08) / Math.sin(Math.min(vertical, horizontal) / 2);
+    // De pie se deja más aire: la cabeza no debe quedar detrás de los botones de vista.
+    const margen = this.dePie && !fijo ? 1.2 : 1.08;
+    const distancia = (radio * margen) / Math.sin(Math.min(vertical, horizontal) / 2);
     this.camara.position.copy(centro).addScaledVector(direccion.normalize(), distancia);
     this.controles.target.copy(centro);
     this.camara.lookAt(centro);

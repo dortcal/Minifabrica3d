@@ -98,10 +98,10 @@ export function Ilustracion({ id, color }: { id: IdIlustracion; color: string })
       )}
       {id === 'figuras' && (
         <g>
-          <Pieza color="var(--azul)" capas={capas} d="M18 50h40v46H18z" />
+          <Pieza color={color} capas={capas} d="M18 50h40v46H18z" />
           <path d="M18 50l12-10h40l-12 10z" fill="#9dbcfb" />
           <path d="M58 50l12-10v46l-12 10z" fill="#2a5fd0" />
-          <Pieza color={color} capas={capas} d="M84 38a16 6 0 0 1 32 0v52a16 6 0 0 1-32 0z" />
+          <Pieza color="var(--rosa)" capas={capas} d="M84 38a16 6 0 0 1 32 0v52a16 6 0 0 1-32 0z" />
           <ellipse cx="100" cy="38" rx="16" ry="6" fill="#ffc0dc" />
           <circle cx="134" cy="80" r="18" fill="var(--amarillo)" />
           <circle cx="128" cy="74" r="5" fill="#fff" fillOpacity=".55" />

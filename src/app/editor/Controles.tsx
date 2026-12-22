@@ -84,7 +84,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
       return (
         <fieldset className="control">
           <legend className="control__etiqueta">{campo.etiqueta}</legend>
-          <div className={campo.muestras ? `opciones opciones--dibujo opciones--foto${campo.opciones.length <= 3 ? ' opciones--pocas' : ''}` : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
+          <div className={campo.muestras ? 'opciones opciones--dibujo opciones--foto' : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
             {campo.opciones.map((o) => (
               <label key={o.valor} className="opcion">
                 <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />

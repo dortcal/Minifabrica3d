@@ -40,10 +40,11 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | Ranura de la medalla | Paso de la cinta | cinta + 2 mm de ancho, 4 mm de alto, 3,5 mm de material alrededor | La calcula el motor |
 | Trofeo sin soportes | Voladizos del remate, las asas y la peana | 45° como mucho | Lo garantiza la geometría y se comprueba capa a capa en las pruebas |
 | Trofeo estable | Que no vuelque | más de 20° de inclinación | La peana crece con la altura |
+| Muñeco y figuras sin soportes | Brazos, orejas, gorros, objetos y uniones entre pisos | 45° como mucho | Lo garantiza la geometría (apoyos en diagonal por dentro) y se comprueba capa a capa en las pruebas |
 
 ## 3. Reglas de construcción (las garantiza el motor)
 
-- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D y de 45° como mucho en el trofeo.
+- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D y de 45° como mucho en el trofeo, el muñeco y las figuras.
 - El texto en relieve se solapa 0,01 mm con la base para que la unión sea un único sólido.
 - Los agujeros atraviesan la pieza con 1 mm de margen arriba y abajo (evita caras coplanares).
 - El alojamiento del imán es un **hueco** abierto por la cara inferior; el programa **nunca** genera la geometría del imán.

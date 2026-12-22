@@ -20,6 +20,6 @@ export const PROYECTOS: ProyectoPortada[] = [
   { id: 'ficha', titulo: 'Fichas y monedas', frase: 'Para juegos, premios de clase o el carro.', color: 'var(--turquesa)', plantilla: 'ficha' },
   { id: 'trofeo', titulo: 'Trofeo', frase: 'Copas y premios de pie para tus competiciones.', color: 'var(--amarillo)', plantilla: 'trofeo' },
   { id: 'muneco', titulo: 'Muñeco', frase: 'Un personaje por piezas: robot, gato, astronauta…', color: 'var(--rosa)', plantilla: 'muneco' },
-  { id: 'figuras', titulo: 'Figuras', frase: 'Cohetes, casas y torres con cubos, conos y esferas.', color: 'var(--rosa)', plantilla: 'figura' },
+  { id: 'figuras', titulo: 'Figuras', frase: 'Cohetes, casas y torres con cubos, conos y esferas.', color: 'var(--azul)', plantilla: 'figura' },
   { id: 'mas', titulo: 'Y mucho más', frase: 'Marcapáginas, letras gigantes, sellos…', color: 'var(--violeta)' },
 ];
