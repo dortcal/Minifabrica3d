@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparaMoneda, textoImanDisco } from '../src/app/editor/textos';
+import { comparaMoneda, comparaTamano, textoImanDisco } from '../src/app/editor/textos';
 
 describe('textos del imán', () => {
   it('dice la medida exacta del imán', () => {
@@ -11,6 +11,8 @@ describe('textos del imán', () => {
     expect(comparaMoneda(25)).toBe('Es un poco más pequeño que una moneda de 2 euros.');
     expect(comparaMoneda(23.25)).toBe('Mide casi lo mismo que una moneda de 1 euro.');
     expect(comparaMoneda(20)).toBe('Es un poco más pequeño que una moneda de 5 céntimos.');
+    expect(comparaTamano(23)).toBe('más o menos como una moneda de 1 euro');
+    expect(comparaTamano(26)).toBe('más o menos como una moneda de 2 euros');
     expect(comparaMoneda(10)).toBeNull(); // ninguna moneda se parece: mejor no decir nada
   });
 });

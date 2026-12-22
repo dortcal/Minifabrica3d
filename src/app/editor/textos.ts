@@ -53,6 +53,7 @@ export const consejoPaso = (plantilla: string, grupo: GrupoId) => CONSEJO_PROYEC
 
 /** Comparación con objetos conocidos para que el tamaño se entienda (medidas aproximadas). */
 export function comparaTamano(mayorMm: number): string {
+  if (mayorMm <= 24.5) return 'más o menos como una moneda de 1 euro';
   if (mayorMm <= 30) return 'más o menos como una moneda de 2 euros';
   if (mayorMm <= 60) return 'más o menos como una goma de borrar';
   if (mayorMm <= 95) return 'más o menos como una tarjeta';

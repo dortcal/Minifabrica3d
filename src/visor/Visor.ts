@@ -9,6 +9,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Malla, PartesColor } from '../motor/tipos';
 
+/** Se dibujan las aristas de más de 40°: las de letras y bordes, no las facetas de una curva. */
+const ANGULO_ARISTA = 40;
+/** Aleja un poco las caras para que el contorno no parpadee sobre ellas. */
+const DETRAS_DEL_CONTORNO = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+
 export class Visor {
   private renderer: THREE.WebGLRenderer;
   private escena = new THREE.Scene();
@@ -20,6 +25,9 @@ export class Visor {
   /** A dos colores: base y decoración por separado (la pieza entera se oculta pero sirve para encuadrar). */
   private partes: { base: THREE.Mesh; detalle: THREE.Mesh } | null = null;
   private material2: THREE.MeshStandardMaterial;
+  /** Contorno de las aristas marcadas de la malla: sin él, un relieve del mismo color casi no se lee de frente. */
+  private aristas: THREE.LineSegments | null = null;
+  private materialAristas = new THREE.LineBasicMaterial({ color: '#141a3a', transparent: true, opacity: 0.4 });
   private observador: ResizeObserver;
   private cama: THREE.GridHelper;
 
@@ -49,8 +57,8 @@ export class Visor {
     this.cama = new THREE.GridHelper(200, 20, 0x9aa7b8, 0xd5dbe3);
     this.escena.add(this.cama);
 
-    this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
-    this.material2 = new THREE.MeshStandardMaterial({ color: '#2e3038', roughness: 0.55, metalness: 0.05, flatShading: true });
+    this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true, ...DETRAS_DEL_CONTORNO });
+    this.material2 = new THREE.MeshStandardMaterial({ color: '#2e3038', roughness: 0.55, metalness: 0.05, flatShading: true, ...DETRAS_DEL_CONTORNO });
     this.controles = new OrbitControls(this.camara, this.renderer.domElement);
     this.controles.enableDamping = true;
     this.controles.addEventListener('change', () => this.dibujar());
@@ -92,8 +100,20 @@ export class Visor {
       this.grupo.add(this.malla);
     }
     this.malla.visible = !partes;
+    this.ponerAristas(g);
     if (primera || reencuadrar) this.vistaInicial();
     this.dibujar();
+  }
+
+  private ponerAristas(g: THREE.BufferGeometry) {
+    const lineas = new THREE.EdgesGeometry(g, ANGULO_ARISTA);
+    if (this.aristas) {
+      this.aristas.geometry.dispose();
+      this.aristas.geometry = lineas;
+    } else {
+      this.aristas = new THREE.LineSegments(lineas, this.materialAristas);
+      this.grupo.add(this.aristas);
+    }
   }
 
   private quitarPartes() {
@@ -228,6 +248,8 @@ export class Visor {
     this.quitarPartes();
     this.material.dispose();
     this.material2.dispose();
+    this.aristas?.geometry.dispose();
+    this.materialAristas.dispose();
     this.cama.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

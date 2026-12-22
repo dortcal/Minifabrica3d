@@ -89,11 +89,11 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 | Módulo | Archivos |
 |---|---|
 | Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27) |
-| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`) |
+| Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`), `medalla/` y `ficha/` (cara común en `redondas.ts`, siluetas y adornos en `src/motor/medallas.ts`) |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |
 | Exportadores | `src/exportar/{malla,stl,tresmf,proyecto}.ts` |
 | Worker | `src/worker/{motor.worker,cliente,mensajes}.ts` |
-| Visor | `src/visor/Visor.ts` (incluye `captura()` para las miniaturas de «Mis diseños») |
+| Visor | `src/visor/Visor.ts` (contorno de aristas de la malla, solo visual; incluye `captura()` para las miniaturas de «Mis diseños») |
 | Almacén | `src/almacen/disenos.ts` (lógica pura: validar, guardar, listar, importar, límite de 60) y `navegador.ts` (IndexedDB con idb-keyval, respaldo en memoria) |
 | Interfaz | `src/app/App.tsx` (rutas con hash), `inicio/` (portada), `inicio/` incluye «Mis diseños»; `editor/` (editor por pasos con guardado automático, se carga aparte con Three.js y el worker); `imprimir/` (guía «¡Vamos a imprimirlo!»). Rutas: `#/`, `#/crear/<plantilla>`, `#/diseno/<id>`, `#/imprimir`. Ver `docs/DESIGN.md` |
 | Pruebas | `tests/` (Vitest), `e2e/` (Playwright), `scripts/validar_modelos.py` |

@@ -260,3 +260,18 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Limitación conocida:** las dos necesitan letras más grandes que las demás. Cursiva cumple A1 desde 7 mm de mayúscula y Videojuego desde 7,5 mm (en la de píxeles lo que penaliza son sobre todo las esquinas en ángulo recto). Con el tamaño de serie del llavero (10 mm) no hay avisos; por debajo avisa A1 como siempre. `LETRA_MINIMA` de la camiseta: cursiva 7, videojuego 7,5.
 - **Selector:** la muestra «Abc» usa el peso real que se imprime (Pacifico solo existe en 400; sin indicarlo, el navegador inventaba una negrita). Las tarjetas del selector pasan de 84 a 92 px de ancho mínimo para que «Videojuego» quepa en tableta; la disposición en columnas no cambia.
 - **Pruebas:** cada tipo de letra del selector se comprueba con todas las letras del español, un llavero sin avisos y sin piezas sueltas, y la camiseta en todas sus combinaciones. Modelos de referencia nuevos validados con trimesh, lib3mf y PrusaSlicer (también a dos colores).
+
+## ADR-29. Medallas, fichas y monedas (22/12/2026)
+
+**Petición del autor:** añadir medallas y fichas, mirando antes qué ideas atractivas hay en la web.
+
+- **Qué se vio:** generador de medallas de Morcano (redonda, hexágono, roseta y escudo; laurel o estrellas; 40-110 mm; cintas de 20-25 mm, https://morcano.app/guides/generators/medals/); medalla deportiva personalizable de MakerWorld (75 × 4 mm, https://makerworld.com/en/models/122413-customizable-sports-medal-customize-in-slicer); creador de fichas con dos caras distintas (https://makerworld.com/en/models/989209-chip-maker-design-custom-chips-coins); generador de fichas de carro y de juego con canto estriado (https://makerworld.com/en/models/2138076-shopping-token-board-game-piece-generator); ficha de carro de 23,2 × 2,3 mm (https://www.printables.com/model/380843-seat-einkaufschip). Solo se tomaron ideas y medidas: toda la geometría es propia.
+- **Dos proyectos, no uno:** «Medalla» (cuelga, 70 × 3 mm, premio) y «Fichas y monedas» (40 × 3 mm, juego, o carro). Comparten la composición de la cara en `src/plantillas/redondas.ts`; las siluetas, bordes y adornos están en `src/motor/medallas.ts`.
+- **Composición guiada:** texto en curva arriba y abajo, centro (número, palabra, dibujo o imagen propia) y adorno. El alumno no coloca nada a mano: el motor reparte el sitio y encoge las letras si no caben. En Cursiva no se separan las letras, porque van enlazadas.
+- **Cinta:** ranura = ancho de la cinta (10, 15, 20 o 25 mm) + 2 mm, por 4 mm de alto, con 3,5 mm de material alrededor. También cordón (agujero de 5 mm) o sin colgar.
+- **Texto por detrás:** hundido 0,6 mm y en espejo. En relieve la pieza no apoyaría en la cama. No lleva segundo color. La vista «Ver por detrás» le da la vuelta como a una medalla colgada.
+- **Ficha de carro:** 23 × 2,2 mm, siempre redonda y con letras hundidas para que no se atasque; los pasos que no hacen falta desaparecen. No hay una medida única para todos los carros: se avisa de que hay que probarla.
+- **Dibujos nuevos:** copa, corona y robot, disponibles también en llavero, imán y placa.
+- **Contorno en el visor:** un relieve del mismo color casi no se leía desde arriba (el «1º» no se distinguía). El visor dibuja ahora las aristas de más de 40° de la propia malla. Es solo visual, vale para todos los proyectos y no cambia los archivos.
+- **Descartado por ahora:** imprimir las dos caras en relieve (exige soportes o pegar dos mitades), medallas de varias piezas y podio automático de tres medallas.
+- **Pendiente:** imprimir una medalla y una ficha de carro reales (paso de la cinta y ajuste en el carro).
