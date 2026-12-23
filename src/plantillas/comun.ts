@@ -22,6 +22,18 @@ const ZONA_UTIL: Record<Forma, [number, number, number]> = {
   triangulo: [0.6, 0.3, -0.27],
   ovalo: [0.76, 0.56, 0],
   casa: [0.62, 0.46, -0.23],
+  octogono: [0.8, 0.6, 0],
+  flor: [0.72, 0.5, 0],
+  bocadillo: [0.8, 0.5, 0.12],
+  etiqueta: [0.76, 0.74, 0],
+  entrada: [0.76, 0.74, 0],
+  mando: [0.72, 0.46, 0.12],
+  manzana: [0.72, 0.4, -0.08],
+  fantasma: [0.8, 0.44, -0.02],
+  gato: [0.74, 0.4, -0.12],
+  oso: [0.66, 0.42, -0.14],
+  pez: [0.54, 0.42, -0.07],
+  hueso: [0.72, 0.5, 0],
 };
 
 export interface Zona { ancho: number; alto: number; cx: number; cy: number }

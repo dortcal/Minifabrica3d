@@ -4,11 +4,15 @@
  * Contrato de plantilla: añadir un proyecto nuevo = crear una carpeta con un objeto que cumpla
  * esta interfaz y registrarlo en `registro.ts`. El editor y el motor no cambian.
  */
+import type { Forma, Icono } from '../motor/formas';
 import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
 import type { Aviso, NombresPartes, Pieza } from '../motor/tipos';
 import { decodificarFigura } from '../motor/figura';
 import { decodificarImagen } from '../motor/imagen';
+
+/** Una tarjeta. Las que comparten `tema` van seguidas y salen juntas bajo ese título. */
+export interface Opcion<T extends string = string> { valor: T; etiqueta: string; tema?: string }
 
 interface CampoBase<P> {
   clave: keyof P & string;
@@ -27,7 +31,7 @@ export type Campo<P> =
   | (CampoBase<P> & { tipo: 'numero'; unidad?: 'mm'; paso: number })
   | (CampoBase<P> & { tipo: 'texto'; maxLongitud: number; multilinea?: boolean })
   /** `muestras`: cada opción lleva su foto en 3D, src/app/muestras/<muestras>-<valor>.webp (`npm run muestras`). */
-  | (CampoBase<P> & { tipo: 'opcion'; opciones: readonly { valor: string; etiqueta: string }[]; muestras?: string })
+  | (CampoBase<P> & { tipo: 'opcion'; opciones: readonly Opcion[]; muestras?: string })
   | (CampoBase<P> & { tipo: 'interruptor' })
   /**
    * Tablero para colocar a mano la capa móvil del plano (`Pieza.plano.movil`): `clave` es la x
@@ -192,34 +196,81 @@ export const OPCIONES_FUENTE = [
   { valor: 'videojuego', etiqueta: 'Videojuego' },
 ] as const;
 
-export const OPCIONES_ICONO = [
+/** Dibujos, por temas (`tema` pone un título en las tarjetas). */
+export const OPCIONES_ICONO: readonly Opcion<Icono>[] = [
   { valor: 'ninguno', etiqueta: 'Sin dibujo' },
-  { valor: 'corazon', etiqueta: 'Corazón' },
-  { valor: 'estrella', etiqueta: 'Estrella' },
-  { valor: 'rayo', etiqueta: 'Rayo' },
-  { valor: 'luna', etiqueta: 'Luna' },
-  { valor: 'flor', etiqueta: 'Flor' },
-  { valor: 'balon', etiqueta: 'Balón' },
-  { valor: 'copa', etiqueta: 'Copa' },
-  { valor: 'corona', etiqueta: 'Corona' },
-  { valor: 'robot', etiqueta: 'Robot' },
   { valor: 'imagen', etiqueta: 'Mi imagen' },
-] as const;
+  { valor: 'corazon', etiqueta: 'Corazón', tema: 'Favoritos' },
+  { valor: 'estrella', etiqueta: 'Estrella', tema: 'Favoritos' },
+  { valor: 'rayo', etiqueta: 'Rayo', tema: 'Favoritos' },
+  { valor: 'corona', etiqueta: 'Corona', tema: 'Favoritos' },
+  { valor: 'diamante', etiqueta: 'Diamante', tema: 'Favoritos' },
+  { valor: 'fuego', etiqueta: 'Fuego', tema: 'Favoritos' },
+  { valor: 'sol', etiqueta: 'Sol', tema: 'Cielo y naturaleza' },
+  { valor: 'luna', etiqueta: 'Luna', tema: 'Cielo y naturaleza' },
+  { valor: 'nube', etiqueta: 'Nube', tema: 'Cielo y naturaleza' },
+  { valor: 'arcoiris', etiqueta: 'Arcoíris', tema: 'Cielo y naturaleza' },
+  { valor: 'planeta', etiqueta: 'Planeta', tema: 'Cielo y naturaleza' },
+  { valor: 'copo', etiqueta: 'Copo de nieve', tema: 'Cielo y naturaleza' },
+  { valor: 'flor', etiqueta: 'Flor', tema: 'Cielo y naturaleza' },
+  { valor: 'gato', etiqueta: 'Gato', tema: 'Animales' },
+  { valor: 'perro', etiqueta: 'Perro', tema: 'Animales' },
+  { valor: 'conejo', etiqueta: 'Conejo', tema: 'Animales' },
+  { valor: 'huella', etiqueta: 'Huella', tema: 'Animales' },
+  { valor: 'pez', etiqueta: 'Pez', tema: 'Animales' },
+  { valor: 'mariposa', etiqueta: 'Mariposa', tema: 'Animales' },
+  { valor: 'tortuga', etiqueta: 'Tortuga', tema: 'Animales' },
+  { valor: 'dinosaurio', etiqueta: 'Dinosaurio', tema: 'Animales' },
+  { valor: 'pulpo', etiqueta: 'Pulpo', tema: 'Animales' },
+  { valor: 'buho', etiqueta: 'Búho', tema: 'Animales' },
+  { valor: 'balon', etiqueta: 'Balón', tema: 'Deporte y juegos' },
+  { valor: 'baloncesto', etiqueta: 'Baloncesto', tema: 'Deporte y juegos' },
+  { valor: 'copa', etiqueta: 'Copa', tema: 'Deporte y juegos' },
+  { valor: 'medalla', etiqueta: 'Medalla', tema: 'Deporte y juegos' },
+  { valor: 'mando', etiqueta: 'Mando', tema: 'Deporte y juegos' },
+  { valor: 'dado', etiqueta: 'Dado', tema: 'Deporte y juegos' },
+  { valor: 'robot', etiqueta: 'Robot', tema: 'Ciencia, cole y música' },
+  { valor: 'cohete', etiqueta: 'Cohete', tema: 'Ciencia, cole y música' },
+  { valor: 'engranaje', etiqueta: 'Engranaje', tema: 'Ciencia, cole y música' },
+  { valor: 'bombilla', etiqueta: 'Bombilla', tema: 'Ciencia, cole y música' },
+  { valor: 'lapiz', etiqueta: 'Lápiz', tema: 'Ciencia, cole y música' },
+  { valor: 'libro', etiqueta: 'Libro', tema: 'Ciencia, cole y música' },
+  { valor: 'nota', etiqueta: 'Música', tema: 'Ciencia, cole y música' },
+  { valor: 'helado', etiqueta: 'Helado', tema: 'Comida y fiestas' },
+  { valor: 'pizza', etiqueta: 'Pizza', tema: 'Comida y fiestas' },
+  { valor: 'magdalena', etiqueta: 'Magdalena', tema: 'Comida y fiestas' },
+  { valor: 'regalo', etiqueta: 'Regalo', tema: 'Comida y fiestas' },
+  { valor: 'arbol', etiqueta: 'Árbol de Navidad', tema: 'Comida y fiestas' },
+  { valor: 'calabaza', etiqueta: 'Calabaza', tema: 'Comida y fiestas' },
+  { valor: 'fantasma', etiqueta: 'Fantasma', tema: 'Comida y fiestas' },
+];
 
-export const OPCIONES_FORMA = [
-  { valor: 'rectangulo', etiqueta: 'Rectángulo' },
-  { valor: 'capsula', etiqueta: 'Cápsula' },
-  { valor: 'circulo', etiqueta: 'Círculo' },
-  { valor: 'corazon', etiqueta: 'Corazón' },
-  { valor: 'estrella', etiqueta: 'Estrella' },
-  { valor: 'hexagono', etiqueta: 'Hexágono' },
-  { valor: 'escudo', etiqueta: 'Escudo' },
-  { valor: 'nube', etiqueta: 'Nube' },
-  { valor: 'camiseta', etiqueta: 'Camiseta' },
-  { valor: 'triangulo', etiqueta: 'Triángulo' },
-  { valor: 'ovalo', etiqueta: 'Óvalo' },
-  { valor: 'casa', etiqueta: 'Casa' },
-] as const;
+export const OPCIONES_FORMA: readonly Opcion<Forma>[] = [
+  { valor: 'rectangulo', etiqueta: 'Rectángulo', tema: 'Sencillas' },
+  { valor: 'capsula', etiqueta: 'Cápsula', tema: 'Sencillas' },
+  { valor: 'circulo', etiqueta: 'Círculo', tema: 'Sencillas' },
+  { valor: 'ovalo', etiqueta: 'Óvalo', tema: 'Sencillas' },
+  { valor: 'triangulo', etiqueta: 'Triángulo', tema: 'Sencillas' },
+  { valor: 'hexagono', etiqueta: 'Hexágono', tema: 'Sencillas' },
+  { valor: 'octogono', etiqueta: 'Octógono', tema: 'Sencillas' },
+  { valor: 'corazon', etiqueta: 'Corazón', tema: 'Con carácter' },
+  { valor: 'estrella', etiqueta: 'Estrella', tema: 'Con carácter' },
+  { valor: 'escudo', etiqueta: 'Escudo', tema: 'Con carácter' },
+  { valor: 'nube', etiqueta: 'Nube', tema: 'Con carácter' },
+  { valor: 'flor', etiqueta: 'Flor', tema: 'Con carácter' },
+  { valor: 'bocadillo', etiqueta: 'Bocadillo', tema: 'Con carácter' },
+  { valor: 'etiqueta', etiqueta: 'Etiqueta', tema: 'Con carácter' },
+  { valor: 'entrada', etiqueta: 'Entrada', tema: 'Con carácter' },
+  { valor: 'casa', etiqueta: 'Casa', tema: 'Objetos' },
+  { valor: 'camiseta', etiqueta: 'Camiseta', tema: 'Objetos' },
+  { valor: 'mando', etiqueta: 'Mando', tema: 'Objetos' },
+  { valor: 'manzana', etiqueta: 'Manzana', tema: 'Objetos' },
+  { valor: 'fantasma', etiqueta: 'Fantasma', tema: 'Objetos' },
+  { valor: 'gato', etiqueta: 'Gato', tema: 'Animales' },
+  { valor: 'oso', etiqueta: 'Oso', tema: 'Animales' },
+  { valor: 'pez', etiqueta: 'Pez', tema: 'Animales' },
+  { valor: 'hueso', etiqueta: 'Hueso', tema: 'Animales' },
+];
 
 export const OPCIONES_ACABADO = [
   { valor: 'relieve', etiqueta: 'Letras que sobresalen' },
