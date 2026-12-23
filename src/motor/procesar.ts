@@ -73,7 +73,7 @@ export function procesar<P extends object>(
         partes = r.partes;
         informe.dosColores = r.informe;
       } else {
-        informe.avisos.push(AVISO_SIN_DECORACION);
+        informe.avisos.push(plantilla.sinSegundoColor ? { ...AVISO_SIN_DECORACION, mensaje: plantilla.sinSegundoColor } : AVISO_SIN_DECORACION);
       }
     }
     const pl = pieza.plano;

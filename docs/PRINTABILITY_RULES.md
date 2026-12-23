@@ -43,10 +43,11 @@ Valores por defecto pensados para impresoras FDM escolares con boquilla de 0,4 m
 | Encaje de la peana | Holgura de la ranura | 0,2 mm por lado | Fija; pestaña de 3 mm (2 mm en cada mitad si son dos) |
 | Colores que no se rozan | Partes de color que se tocan en una arista | Ninguna | El motor mueve el corte hasta 0,15 mm si hace falta |
 | Trofeo estable | Que no vuelque | más de 20° de inclinación | La peana crece con la altura |
+| Muñeco y figuras sin soportes | Brazos, orejas, gorros, objetos y uniones entre pisos | 45° como mucho | Lo garantiza la geometría (apoyos en diagonal por dentro) y se comprueba capa a capa en las pruebas |
 
 ## 3. Reglas de construcción (las garantiza el motor)
 
-- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D y de 45° como mucho en el trofeo.
+- Todo en milímetros; base plana sobre z = 0; sin voladizos en las plantillas 2,5D y de 45° como mucho en el trofeo, el muñeco y las figuras.
 - El texto en relieve se solapa 0,01 mm con la base para que la unión sea un único sólido.
 - Los agujeros atraviesan la pieza con 1 mm de margen arriba y abajo (evita caras coplanares).
 - El alojamiento del imán es un **hueco** abierto por la cara inferior; el programa **nunca** genera la geometría del imán.

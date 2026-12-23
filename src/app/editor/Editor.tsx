@@ -6,7 +6,7 @@ import './editor.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PLANTILLAS } from '../../plantillas/registro';
 import { proporcionFija } from '../../plantillas/proporciones';
-import { aplicarCambio, normalizarParametros, type Campo, type GrupoId, type Plantilla, type Rango } from '../../plantillas/tipos';
+import { aplicarCambio, normalizarParametros, sorprender, type Campo, type GrupoId, type Plantilla, type Rango } from '../../plantillas/tipos';
 import { cabeceraFigura, digito } from '../../motor/figura';
 import type { Forma } from '../../motor/formas';
 import { medidasMontado } from '../../motor/montaje';
@@ -123,7 +123,7 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const cambiarColor2 = (c: string | null) => { setColor2(c); setGuardado('pendiente'); };
   const cambiarNumeroColores = (dos: boolean) => {
     if (plantilla.partesColor?.repartido) return cambiarColor2(dos ? segundoDelDibujo(params, color) : null);
-    if (!plantilla.partesColor) return cambiarColor2(dos ? segundoPorDefecto(color) : null);
+    if (!plantilla.partesColor || plantilla.colorPrincipal === 'base') return cambiarColor2(dos ? segundoPorDefecto(color) : null);
     // La parte de arriba es la protagonista: conserva el color elegido y la peana pasa a negro.
     if (dos) { cambiarColor2(color); cambiarColor(segundoPorDefecto(color)); }
     else { if (color2) cambiarColor(color2); cambiarColor2(null); }
@@ -181,6 +181,22 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
   const cambiar = (clave: string, valor: unknown) => {
     if (plantilla.campos.some((c) => c.clave === clave && c.recolocarVista) && params[clave] !== valor) recolocar.current = true;
     setParams((p) => aplicarCambio(plantilla, p, clave, valor, resultado?.efectivos));
+    setAntesDeSorpresa(null);
+    setGuardado('pendiente');
+  };
+  // «¡Sorpréndeme!» cambia muchas cosas a la vez: se guarda lo anterior para poder volver.
+  const [antesDeSorpresa, setAntesDeSorpresa] = useState<Params | null>(null);
+  const sorpresa = () => {
+    recolocar.current = true;
+    setAntesDeSorpresa(params);
+    setParams(sorprender(plantilla, params));
+    setGuardado('pendiente');
+  };
+  const deshacerSorpresa = () => {
+    if (!antesDeSorpresa) return;
+    recolocar.current = true;
+    setParams(antesDeSorpresa);
+    setAntesDeSorpresa(null);
     setGuardado('pendiente');
   };
   /** Dibujo nuevo: llega con sus alturas y su color, y el filamento se pone del color que más ocupa. */
@@ -272,6 +288,15 @@ function Editor({ plantillaId, diseno }: { plantillaId: string; diseno: Diseno |
 
       <section className="panel" aria-labelledby="titulo-editor">
         <h1 id="titulo-editor" className="panel__titulo">{plantilla.nombre}</h1>
+        {plantilla.alAzar && (
+          <div className="sorpresa">
+            <button type="button" className="boton boton--suave" onClick={sorpresa}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2.5" /><g fill="currentColor"><circle cx="8.2" cy="8.2" r="1.7" /><circle cx="15.8" cy="8.2" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="8.2" cy="15.8" r="1.7" /><circle cx="15.8" cy="15.8" r="1.7" /></g></svg>
+              ¡Sorpréndeme!
+            </button>
+            {antesDeSorpresa && <button type="button" className="boton boton--suave" onClick={deshacerSorpresa}>Volver al de antes</button>}
+          </div>
+        )}
         <nav aria-label="Pasos">
           <ol className="pasos">
             {grupos.map((g, i) => (

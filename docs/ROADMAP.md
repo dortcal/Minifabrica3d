@@ -17,8 +17,9 @@ Esfuerzo recomendado por tarea (Opus): **ALTO** = geometría, exportación, vali
 | 11 | Publicación en GitHub Pages con dominio propio pequefabrica3d.educadozc.es (autorizado) y ficha en educadozc.es | MEDIO | Web pública funcionando | 🔧 preparada; falta activar Pages y el DNS |
 | 12 | Medallas y fichas | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-29; falta imprimirlas) |
 | 12b | Trofeos | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-30; falta imprimir uno) |
-| 12c | Del dibujo al 3D | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-33; falta imprimir una figura y probar el encaje) |
-| 13 | Formas 3D guiadas, panel docente (impresora del centro) | MEDIO | — | Futuro |
+| 12c | Muñecos y figuras | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-33; falta imprimir uno) |
+| 12d | Del dibujo al 3D | ALTO (geometría) | Modelos validados y laminados | ✅ 22/12/2026 (ADR-34; falta imprimir una figura y probar el encaje) |
+| 13 | Panel docente (impresora del centro) | MEDIO | — | Futuro |
 
 Orden recomendado: 2 → 3 → 4 (puede ir en paralelo con 3) → 5 → 6 → 7 → 9 → 8 → 10 → 11.
 

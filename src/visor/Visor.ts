@@ -23,6 +23,14 @@ function contornoPara(material: THREE.LineBasicMaterial, pieza: THREE.Color) {
   material.opacity = oscura ? 0.55 : 0.4;
 }
 
+/** Encuadre fijo para las muestras de piezas: siempre el mismo sitio, sea cual sea el diseño. */
+export interface Encuadre {
+  /** Punto que queda en el centro (mm del motor, z hacia arriba) y radio de lo que se ve. */
+  centro: [number, number, number]; radio: number;
+  /** Desde dónde se mira (x derecha, y arriba, z hacia el frente). */
+  direccion: [number, number, number];
+}
+
 export class Visor {
   private renderer: THREE.WebGLRenderer;
   private escena = new THREE.Scene();
@@ -174,10 +182,14 @@ export class Visor {
    * la pieza entera quepa en el visor, sea ancho o estrecho (en tableta vertical el visor es apaisado
    * y en ordenador es una columna estrecha).
    */
-  private encuadrar(direccion: THREE.Vector3) {
+  private encuadrar(direccion: THREE.Vector3, fijo?: Encuadre) {
     const centro = new THREE.Vector3();
     let radio = 30;
-    if (this.malla) {
+    if (fijo) {
+      const [x, y, z] = fijo.centro;
+      centro.set(x, z, -y);
+      radio = fijo.radio;
+    } else if (this.malla) {
       const g = this.malla.geometry;
       if (!g.boundingSphere) g.computeBoundingSphere();
       this.grupo.updateMatrixWorld();
@@ -186,7 +198,9 @@ export class Visor {
     }
     const vertical = THREE.MathUtils.degToRad(this.camara.fov);
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * this.camara.aspect);
-    const distancia = (radio * 1.08) / Math.sin(Math.min(vertical, horizontal) / 2);
+    // De pie se deja más aire: la cabeza no debe quedar detrás de los botones de vista.
+    const margen = this.dePie && !fijo ? 1.2 : 1.08;
+    const distancia = (radio * margen) / Math.sin(Math.min(vertical, horizontal) / 2);
     this.camara.position.copy(centro).addScaledVector(direccion.normalize(), distancia);
     this.controles.target.copy(centro);
     this.camara.lookAt(centro);
@@ -196,7 +210,7 @@ export class Visor {
    * Imagen pequeña del diseño (para «Mis diseños»), siempre desde la vista inicial y sin la cama,
    * aunque el alumno esté mirando la pieza desde otro ángulo.
    */
-  captura(ancho = 240, alto = 180): string | null {
+  captura(ancho = 240, alto = 180, fijo?: Encuadre): string | null {
     if (!this.malla) return null;
     const pos = this.camara.position.clone();
     const objetivo = this.controles.target.clone();
@@ -206,7 +220,8 @@ export class Visor {
     this.renderer.setSize(ancho * 2, alto * 2, false);
     this.camara.aspect = ancho / alto;
     this.camara.updateProjectionMatrix();
-    this.colocarVistaInicial();
+    if (fijo) this.encuadrar(new THREE.Vector3(...fijo.direccion), fijo);
+    else this.colocarVistaInicial();
     this.renderer.render(this.escena, this.camara);
     const lienzo = document.createElement('canvas');
     lienzo.width = ancho;

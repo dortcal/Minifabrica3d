@@ -15,6 +15,9 @@
 }
 .panel { grid-area: panel; display: flex; flex-direction: column; padding: 18px 18px 0; }
 .panel__titulo { font-size: 1.7rem; margin-bottom: 14px; }
+.sorpresa { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.sorpresa .boton { display: inline-flex; align-items: center; gap: 8px; }
+.sorpresa svg { width: 24px; height: 24px; flex: none; }
 
 .pasos { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .paso {
@@ -66,6 +69,12 @@
 .miniatura--ancha { width: 56px; }
 .opcion input:checked + .opcion__caja .miniatura { color: color-mix(in srgb, var(--pieza) 75%, var(--tinta)); }
 .miniatura--cargando { display: block; border-radius: 8px; background: var(--fondo); }
+.opciones--foto { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.opciones--foto .opcion__caja { justify-content: flex-start; padding: 6px 6px 8px; overflow: hidden; }
+/* pointer-events: al ampliarse quedaría por encima del botón y se comería la pulsación */
+.opcion__foto { width: 84px; height: 84px; object-fit: contain; pointer-events: none; transition: transform .18s ease-out; }
+.opcion:hover .opcion__foto, .opcion input:checked + .opcion__caja .opcion__foto { transform: scale(1.07); }
+@media (prefers-reduced-motion: reduce) { .opcion__foto { transition: none; } }
 .muestra-fuente { font-size: 1.8rem; line-height: 40px; height: 40px; font-weight: 800; }
 
 .deslizador { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 10px; }

@@ -26,7 +26,8 @@ interface CampoBase<P> {
 export type Campo<P> =
   | (CampoBase<P> & { tipo: 'numero'; unidad?: 'mm'; paso: number })
   | (CampoBase<P> & { tipo: 'texto'; maxLongitud: number; multilinea?: boolean })
-  | (CampoBase<P> & { tipo: 'opcion'; opciones: readonly { valor: string; etiqueta: string }[] })
+  /** `muestras`: cada opción lleva su foto en 3D, src/app/muestras/<muestras>-<valor>.webp (`npm run muestras`). */
+  | (CampoBase<P> & { tipo: 'opcion'; opciones: readonly { valor: string; etiqueta: string }[]; muestras?: string })
   | (CampoBase<P> & { tipo: 'interruptor' })
   /**
    * Tablero para colocar a mano la capa móvil del plano (`Pieza.plano.movil`): `clave` es la x
@@ -49,7 +50,9 @@ export type Campo<P> =
    */
   | (CampoBase<P> & { tipo: 'zonas'; claveFigura: keyof P & string; claveSegundo: keyof P & string; conAlturas: (p: P) => boolean });
 
-export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso' | 'reves' | 'volumen' | 'zonas' | 'montaje';
+export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso' | 'reves'
+  | 'personaje' | 'cabeza' | 'cara' | 'pelo' | 'cuerpo' | 'adornos' | 'peana' | 'idea' | 'piso1' | 'piso2' | 'piso3' | 'efectos'
+  | 'volumen' | 'zonas' | 'montaje';
 
 export type Rango = { min: number; max: number };
 
@@ -93,6 +96,15 @@ export interface Plantilla<P extends object> {
    * color es una parte entera de la pieza (ver Kit.segundoColorDesde).
    */
   partesColor?: NombresPartes;
+  /**
+   * Parte que conserva el color ya elegido al pasar a dos colores. Por defecto, con `partesColor`, es
+   * el detalle (el trofeo, no su peana).
+   */
+  colorPrincipal?: 'base' | 'detalle';
+  /** Aviso cuando se piden dos colores y no hay nada que pintar con el segundo. */
+  sinSegundoColor?: string;
+  /** Campos que cambia el botón «¡Sorpréndeme!». Sin ellos, el botón no aparece. */
+  alAzar?: (keyof P & string)[];
   /** Avisos propios de la plantilla (además de las reglas generales). */
   reglas?: (p: P) => Aviso[];
   /**
@@ -109,6 +121,33 @@ export function aplicarCambio<P extends object>(
 ): P {
   const cambiado = { ...actual, [clave]: valor } as P;
   return normalizarParametros(pl, { ...cambiado, ...pl.alCambiar?.(clave, cambiado, actual, efectivos) });
+}
+
+/**
+ * Un diseño al azar: cambia los campos de `alAzar` y deja como están los demás (los textos, el tamaño…).
+ * «Mi imagen» no sale nunca: sin una imagen subida no dibuja nada.
+ */
+export function sorprender<P extends object>(pl: Plantilla<P>, actual: P, azar: () => number = Math.random): P {
+  let p = actual;
+  for (const clave of pl.alAzar ?? []) {
+    const campo = pl.campos.find((c) => c.clave === clave);
+    if (!campo) continue;
+    let valor: unknown;
+    if (campo.tipo === 'opcion') {
+      const opciones = campo.opciones.filter((o) => o.valor !== 'imagen');
+      valor = opciones[Math.floor(azar() * opciones.length)].valor;
+    } else if (campo.tipo === 'interruptor') {
+      valor = azar() < 0.5;
+    } else if (campo.tipo === 'numero') {
+      const r = (pl.rangos(p) as Record<string, Rango | undefined>)[clave];
+      if (!r) continue;
+      // Tamaños medianos: los extremos rara vez quedan bien.
+      const n = r.min + (r.max - r.min) * (0.15 + 0.5 * azar());
+      valor = Math.round(n / campo.paso) * campo.paso;
+    } else continue;
+    p = { ...p, [clave]: valor };
+  }
+  return normalizarParametros(pl, p);
 }
 
 /** Ajusta cada número a su rango y repara valores no válidos (NaN, tipos incorrectos). */

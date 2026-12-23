@@ -52,7 +52,13 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Batería ampliada a 68 archivos, todos válidos con trimesh y lib3mf y laminados con PrusaSlicer (también a dos colores).
 - Playwright: trofeo (los cuatro remates, dos colores, por detrás y descarga) y accesibilidad con axe.
 
-## 4a ter. Del dibujo al 3D (22/12/2026)
+## 4a ter. Muñecos y figuras (22/12/2026)
+
+- Vitest (`tests/muneco.test.ts`, `tests/figura.test.ts`): cada personaje y cada pieza da un solo sólido válido, en varios tamaños; voladizos capa a capa (`zonasSinApoyo`); dos colores; sorpresa siempre imprimible; todas las tarjetas tienen su foto.
+- Batería ampliada con 24 archivos (12 personajes, casos límite, figuras y dos colores), todos válidos con trimesh y lib3mf y laminados con PrusaSlicer.
+- Playwright: muñeco (fotos, piezas, sorpresa y deshacer, dos colores, descarga), figura (idea, pisos, cara) y accesibilidad con axe en los dos editores.
+
+## 4a quater. Del dibujo al 3D (22/12/2026)
 
 - Vitest (`tests/dibujo.test.ts`): lectura de colores y silueta, inflado, estilos con todos los ejemplos, voladizos, piezas esperadas, encaje de pestaña y ranura, montaje, dos colores sin roces y tiempo de regeneración. `tests/estres.test.ts`: 60 diseños al azar.
 - Modelos de referencia `dibujo-*`: el nombre dice cuántas piezas lleva (`-2p`, `-3p`) y `scripts/validar_modelos.py` lo comprueba.

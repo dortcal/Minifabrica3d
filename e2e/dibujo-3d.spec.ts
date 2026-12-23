@@ -71,7 +71,7 @@ test('del dibujo al 3D: subir un SVG, darle volumen, ponerlo de pie y descargar'
   const despues = (await copia(page)).json.parametros;
   expect(Number(String(despues.alturas)[0])).toBe(Number(String(antes.alturas)[0]) + 1);
   expect(String(despues.segundo)[1]).toBe('1');
-  await expect(page.getByText('Los detalles están a distintas alturas')).toBeVisible();
+  await expect(page.getByText('Los dos colores se mezclan en muchas capas')).toBeVisible();
   await page.screenshot({ path: info.outputPath('dibujo-dos-colores.png') });
 
   // De pie, con nombre.

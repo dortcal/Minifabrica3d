@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ManifoldToplevel } from 'manifold-3d';
+import { PERSONAJES } from '../src/motor/munecos/catalogo';
 import { procesar } from '../src/motor/procesar';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
@@ -74,6 +75,15 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['trofeo-estrella-robotica', 'trofeo', { remate: 'estrella', peana: 'cuadrada', centro: 'dibujo', icono: 'robot', texto: 'RETO ROBÓTICO\n5º B', reves: 'CEIP\n2026' }],
   ['trofeo-balon-grande', 'trofeo', { remate: 'balon', altura: 150, ancho: 100, texto: 'FÚTBOL SALA\nÑANDÚ', fuente: 'deportiva', alturaLetra: 10 }],
   ['trofeo-medallon-imagen', 'trofeo', { remate: 'medallon', centro: 'dibujo', icono: 'imagen', imagen: CARA, fuente: 'cursiva', alturaLetra: 8, texto: 'Mejor lectora' }],
+  ...PERSONAJES.map(({ valor, piezas }): [string, string, Record<string, unknown>] => [`muneco-${valor}`, 'muneco', { personaje: valor, ...piezas }]),
+  ['muneco-pequeno-llavero', 'muneco', { ...PERSONAJES[3].piezas, altura: 50, anilla: true }],
+  ['muneco-grande-peana-cartel', 'muneco', { ...PERSONAJES[4].piezas, altura: 110, objeto: 'cartel', textoCartel: 'ÁNIMO', suelo: 'cuadrada', texto: 'ÑANDÚ' }],
+  ['muneco-imagen', 'muneco', { ...PERSONAJES[0].piezas, pecho: 'dibujo', icono: 'imagen', imagen: CARA, peinado: 'rizado', gorro: 'birrete' }],
+  ['figura-cohete', 'figura', {}],
+  ['figura-nieve', 'figura', { forma1: 'esfera', ancho1: 48, alto1: 40, forma2: 'esfera', ancho2: 38, alto2: 31, forma3: 'esfera', ancho3: 30, alto3: 27, cara: true }],
+  ['figura-seta', 'figura', { pisos: '2', forma1: 'cilindro', ancho1: 24, alto1: 30, forma2: 'cupula', ancho2: 56, alto2: 28 }],
+  ['figura-torre-retorcida', 'figura', { forma1: 'cubo', ancho1: 44, alto1: 36, forma2: 'hexagono', ancho2: 36, alto2: 30, forma3: 'estrella', ancho3: 30, alto3: 24, giro: 45 }],
+  ['figura-cubo', 'figura', { pisos: '1', forma1: 'cubo', ancho1: 40, alto1: 40 }],
   ['dibujo-gato-2p', 'dibujo', {}],
   ['dibujo-dinosaurio-dos-caras-3p', 'dibujo', { ...figura(dinosaurio), caras: 'dos', texto: 'DINO', tamano: 80 }],
   ['dibujo-robot-pisos-2p', 'dibujo', { ...figura(robot), estilo: 'pisos', escalon: 1.4, texto: 'ROBI', fuente: 'videojuego' }],
@@ -98,6 +108,10 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['ficha-cinco-2c', 'ficha', {}],
   ['trofeo-copa-2c', 'trofeo', { reves: 'CEIP 2026' }],
   ['trofeo-medallon-2c', 'trofeo', { remate: 'medallon', textoCentro: '2º' }],
+  ['muneco-heroina-2c', 'muneco', { ...PERSONAJES[1].piezas, icono: 'rayo' }],
+  ['muneco-astronauta-peana-2c', 'muneco', { ...PERSONAJES[7].piezas, suelo: 'redonda', texto: 'LUNA' }],
+  ['muneco-hada-2c', 'muneco', { ...PERSONAJES[9].piezas }],
+  ['figura-casa-2c', 'figura', { pisos: '2', forma1: 'cubo', ancho1: 40, alto1: 30, forma2: 'piramide', ancho2: 50, alto2: 26 }],
   ['dibujo-gato-2p-2c', 'dibujo', { texto: 'MICHI' }],
   ['dibujo-robot-3p-2c', 'dibujo', { ...figura(robot), caras: 'dos' }],
 ];

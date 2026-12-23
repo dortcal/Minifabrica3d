@@ -1,7 +1,7 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Tarjetas de la portada. `plantilla` enlaza con el registro; sin ella, el proyecto está en camino. */
-export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'trofeo' | 'dibujo' | 'figuras' | 'mas';
+export type IdIlustracion = 'llavero' | 'iman' | 'placa' | 'camiseta' | 'medalla' | 'ficha' | 'trofeo' | 'muneco' | 'dibujo' | 'figuras' | 'mas';
 
 export interface ProyectoPortada {
   id: IdIlustracion;
@@ -19,7 +19,8 @@ export const PROYECTOS: ProyectoPortada[] = [
   { id: 'medalla', titulo: 'Medalla', frase: 'Para premios y torneos, con sitio para la cinta.', color: 'var(--violeta)', plantilla: 'medalla' },
   { id: 'ficha', titulo: 'Fichas y monedas', frase: 'Para juegos, premios de clase o el carro.', color: 'var(--turquesa)', plantilla: 'ficha' },
   { id: 'trofeo', titulo: 'Trofeo', frase: 'Copas y premios de pie para tus competiciones.', color: 'var(--amarillo)', plantilla: 'trofeo' },
+  { id: 'muneco', titulo: 'Muñeco', frase: 'Un personaje por piezas: robot, gato, astronauta…', color: 'var(--rosa)', plantilla: 'muneco' },
   { id: 'dibujo', titulo: 'Del dibujo al 3D', frase: 'Sube un dibujo plano y conviértelo en un muñeco.', color: 'var(--naranja)', plantilla: 'dibujo' },
-  { id: 'figuras', titulo: 'Figuras', frase: 'Cubos, cilindros y esferas para combinar.', color: 'var(--rosa)' },
+  { id: 'figuras', titulo: 'Figuras', frase: 'Cohetes, casas y torres con cubos, conos y esferas.', color: 'var(--azul)', plantilla: 'figura' },
   { id: 'mas', titulo: 'Y mucho más', frase: 'Marcapáginas, letras gigantes, sellos…', color: 'var(--violeta)' },
 ];
