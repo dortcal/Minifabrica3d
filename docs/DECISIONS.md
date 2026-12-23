@@ -335,3 +335,25 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Partes que se rozan:** una parte de color puede tocarse a sí misma en una arista. PrusaSlicer lo acepta, pero los programas que sueldan vértices iguales (trimesh, en nuestra validación) la ven defectuosa. El motor cuenta esos roces (`src/motor/roces.ts`) y, si hay, mueve el corte unas centésimas. Medido en 288 combinaciones de ejemplos, tamaños y escalones: ninguno.
 - **Tiempo de impresión:** PrusaSlicer con perfil genérico (capa 0,2 mm, sin soportes) estima 1 h 25 min para el gato de 70 mm con peana y 3 h 13 min para el dinosaurio de 80 mm en dos mitades.
 - **Pendiente:** imprimir una figura real (encaje de la peana, pegado de las dos mitades).
+
+## ADR-35. Más formas, dibujos, muñecos, figuras y ejemplos (23/12/2026)
+
+**Petición del autor:** «pon más formas posibles para elegir, más dibujos posibles, más muñecos…».
+
+| Catálogo | Antes | Ahora |
+|---|---|---|
+| Formas de llavero, imán y placa | 12 | 24 |
+| Dibujos | 9 | 43 |
+| Bordes de medallas y fichas | sin estrella ni octógono | con los dos |
+| Personajes de «Muñeco» | 12 | 31 (y 34 piezas nuevas) |
+| Cuerpos e ideas de «Figuras» | 8 y 8 | 14 y 15 |
+| Ejemplos de «Del dibujo al 3D» | 4 | 12 |
+
+- **Por temas:** con 43 dibujos, una lista seguida no se puede recorrer. Cada opción puede llevar un `tema` y el editor pone un título cuando cambia. Los temas van en el orden de la lista, sin filtros ni buscador.
+- **Dibujos propios:** todos están hechos a mano con el kit (`src/motor/dibujos.ts` y `siluetas.ts`, con los pinceles de `trazos.ts`). Sin bibliotecas de iconos ni licencias ajenas.
+- **Pensados para una boquilla de 0,4:** de los dibujos se midió qué parte queda por debajo de 0,8 mm con 14 mm de lado: 5 % como mucho. Los que no llegaban se simplificaron.
+- **Formas con sitio para el nombre:** cada una tiene su zona de texto medida. Las que dejaban poco sitio (mando, hueso) se hicieron más altas, y la manzana perdió el hueco del rabo. Siguen descartados rombo, pentágono y gota (ADR-26).
+- **Un personaje es una combinación de piezas**, como en el ADR-33; ahora puede traer también su dibujo (`icono`). Los nuevos van al final de la lista del catálogo, y la app los ordena por tema.
+- **Sin soportes:** la regla de los 45° se mantiene. La zanahoria apunta hacia arriba, el disco del ovni sale de un embudo, y los dibujos que lleva en las manos suben un poco si su diagonal no llegaría a la barriga. Una prueba recorre todos los dibujos en las manos.
+- **Coste:** las fotos de las tarjetas pasan a 169 (unos 620 KB; el navegador solo pide las que se ven).
+- **Pendiente:** imprimir alguno de los nuevos. Los más delicados son las astas del reno, el cuerno del unicornio y las orejas de elfo a 50 mm.

@@ -5,17 +5,21 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ManifoldToplevel } from 'manifold-3d';
-import { PERSONAJES } from '../src/motor/munecos/catalogo';
+import { PERSONAJES, type Personaje } from '../src/motor/munecos/catalogo';
 import { procesar } from '../src/motor/procesar';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aSTLBinario } from '../src/exportar/stl';
 import { aOBJ } from '../src/exportar/obj';
 import { a3MF, a3MFDosColores } from '../src/exportar/tresmf';
+import { muneco } from '../src/plantillas/muneco';
+import { aplicarCambio } from '../src/plantillas/tipos';
 import { EJEMPLOS } from '../src/plantillas/dibujo/ejemplos';
 import { entorno } from './entorno';
 import { CARA, HUELLA } from './imagenes-prueba';
 
 const { dinosaurio, robot, pulpo } = EJEMPLOS;
+/** Un personaje entero, con su dibujo. */
+const personaje = (id: Personaje) => aplicarCambio(muneco, muneco.valoresIniciales, 'personaje', id) as unknown as Record<string, unknown>;
 const figura = ({ codigo, ...e }: (typeof EJEMPLOS)[keyof typeof EJEMPLOS]) => ({ figura: codigo, ...e });
 /** Piezas de un modelo: una, salvo que el nombre diga otra cosa («-2p», «-3p»). Lo usa también validar_modelos.py. */
 const piezas = (nombre: string) => Number(/-(\d)p(?:-2c)?$/.exec(nombre)?.[1] ?? 1);
@@ -59,6 +63,18 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['llavero-videojuego-nivel', 'llavero', { texto: 'NIVEL 2', fuente: 'videojuego', icono: 'estrella', posicionIcono: 'derecha' }],
   ['placa-videojuego-aula', 'placa', { texto: 'AULA\nCÓDIGO', alto: 55, fuente: 'videojuego', icono: 'ninguno' }],
   ['placa-escudo-grabado', 'placa', { forma: 'escudo', ancho: 70, alto: 80, texto: 'CEIP', acabado: 'grabado', icono: 'balon', posicionIcono: 'arriba', fijacion: 'ninguna' }],
+  ['llavero-flor', 'llavero', { forma: 'flor', ancho: 46, alto: 46, texto: 'Ana', posicionAnilla: 'arriba' }],
+  ['llavero-bocadillo', 'llavero', { forma: 'bocadillo', ancho: 55, alto: 42, texto: '¡Hola!' }],
+  ['llavero-etiqueta', 'llavero', { forma: 'etiqueta', ancho: 60, alto: 28, texto: 'MOCHILA' }],
+  ['llavero-hueso', 'llavero', { forma: 'hueso', ancho: 60, alto: 34, texto: 'TOBY', icono: 'huella', posicionIcono: 'derecha' }],
+  ['llavero-gato', 'llavero', { forma: 'gato', ancho: 46, alto: 42, texto: 'MICHI', posicionAnilla: 'arriba' }],
+  ['llavero-pez', 'llavero', { forma: 'pez', ancho: 65, alto: 38, texto: 'NEMO' }],
+  ['iman-oso', 'iman', { forma: 'oso', ancho: 60, alto: 56, texto: 'LEO' }],
+  ['iman-fantasma', 'iman', { forma: 'fantasma', ancho: 50, alto: 58, texto: '¡BU!' }],
+  ['iman-manzana-grabado', 'iman', { forma: 'manzana', ancho: 58, alto: 62, texto: 'PROFE', acabado: 'grabado', alturaRelieve: 1 }],
+  ['iman-octogono', 'iman', { forma: 'octogono', ancho: 55, alto: 55, texto: 'STOP' }],
+  ['placa-mando', 'placa', { forma: 'mando', ancho: 110, alto: 72, texto: 'JUGANDO', icono: 'mando', posicionIcono: 'arriba' }],
+  ['placa-entrada', 'placa', { forma: 'entrada', ancho: 120, alto: 55, texto: 'TEATRO\n5º B', icono: 'arcoiris', posicionIcono: 'izquierda' }],
   ['medalla-campeones', 'medalla', {}],
   ['medalla-robotica-engranaje', 'medalla', { contorno: 'engranaje', orilla: 'puntos', texto: 'RETO ROBÓTICO', textoAbajo: '5º B', centro: 'dibujo', icono: 'robot', adorno: 'estrellas', reves: 'LUCÍA\n2026' }],
   ['medalla-escudo-cordon-grabado', 'medalla', { contorno: 'escudo', colgar: 'cordon', acabado: 'grabado', alturaRelieve: 1, texto: 'EQUIPO ÑANDÚ', reves: 'CURSO 26-27' }],
@@ -75,7 +91,7 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['trofeo-estrella-robotica', 'trofeo', { remate: 'estrella', peana: 'cuadrada', centro: 'dibujo', icono: 'robot', texto: 'RETO ROBÓTICO\n5º B', reves: 'CEIP\n2026' }],
   ['trofeo-balon-grande', 'trofeo', { remate: 'balon', altura: 150, ancho: 100, texto: 'FÚTBOL SALA\nÑANDÚ', fuente: 'deportiva', alturaLetra: 10 }],
   ['trofeo-medallon-imagen', 'trofeo', { remate: 'medallon', centro: 'dibujo', icono: 'imagen', imagen: CARA, fuente: 'cursiva', alturaLetra: 8, texto: 'Mejor lectora' }],
-  ...PERSONAJES.map(({ valor, piezas }): [string, string, Record<string, unknown>] => [`muneco-${valor}`, 'muneco', { personaje: valor, ...piezas }]),
+  ...PERSONAJES.map(({ valor }): [string, string, Record<string, unknown>] => [`muneco-${valor}`, 'muneco', personaje(valor)]),
   ['muneco-pequeno-llavero', 'muneco', { ...PERSONAJES[3].piezas, altura: 50, anilla: true }],
   ['muneco-grande-peana-cartel', 'muneco', { ...PERSONAJES[4].piezas, altura: 110, objeto: 'cartel', textoCartel: 'ÁNIMO', suelo: 'cuadrada', texto: 'ÑANDÚ' }],
   ['muneco-imagen', 'muneco', { ...PERSONAJES[0].piezas, pecho: 'dibujo', icono: 'imagen', imagen: CARA, peinado: 'rizado', gorro: 'birrete' }],
@@ -84,6 +100,10 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
   ['figura-seta', 'figura', { pisos: '2', forma1: 'cilindro', ancho1: 24, alto1: 30, forma2: 'cupula', ancho2: 56, alto2: 28 }],
   ['figura-torre-retorcida', 'figura', { forma1: 'cubo', ancho1: 44, alto1: 36, forma2: 'hexagono', ancho2: 36, alto2: 30, forma3: 'estrella', ancho3: 30, alto3: 24, giro: 45 }],
   ['figura-cubo', 'figura', { pisos: '1', forma1: 'cubo', ancho1: 40, alto1: 40 }],
+  ...(['castillo', 'tarta', 'lapiz', 'huevo', 'ovni', 'joya', 'tornillo'] as const).map((m): [string, string, Record<string, unknown>] =>
+    [`figura-${m}`, 'figura', aplicarCambio(PLANTILLAS.figura, PLANTILLAS.figura.valoresIniciales, 'modelo', m) as Record<string, unknown>]),
+  ...(['unicornio', 'buho', 'tortuga', 'pez', 'mariposa', 'astronauta', 'cohete', 'coche'] as const).map((e): [string, string, Record<string, unknown>] =>
+    [`dibujo-${e}-2p`, 'dibujo', figura(EJEMPLOS[e])]),
   ['dibujo-gato-2p', 'dibujo', {}],
   ['dibujo-dinosaurio-dos-caras-3p', 'dibujo', { ...figura(dinosaurio), caras: 'dos', texto: 'DINO', tamano: 80 }],
   ['dibujo-robot-pisos-2p', 'dibujo', { ...figura(robot), estilo: 'pisos', escalon: 1.4, texto: 'ROBI', fuente: 'videojuego' }],
@@ -111,6 +131,9 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['muneco-heroina-2c', 'muneco', { ...PERSONAJES[1].piezas, icono: 'rayo' }],
   ['muneco-astronauta-peana-2c', 'muneco', { ...PERSONAJES[7].piezas, suelo: 'redonda', texto: 'LUNA' }],
   ['muneco-hada-2c', 'muneco', { ...PERSONAJES[9].piezas }],
+  ...(['pirata', 'ninja', 'vikingo', 'tortuga', 'papanoel', 'unicornio'] as const).map((v): [string, string, Record<string, unknown>] => [`muneco-${v}-2c`, 'muneco', personaje(v)]),
+  ['iman-oso-arcoiris-2c', 'iman', { forma: 'oso', ancho: 60, alto: 56, texto: '', icono: 'arcoiris' }],
+  ['figura-tarta-2c', 'figura', aplicarCambio(PLANTILLAS.figura, PLANTILLAS.figura.valoresIniciales, 'modelo', 'tarta') as Record<string, unknown>],
   ['figura-casa-2c', 'figura', { pisos: '2', forma1: 'cubo', ancho1: 40, alto1: 30, forma2: 'piramide', ancho2: 50, alto2: 26 }],
   ['dibujo-gato-2p-2c', 'dibujo', { texto: 'MICHI' }],
   ['dibujo-robot-3p-2c', 'dibujo', { ...figura(robot), caras: 'dos' }],

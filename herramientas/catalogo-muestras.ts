@@ -81,7 +81,8 @@ export const MUESTRAS: Muestra[] = [
     color: PIEL, color2: AZUL, lado: LADO, encuadre: { ...pecho, radio: 25 },
   })),
   ...([['cohete', '#ff6b6b', '#e9ecf5'], ['nieve', '#eef3fb', '#2b2d42'], ['casa', '#ffd8a8', '#e8590c'], ['arbol', '#8d5a34', '#37a44a'],
-    ['faro', '#f1f3f9', '#e03131'], ['seta', '#f6e7d2', '#e03131'], ['torre', '#7b5cd6', '#ffc53d'], ['libre', '#4dabf7', '#2b2d42']] as const)
+    ['faro', '#f1f3f9', '#e03131'], ['seta', '#f6e7d2', '#e03131'], ['torre', '#7b5cd6', '#ffc53d'], ['castillo', '#aeb8c9', '#d6336c'], ['tarta', '#8a4b23', '#ff8fab'],
+    ['lapiz', '#ff8fab', '#ffc53d'], ['huevo', '#ffd43b', '#e8590c'], ['ovni', '#5c677d', '#37c978'], ['joya', '#343a55', '#22b8cf'], ['tornillo', '#8895a7', '#8895a7'], ['libre', '#4dabf7', '#2b2d42']] as const)
     .map(([valor, color, color2]): Muestra => ({ archivo: `modelo-${valor}`, plantilla: 'figura', cambios: { modelo: valor }, color, color2, lado: 240 })),
   ...CUERPOS_GEOMETRICOS.map((valor): Muestra => ({
     archivo: `figura-${valor}`, plantilla: 'figura', cambios: { modelo: 'libre', forma1: valor }, color: '#4dabf7', color2: AZUL, lado: LADO,

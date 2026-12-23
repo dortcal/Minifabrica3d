@@ -41,19 +41,17 @@ describe('figura', () => {
     expect(volumenMm3 / 64000).toBeCloseTo(1, 2);
   });
 
-  it('cualquier figura encima de cualquier otra, más ancha o más estrecha, se sostiene', () => {
-    for (const forma1 of CUERPOS_GEOMETRICOS) {
-      for (const forma2 of CUERPOS_GEOMETRICOS) {
-        for (const [ancho1, ancho2] of [[24, 50], [50, 24]]) {
-          const p: Partial<ParamsFigura> = { pisos: '2', forma1, forma2, ancho1, ancho2, alto1: 30, alto2: 30, cara: false };
-          expect(bloqueos(p), `${forma1} + ${forma2}`).toEqual([]);
-          expect(sinApoyo(p), `${forma1} ${ancho1} + ${forma2} ${ancho2}`).toEqual([]);
-        }
+  it.each(CUERPOS_GEOMETRICOS)('%s: cualquier figura encima, más ancha o más estrecha, se sostiene', (forma1) => {
+    for (const forma2 of CUERPOS_GEOMETRICOS) {
+      for (const [ancho1, ancho2] of [[24, 50], [50, 24]]) {
+        const p: Partial<ParamsFigura> = { pisos: '2', forma1, forma2, ancho1, ancho2, alto1: 30, alto2: 30, cara: false };
+        expect(bloqueos(p), `${forma1} + ${forma2}`).toEqual([]);
+        expect(sinApoyo(p), `${forma1} ${ancho1} + ${forma2} ${ancho2}`).toEqual([]);
       }
     }
   });
 
-  it.each(['cohete', 'nieve', 'casa', 'arbol', 'faro', 'seta', 'torre'] as const)('idea %s: lista para imprimir, con y sin cara', (modelo) => {
+  it.each(['cohete', 'nieve', 'casa', 'arbol', 'faro', 'seta', 'torre', 'castillo', 'tarta', 'lapiz', 'huevo', 'ovni', 'joya', 'tornillo'] as const)('idea %s: lista para imprimir, con y sin cara', (modelo) => {
     const p = aplicarCambio(figura, figura.valoresIniciales, 'modelo', modelo);
     for (const cara of [false, true]) {
       expect(bloqueos({ ...p, cara })).toEqual([]);

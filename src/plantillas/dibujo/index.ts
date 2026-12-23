@@ -15,7 +15,9 @@ import { componerCara } from '../comun';
 import { OPCIONES_FUENTE, type Plantilla } from '../tipos';
 import { EJEMPLOS, type EjemploId } from './ejemplos';
 
-export const NOMBRES_EJEMPLOS: Record<EjemploId, string> = { gato: 'Gato', dinosaurio: 'Dinosaurio', robot: 'Robot', pulpo: 'Pulpo' };
+export const NOMBRES_EJEMPLOS: Record<EjemploId, string> = { gato: 'Gato', dinosaurio: 'Dinosaurio', robot: 'Robot', pulpo: 'Pulpo',
+  unicornio: 'Unicornio', buho: 'Búho', tortuga: 'Tortuga', pez: 'Pez', mariposa: 'Mariposa', astronauta: 'Astronauta', cohete: 'Cohete', coche: 'Coche',
+};
 
 export interface ParamsDibujo {
   /** Dibujo en texto (motor/figura.ts); vacío = no se ha podido leer. */
