@@ -26,6 +26,9 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
   piso2: 'En medio',
   piso3: 'Arriba',
   efectos: 'Efectos',
+  volumen: 'Volumen',
+  zonas: 'Colores',
+  montaje: 'De pie',
 };
 
 export const CONSEJO: Record<GrupoId, string> = {
@@ -51,6 +54,9 @@ export const CONSEJO: Record<GrupoId, string> = {
   piso2: 'Si es más ancha que la de abajo, se añade un embudo que la sujeta al imprimir.',
   piso3: 'Los conos y las pirámides quedan muy bien arriba del todo.',
   efectos: 'Retorcer funciona con las figuras que tienen esquinas: el cubo, el prisma y la estrella.',
+  volumen: 'Cuanto más volumen, más bonito queda, pero tarda más en imprimirse.',
+  zonas: 'Cada color puede tener su altura. Así se ven los detalles aunque imprimas con un solo filamento.',
+  montaje: 'La peana sale aparte. La figura lleva abajo una pestaña que encaja en su ranura.',
 };
 
 const formato = (decimales: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
@@ -71,6 +77,11 @@ const CONSEJO_PROYECTO: Record<string, Partial<Record<GrupoId, string>>> = {
     texto: 'Arriba, el premio. Abajo, la competición o el año. Las palabras cortas se leen mejor.',
     decoracion: 'Para un podio, haz tres trofeos: 1º, 2º y 3º. Cambia el número y baja un poco la altura de cada uno.',
     reves: 'Buen sitio para el nombre del cole y la fecha. Las letras van hundidas en la peana.',
+  },
+  dibujo: {
+    decoracion: 'Un muñeco entero, visto de frente o de lado y con colores lisos, es lo que mejor queda.',
+    volumen: '«Inflado» sale redondito, como un globo. «Por pisos» parece hecho con capas de cartón. «Liso» es el más rápido.',
+    zonas: 'Truco: sube los ojos y la boca más que nada. Son lo primero que se mira.',
   },
   ficha: {
     forma: 'El canto de «Moneda» lleva rayitas alrededor, como las monedas de verdad.',

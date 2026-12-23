@@ -4,10 +4,11 @@
  * «Mi imagen»: subir (o arrastrar, o pegar) una imagen propia y ajustar qué parte se fabrica.
  * Todo pasa en este ordenador: la imagen se lee aquí y solo se guarda su versión reducida.
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { codificarImagen, decodificarImagen, fraccionDibujo, umbralDeNivel } from '../../motor/imagen';
 import type { Rango } from '../../plantillas/tipos';
-import { ErrorImagen, leerImagen, TIPOS_ACEPTADOS } from './leerImagen';
+import { leerImagen } from './leerImagen';
+import { ZonaSubir } from './ZonaSubir';
 
 interface Props {
   codigo: string;
@@ -50,62 +51,21 @@ function Previa({ codigo, nivel, invertir }: { codigo: string; nivel: number; in
 
 export function ImportarImagen({ codigo, nivel, invertir, rangoNivel, onImagen, onNivel, onInvertir }: Props) {
   const id = useId();
-  const entrada = useRef<HTMLInputElement>(null);
-  const [leyendo, setLeyendo] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [encima, setEncima] = useState(false);
   const hay = codigo !== '' && decodificarImagen(codigo) !== null;
-
-  const abrir = async (archivo: File | undefined | null) => {
-    if (!archivo) return;
-    setError(null);
-    setLeyendo(true);
-    try {
-      const { rejilla, nivel: recomendado } = await leerImagen(archivo);
-      onImagen(codificarImagen(rejilla), recomendado);
-    } catch (e) {
-      setError(e instanceof ErrorImagen ? e.message : 'No hemos podido leer esta imagen. Prueba con otra.');
-    } finally {
-      setLeyendo(false);
-      if (entrada.current) entrada.current.value = '';
-    }
-  };
-
-  // Pegar una imagen copiada (Ctrl+V) mientras se ve este paso.
-  const abrirRef = useRef(abrir);
-  abrirRef.current = abrir;
-  useEffect(() => {
-    const alPegar = (e: ClipboardEvent) => {
-      const archivo = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'));
-      if (!archivo) return;
-      e.preventDefault();
-      void abrirRef.current(archivo);
-    };
-    document.addEventListener('paste', alPegar);
-    return () => document.removeEventListener('paste', alPegar);
-  }, []);
 
   const min = rangoNivel?.min ?? 5, max = rangoNivel?.max ?? 95;
 
   return (
     <div className="control imagen-propia">
       <p className="control__etiqueta">Tu imagen</p>
-      <div
-        className={`imagen-propia__zona${encima ? ' imagen-propia__zona--encima' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setEncima(true); }}
-        onDragLeave={() => setEncima(false)}
-        onDrop={(e) => { e.preventDefault(); setEncima(false); void abrir(e.dataTransfer.files[0]); }}
-      >
+      <ZonaSubir hay={hay} idPrueba="subir-imagen"
+        textos={{ elegir: 'Elegir una imagen', cambiar: 'Cambiar la imagen', leyendo: 'Leyendo la imagen…', ayuda: 'O arrástrala aquí. También puedes copiar una imagen y pegarla con Ctrl + V.' }}
+        onArchivo={async (archivo) => {
+          const { rejilla, nivel: recomendado } = await leerImagen(archivo);
+          onImagen(codificarImagen(rejilla), recomendado);
+        }}>
         {hay && <Previa codigo={codigo} nivel={nivel} invertir={invertir} />}
-        <input ref={entrada} id={id} className="imagen-propia__archivo" type="file" accept={TIPOS_ACEPTADOS}
-          onChange={(e) => void abrir(e.target.files?.[0])} data-testid="subir-imagen" />
-        <label htmlFor={id} className={`boton ${hay ? 'boton--suave' : 'boton--principal'}`} aria-disabled={leyendo || undefined}>
-          {leyendo ? 'Leyendo la imagen…' : hay ? 'Cambiar la imagen' : 'Elegir una imagen'}
-        </label>
-        {!hay && <p className="control__ayuda">O arrástrala aquí. También puedes copiar una imagen y pegarla con Ctrl + V.</p>}
-        <p className="imagen-propia__consejo" data-testid="consejo-svg"><b>Consejo:</b> elige una imagen <b>SVG</b>. Es la que mejor sale.</p>
-      </div>
-      {error && <p className="aviso aviso--aviso" role="alert">{error}</p>}
+      </ZonaSubir>
 
       {hay && (
         <>

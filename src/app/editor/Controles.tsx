@@ -54,6 +54,18 @@ function DibujoAcabado({ valor }: { valor: string }) {
   );
 }
 
+/** Corte de la figura visto de lado, apoyada en la cama: cómo coge volumen y cómo queda por detrás. */
+const PERFIL: Record<string, ReactNode> = {
+  inflado: <path d="M4 26v-3C8 8 18 4 30 4s22 4 26 19v3z" />,
+  pisos: <><path d="M4 18h52v8H4z" opacity=".5" /><path d="M12 11h36v7H12z" opacity=".75" /><path d="M22 4h16v7H22z" /></>,
+  liso: <path d="M4 15h52v11H4z" />,
+  una: <><path d="M4 22C8 9 18 5 30 5s22 4 26 17z" /><path d="M2 26h56" stroke="currentColor" strokeWidth="2.5" strokeDasharray="4 3" /></>,
+  dos: <><path d="M6 14C10 5 19 2 30 2s20 3 24 12z" /><path d="M6 17c4 9 13 12 24 12s20-3 24-12z" opacity=".6" /></>,
+};
+const DibujoPerfil = ({ valor }: { valor: string }) => (
+  <svg className="miniatura miniatura--ancha" viewBox="0 0 60 30" aria-hidden="true" fill="currentColor">{PERFIL[valor]}</svg>
+);
+
 function visualOpcion(clave: string, valor: string, miniaturas: Miniaturas | null): ReactNode {
   if (clave === 'forma') return <Miniatura poligonos={miniaturas?.formas[valor as keyof Miniaturas['formas']]} />;
   if (clave === 'icono') return <Miniatura poligonos={miniaturas?.iconos[valor as keyof Miniaturas['iconos']]} />;
@@ -63,6 +75,7 @@ function visualOpcion(clave: string, valor: string, miniaturas: Miniaturas | nul
   if (clave === 'remate') return <Miniatura poligonos={miniaturas?.remates[valor as keyof Miniaturas['remates']]} />;
   if (clave === 'peana') return <Miniatura poligonos={miniaturas?.peanas[valor as keyof Miniaturas['peanas']]} />;
   if (clave === 'fuente') return <span className="muestra-fuente" style={{ fontFamily: FAMILIA_FUENTE[valor], fontWeight: PESO_FUENTE[valor] }} aria-hidden="true">Abc</span>;
+  if (clave === 'estilo' || clave === 'caras') return <DibujoPerfil valor={valor} />;
   if (clave === 'acabado') return <DibujoAcabado valor={valor} />;
   return null;
 }
@@ -80,7 +93,7 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
   switch (campo.tipo) {
     case 'opcion': {
       const muestra = (v: string) => (campo.muestras ? MUESTRAS[`../muestras/${campo.muestras}-${v}.webp`] : undefined);
-      const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado'].includes(campo.clave);
+      const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado', 'estilo', 'caras'].includes(campo.clave);
       return (
         <fieldset className="control">
           <legend className="control__etiqueta">{campo.etiqueta}</legend>
@@ -145,6 +158,8 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
       );
     case 'colocar':
     case 'imagen':
-      return null; // Lo dibuja el editor con <Colocador>, que necesita la vista de la pieza.
+    case 'figura':
+    case 'zonas':
+      return null; // Los dibuja el editor: necesitan la vista de la pieza o varios valores a la vez.
   }
 }

@@ -321,3 +321,17 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Tiempo de impresión:** PrusaSlicer con su perfil genérico (capa 0,3 mm, relleno 20 %, sin soportes) estima 38 min para un gato de 50 mm con aro, 1 h 32 min para «Peque» de 80 mm, 5 h 15 min para uno de 110 mm con peana y cartel y 1 h para el cohete. La impresora real puede tardar otra cosa.
 - **Limitación conocida:** a 50 mm algunos dibujos del pecho salen finos y la app avisa.
 - **Pendiente:** imprimir un muñeco real y mirar bigotes, objetos de la mano y brazos levantados.
+
+## ADR-34. Del dibujo al 3D (22/12/2026)
+
+**Petición del autor:** diseñar un muñeco o figura a partir de un SVG plano, dándole volumen y altura.
+
+- **Límite de partida:** un dibujo plano no dice cómo son el perfil ni la espalda. La app no los inventa: ofrece tres volúmenes (inflado, por pisos y liso) y deja elegir la altura de cada color. La espalda queda plana, o lisa e inflada con «dos mitades». Descartado usar IA para adivinar la forma: exige un servicio externo.
+- **Lectura en el navegador:** el SVG (o PNG, JPG…) se pinta en un lienzo y se reduce a una silueta y hasta 6 zonas de color, en una rejilla de 240 puntos como mucho. Admite cualquier SVG sin interpretar sus trazados, pero los detalles más finos que esa rejilla se pierden. El diseño guarda la rejilla, no el archivo.
+- **Inflado:** se resuelve la ecuación de Poisson en la silueta y se toma la raíz: las partes anchas suben más y las estrechas menos, sin costuras.
+- **Se imprime tumbada y sin soportes**, valga el dibujo que valga. Para ponerla de pie lleva una pestaña que encaja en la ranura de una peana aparte. Descartado imprimirla de pie: brazos y orejas necesitarían soportes.
+- **Varias piezas en un archivo:** primer proyecto que las tiene. La pieza declara su `montaje` (qué caja de la cama va dónde) y el visor la enseña montada con la misma malla que se descarga.
+- **Dos colores:** el segundo es una piel de 1,3 mm en las zonas elegidas. Como sigue el relieve, está a distintas alturas y hace falta una impresora de varios colores; la app lo dice.
+- **Partes que se rozan:** una parte de color puede tocarse a sí misma en una arista. PrusaSlicer lo acepta, pero los programas que sueldan vértices iguales (trimesh, en nuestra validación) la ven defectuosa. El motor cuenta esos roces (`src/motor/roces.ts`) y, si hay, mueve el corte unas centésimas. Medido en 288 combinaciones de ejemplos, tamaños y escalones: ninguno.
+- **Tiempo de impresión:** PrusaSlicer con perfil genérico (capa 0,2 mm, sin soportes) estima 1 h 25 min para el gato de 70 mm con peana y 3 h 13 min para el dinosaurio de 80 mm en dos mitades.
+- **Pendiente:** imprimir una figura real (encaje de la peana, pegado de las dos mitades).

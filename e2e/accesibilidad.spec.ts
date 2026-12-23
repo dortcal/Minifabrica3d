@@ -21,7 +21,7 @@ test('portada sin diseños', async ({ page }) => {
   await auditar(page);
 });
 
-for (const plantilla of ['llavero', 'iman', 'placa', 'medalla', 'ficha', 'trofeo', 'muneco', 'figura']) {
+for (const plantilla of ['llavero', 'iman', 'placa', 'medalla', 'ficha', 'trofeo', 'muneco', 'figura', 'dibujo']) {
   test(`editor: ${plantilla}, todos los pasos`, async ({ page }) => {
     await page.goto(`./#/crear/${plantilla}`);
     await esperarModelo(page);
@@ -119,7 +119,7 @@ test('zonas táctiles de al menos 44 × 44 px en tableta', async ({ page }, info
     await page.goto(ruta);
     expect(await medir(), ruta).toEqual([]);
   }
-  for (const plantilla of ['llavero', 'iman', 'placa', 'medalla', 'ficha', 'trofeo', 'muneco', 'figura']) {
+  for (const plantilla of ['llavero', 'iman', 'placa', 'medalla', 'ficha', 'trofeo', 'muneco', 'figura', 'dibujo']) {
     await page.goto(`./#/crear/${plantilla}`);
     await esperarModelo(page);
     const pasos = page.getByRole('navigation', { name: 'Pasos' }).getByRole('button');

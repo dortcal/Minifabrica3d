@@ -7,6 +7,7 @@
 import type { Kit } from '../motor/kit';
 import type { Fuente, FuenteId } from '../motor/fuentes';
 import type { Aviso, NombresPartes, Pieza } from '../motor/tipos';
+import { decodificarFigura } from '../motor/figura';
 import { decodificarImagen } from '../motor/imagen';
 
 interface CampoBase<P> {
@@ -37,10 +38,21 @@ export type Campo<P> =
    * Imagen propia del alumno: `clave` guarda la rejilla en texto (motor/imagen.ts), `claveNivel`
    * el deslizador «Cuánto dibujo» y `claveInvertir` el interruptor «Al revés».
    */
-  | (CampoBase<P> & { tipo: 'imagen'; claveNivel: keyof P & string; claveInvertir: keyof P & string });
+  | (CampoBase<P> & { tipo: 'imagen'; claveNivel: keyof P & string; claveInvertir: keyof P & string })
+  /**
+   * Dibujo al que se da volumen: `clave` guarda la figura en texto (motor/figura.ts). Al elegir otro
+   * dibujo cambian a la vez sus alturas, su segundo color y si se cierran los huecos.
+   */
+  | (CampoBase<P> & { tipo: 'figura'; claveAlturas: keyof P & string; claveSegundo: keyof P & string; claveRellenar: keyof P & string })
+  /**
+   * Una fila por cada color del dibujo guardado en `claveFigura`: `clave` son las alturas (un dígito
+   * por color) y `claveSegundo`, los colores que van con el segundo filamento (0/1).
+   */
+  | (CampoBase<P> & { tipo: 'zonas'; claveFigura: keyof P & string; claveSegundo: keyof P & string; conAlturas: (p: P) => boolean });
 
 export type GrupoId = 'forma' | 'texto' | 'decoracion' | 'estilo' | 'medidas' | 'acabado' | 'iman' | 'fijacion' | 'uso' | 'reves'
-  | 'personaje' | 'cabeza' | 'cara' | 'pelo' | 'cuerpo' | 'adornos' | 'peana' | 'idea' | 'piso1' | 'piso2' | 'piso3' | 'efectos';
+  | 'personaje' | 'cabeza' | 'cara' | 'pelo' | 'cuerpo' | 'adornos' | 'peana' | 'idea' | 'piso1' | 'piso2' | 'piso3' | 'efectos'
+  | 'volumen' | 'zonas' | 'montaje';
 
 export type Rango = { min: number; max: number };
 
@@ -73,6 +85,12 @@ export interface Plantilla<P extends object> {
   piezasCompradas?: (p: P) => PiezaComprada[];
   /** La pieza se imprime y se mira de pie (un trofeo): el visor la enseña de frente. */
   dePie?: boolean;
+  /** Grados a partir de los que el visor marca una arista (40 si no se dice). */
+  anguloArista?: number;
+  /** Nombre del diseño mientras el alumno no escriba ningún texto (si no, el de la plantilla). */
+  nombreSinTexto?: (p: P) => string;
+  /** Qué hay que hacer con las piezas al sacarlas de la impresora (p. ej. encajarlas). */
+  instrucciones?: (p: P) => string[];
   /**
    * Nombre de cada parte a dos colores, si no son «base» y «letras y dibujos». Con esto, el segundo
    * color es una parte entera de la pieza (ver Kit.segundoColorDesde).
@@ -152,6 +170,7 @@ export function normalizarParametros<P extends object>(pl: Plantilla<P>, entrada
     if (campo.tipo === 'texto') p[campo.clave] = String(p[campo.clave]).slice(0, campo.maxLongitud);
     // Una imagen que no se puede leer (archivo manipulado o estropeado) se descarta entera.
     if (campo.tipo === 'imagen' && p[campo.clave] !== '' && !decodificarImagen(String(p[campo.clave]))) p[campo.clave] = '';
+    if (campo.tipo === 'figura' && p[campo.clave] !== '' && !decodificarFigura(String(p[campo.clave]))) p[campo.clave] = '';
   }
   // Los rangos pueden depender de otros valores: se aplican dos veces para estabilizar.
   for (let i = 0; i < 2; i++) {

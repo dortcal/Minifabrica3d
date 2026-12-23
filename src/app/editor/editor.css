@@ -321,3 +321,30 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .imagen-propia__ayuda summary { cursor: pointer; font-family: var(--fuente-titulos); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .imagen-propia__ayuda ul { margin: 8px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .95rem; }
 .imagen-propia__consejo { margin: 0; font-size: .95rem; color: var(--tinta); }
+
+/* ---------- Del dibujo al 3D ---------- */
+.figura-pintada { display: block; width: 100%; height: 64px; object-fit: contain; }
+.imagen-propia__previa .figura-pintada { width: min(180px, 60vw); height: 180px; padding: 8px; }
+.ejemplos-dibujo { margin: 0; }
+.ejemplos-dibujo .opciones--dibujo { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ejemplos-dibujo .opcion__caja { padding: 8px 4px; font-size: .78rem; }
+.zonas__lista { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.zona {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px;
+  border: 2px solid var(--linea); border-radius: var(--radio); background: var(--papel);
+}
+.zona__muestra { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgb(27 35 80 / .55); }
+.zona__nombre { flex: 1 1 70px; font-weight: 700; }
+.zona__altura { display: inline-flex; align-items: center; gap: 8px; }
+.zona__escalones { display: flex; align-items: flex-end; gap: 3px; width: 45px; height: 32px; }
+.zona__escalones i { flex: 1; border: 2px solid var(--tinta-suave); border-radius: 3px; }
+.zona__escalones i.lleno { background: var(--tinta); border-color: var(--tinta); }
+.zona__segundo { flex-basis: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.zona__segundo input { width: 24px; height: 24px; accent-color: var(--tinta); }
+.escenario__montaje {
+  position: absolute; z-index: 2; right: 12px; bottom: 44px; display: flex; gap: 4px; padding: 4px;
+  border: 2px solid var(--tinta); border-radius: 999px; background: rgb(255 255 255 / .92);
+}
+.escenario__montaje .boton-vista { border-color: transparent; background: none; }
+.escenario__montaje .boton-vista[aria-pressed='true'] { background: var(--tinta); color: var(--papel); }
+.medidas__montaje { margin: 8px 0 0; font-size: .95rem; }

@@ -39,8 +39,8 @@ async function proporcionSvg(archivo: File): Promise<number | null> {
   return w > 0 && h > 0 ? w / h : null;
 }
 
-/** Convierte un archivo de imagen en rejilla de tinta y propone un nivel de «Cuánto dibujo». */
-export async function leerImagen(archivo: File): Promise<ImagenLeida> {
+/** Dibuja el archivo en un lienzo de `lado` píxeles de lado mayor y devuelve sus píxeles RGBA. */
+export async function pixelesDeArchivo(archivo: File, lado: number): Promise<{ data: Uint8ClampedArray; ancho: number; alto: number }> {
   if (!archivo.type.startsWith('image/') && !EXTENSIONES.test(archivo.name)) {
     throw new ErrorImagen('Este archivo no es una imagen. Elige un SVG (el mejor), PNG o JPG.');
   }
@@ -55,8 +55,8 @@ export async function leerImagen(archivo: File): Promise<ImagenLeida> {
   }
   let proporcion = img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1;
   if (esSvg) proporcion = (await proporcionSvg(archivo)) ?? proporcion;
-  const ancho = Math.max(1, Math.round(proporcion >= 1 ? LADO_LECTURA : LADO_LECTURA * proporcion));
-  const alto = Math.max(1, Math.round(proporcion >= 1 ? LADO_LECTURA / proporcion : LADO_LECTURA));
+  const ancho = Math.max(1, Math.round(proporcion >= 1 ? lado : lado * proporcion));
+  const alto = Math.max(1, Math.round(proporcion >= 1 ? lado / proporcion : lado));
 
   const lienzo = document.createElement('canvas');
   lienzo.width = ancho;
@@ -66,6 +66,12 @@ export async function leerImagen(archivo: File): Promise<ImagenLeida> {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, ancho, alto);
   const { data } = ctx.getImageData(0, 0, ancho, alto);
+  return { data, ancho, alto };
+}
+
+/** Convierte un archivo de imagen en rejilla de tinta y propone un nivel de «Cuánto dibujo». */
+export async function leerImagen(archivo: File): Promise<ImagenLeida> {
+  const { data, ancho, alto } = await pixelesDeArchivo(archivo, LADO_LECTURA);
   return rejillaDePixeles(data, ancho, alto);
 }
 

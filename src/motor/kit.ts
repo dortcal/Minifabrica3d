@@ -30,13 +30,20 @@ function proporcionMayuscula(fuente: Fuente): number {
   return os2?.sCapHeight ? os2.sCapHeight / fuente.unitsPerEm : 0.7;
 }
 
+/** Parte del segundo color: un cuerpo, o cómo cortarlo moviendo el corte `margen` mm (ver segundoColorPiel). */
+export type ParteColor = Manifold | ((margen: number) => Manifold);
+
+export interface SolidoGuardado { vertProperties: Float32Array; triVerts: Uint32Array }
+
 export class Kit {
   readonly CS: ManifoldToplevel['CrossSection'];
   readonly M: ManifoldToplevel['Manifold'];
+  private readonly Mesh: ManifoldToplevel['Mesh'];
 
   constructor(wasm: ManifoldToplevel) {
     this.CS = wasm.CrossSection;
     this.M = wasm.Manifold;
+    this.Mesh = wasm.Mesh;
   }
 
   // ---------- Dos colores ----------
@@ -44,7 +51,7 @@ export class Kit {
   // Las plantillas no tienen que hacer nada: el kit lo apunta y procesar() separa las dos partes.
 
   private dosColores = false;
-  private segundoColor: Manifold[] = [];
+  private segundoColor: ParteColor[] = [];
 
   /** Empieza una construcción. Con `dos`, las letras hundidas se rellenan con el segundo color. */
   empezarColores(dos: boolean): void {
@@ -53,7 +60,7 @@ export class Kit {
   }
 
   /** Cuerpos del segundo color apuntados desde empezarColores() (vacío si es de un color). */
-  terminarColores(): Manifold[] {
+  terminarColores(): ParteColor[] {
     const r = this.segundoColor;
     this.dosColores = false;
     this.segundoColor = [];
@@ -65,6 +72,11 @@ export class Kit {
   poligono(contornos: Contorno | Contorno[]): CrossSection {
     const lista = (Array.isArray(contornos[0]?.[0]) ? contornos : [contornos]) as Contorno[];
     return seguir(new this.CS(normalizarOrientacion(lista)));
+  }
+
+  /** Como `poligono`, con contornos que ya vienen orientados (exterior antihorario, huecos horarios). */
+  poligonoOrientado(contornos: Contorno[]): CrossSection {
+    return seguir(new this.CS(contornos));
   }
 
   vacio(): CrossSection {
@@ -491,5 +503,47 @@ export class Kit {
    */
   segundoColorDesde(solido: Manifold, z: number): void {
     if (this.dosColores) this.segundoColor.push(solido.trimByPlane([0, 0, 1], z));
+  }
+
+  // ---------- Dibujos con volumen (motor/dibujo3d.ts) ----------
+
+  /** Sólido a partir de una malla cerrada con el fondo en z = 0. Se simplifica sin separarse más de 0,03 mm. */
+  solidoDeMalla(vertices: Float32Array, triangulos: Uint32Array): Manifold {
+    return seguir(new this.M(new this.Mesh({ numProp: 3, vertProperties: vertices, triVerts: triangulos }))).simplify(0.03)
+      // Al simplificar, el fondo puede bajar unas milésimas: se devuelve a la cama.
+      .warp((v) => { if (v[2] < 0.1) v[2] = 0; });
+  }
+
+  /** Guarda un sólido fuera de la memoria WASM para volver a usarlo en otra regeneración. */
+  guardar(solido: Manifold): SolidoGuardado {
+    const { vertProperties, triVerts } = solido.getMesh();
+    return { vertProperties, triVerts };
+  }
+
+  recuperar(g: SolidoGuardado): Manifold {
+    return seguir(new this.M(new this.Mesh({ numProp: 3, ...g })));
+  }
+
+  /** El mismo sólido con todo lo que está por encima de `desde` subido `mas` mm: solo se estira la pared. */
+  estirar(solido: Manifold, desde: number, mas: number): Manifold {
+    return solido.warp((v) => { if (v[2] > desde) v[2] += mas; });
+  }
+
+  /** A dos colores, este cuerpo (ya en su sitio definitivo) va con el segundo. */
+  segundoColorEn(cuerpo: Manifold): void {
+    if (this.dosColores && !cuerpo.isEmpty()) this.segundoColor.push(cuerpo);
+  }
+
+  /**
+   * A dos colores, pinta con el segundo la piel de arriba (de `fondo` mm) dentro del perfil. El corte se
+   * puede mover unas centésimas (`margen`) para que las dos partes no se rocen: lo decide `separarColores`.
+   */
+  segundoColorPiel(solido: Manifold, perfil: CrossSection, fondo: number): void {
+    if (!this.dosColores || perfil.isEmpty()) return;
+    const techo = solido.boundingBox().max[2] + 1;
+    this.segundoColor.push((margen) => {
+      const zona = solido.intersect((margen ? perfil.offset(margen, 'Round', 2, 16) : perfil).extrude(techo));
+      return zona.subtract(zona.translate([0, 0, -fondo]));
+    });
   }
 }

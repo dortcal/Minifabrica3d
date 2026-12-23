@@ -58,6 +58,12 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Batería ampliada con 24 archivos (12 personajes, casos límite, figuras y dos colores), todos válidos con trimesh y lib3mf y laminados con PrusaSlicer.
 - Playwright: muñeco (fotos, piezas, sorpresa y deshacer, dos colores, descarga), figura (idea, pisos, cara) y accesibilidad con axe en los dos editores.
 
+## 4a quater. Del dibujo al 3D (22/12/2026)
+
+- Vitest (`tests/dibujo.test.ts`): lectura de colores y silueta, inflado, estilos con todos los ejemplos, voladizos, piezas esperadas, encaje de pestaña y ranura, montaje, dos colores sin roces y tiempo de regeneración. `tests/estres.test.ts`: 60 diseños al azar.
+- Modelos de referencia `dibujo-*`: el nombre dice cuántas piezas lleva (`-2p`, `-3p`) y `scripts/validar_modelos.py` lo comprueba.
+- Playwright (`e2e/dibujo-3d.spec.ts`, ordenador y tablet): subir un SVG propio, archivo que no es un dibujo, tres estilos, dos mitades, alturas y segundo color, nombre, descarga y recuperación; sin peticiones externas ni errores de consola. Accesibilidad con axe en todos los pasos.
+
 ## 4b. Resultado de las tareas 4-5 (portada y editor, 14/12/2026)
 
 - Vitest: proporciones de cada forma comparadas con su perfil real, `aplicarCambio` (forma fija, forma libre, rangos) y miniaturas sin fugas de memoria WASM.

@@ -13,12 +13,12 @@ async function esperarModelo(page: Page) {
   await expect(page.getByTestId('fabricando')).toHaveCount(0, { timeout: 20_000 });
 }
 
-test('portada: diez proyectos, nueve disponibles', async ({ page }, info) => {
+test('portada: once proyectos, diez disponibles', async ({ page }, info) => {
   const errores = vigilarConsola(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué fabricamos hoy?');
-  await expect(page.locator('.proyectos__lista > li')).toHaveCount(10);
-  await expect(page.locator('.proyectos__lista a')).toHaveCount(9);
+  await expect(page.locator('.proyectos__lista > li')).toHaveCount(11);
+  await expect(page.locator('.proyectos__lista a')).toHaveCount(10);
   await expect(page.getByText('Muy pronto')).toHaveCount(1);
   await page.waitForTimeout(4800); // fin de la animación de impresión
   await page.screenshot({ path: info.outputPath('portada.png'), fullPage: true });

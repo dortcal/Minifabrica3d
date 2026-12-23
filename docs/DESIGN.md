@@ -39,7 +39,7 @@ Las seis letras que se pueden imprimir (Redonda = Fredoka, Divertida = Baloo 2, 
 
 ## Pantallas
 
-**Portada** (`#/`): pregunta «¿Qué fabricamos hoy?», tres pasos (elige, personaliza, descarga) y diez tarjetas. Hay nueve proyectos disponibles (llavero, imán, placa, camiseta, medalla, fichas, trofeo, muñeco y figuras) y una «Muy pronto». La portada no carga Three.js ni el motor: se descargan al abrir un proyecto.
+**Portada** (`#/`): pregunta «¿Qué fabricamos hoy?», tres pasos (elige, personaliza, descarga) y once tarjetas. Hay diez proyectos disponibles (llavero, imán, placa, camiseta, medalla, fichas, trofeo, muñeco, figuras y «Del dibujo al 3D») y una «Muy pronto». La portada no carga Three.js ni el motor: se descargan al abrir un proyecto.
 
 **Editor** (`#/crear/<plantilla>`):
 
@@ -61,6 +61,7 @@ debajo los pasos, los controles y «Comprobar».
 - El trofeo, el muñeco y las figuras se miran de pie: el visor empieza de frente y ofrece «De frente» y «Desde detrás».
 - Las piezas del muñeco y las ideas de figuras se eligen con **fotos 3D reales** (84 px, a dos colores para que la pieza destaque), no con iconos: lo que se ve en la tarjeta es lo que sale.
 - **¡Sorpréndeme!** mezcla piezas al azar. Siempre se puede deshacer con «Volver al de antes», para que nadie pierda su diseño por probar.
+- «Del dibujo al 3D» se ve «Montado» (de pie en su peana) o «En la impresora» (las piezas tumbadas, tal como se descargan). Es la misma malla en los dos casos: el visor solo cambia de sitio cada pieza.
 - Las formas y los dibujos se eligen con tarjetas que muestran el contorno real que calcula el motor (`src/motor/miniaturas.ts`).
 - Las medidas se cambian con deslizadores y botones − y + de 48 px (pensados para usar con el dedo).
 - Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo y casa) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
