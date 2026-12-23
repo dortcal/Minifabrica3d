@@ -6,9 +6,10 @@ import type { Icono } from '../../motor/formas';
 import type { FuenteId } from '../../motor/fuentes';
 import type { Kit } from '../../motor/kit';
 import {
-  BOCAS, BRAZOS, CABEZAS, CUERPOS, ESPALDAS, GORROS, NARICES, OJOS, OREJAS, PECHOS, PEINADOS, PERSONAJES, SUELOS,
+  BOCAS, BRAZOS, CABEZAS, CUERPOS, ESPALDAS, GORROS, NARICES, OJOS, OREJAS, PECHOS, PEINADOS, PERSONAJES, SUELOS, TEMAS_PERSONAJE,
   type Personaje, type PiezasMuneco, type Suelo,
 } from '../../motor/munecos/catalogo';
+import { linea } from '../../motor/munecos/base';
 import { construirMuneco, tallerMuneco, type Objeto } from '../../motor/munecos';
 import { construirPeana, RELIEVE_TROFEO } from '../../motor/trofeos';
 import type { Aviso } from '../../motor/tipos';
@@ -32,7 +33,11 @@ export interface ParamsMuneco extends PiezasMuneco, ConImagen {
   altura: number;
 }
 
-const piezasDe = (id: Personaje): PiezasMuneco => PERSONAJES.find((p) => p.valor === id)!.piezas;
+const LISTA: readonly { valor: Personaje; etiqueta: string; tema: string; piezas: PiezasMuneco; icono?: Icono }[] = PERSONAJES;
+const personaje = (id: Personaje) => LISTA.find((p) => p.valor === id)!;
+const piezasDe = (id: Personaje): PiezasMuneco => personaje(id).piezas;
+/** Las tarjetas de personajes, agrupadas por tema. */
+const OPCIONES_PERSONAJE = TEMAS_PERSONAJE.flatMap((t) => LISTA.filter((p) => p.tema === t).map(({ valor, etiqueta, tema }) => ({ valor, etiqueta, tema })));
 const sujeta = (p: ParamsMuneco) => p.brazos === 'sujeta';
 const conDibujo = (p: ParamsMuneco) => (sujeta(p) ? p.objeto === 'dibujo' : p.pecho === 'dibujo');
 
@@ -50,6 +55,17 @@ function dibujoFijo(kit: Kit, id: ParamsMuneco['pecho'], { ancho, alto }: { anch
         kit.rectanguloRedondeado(0.68 * ancho, Math.max(1, 0.13 * alto), 0.5).translate([0, -0.19 * alto]),
       ]);
       return marco.subtract(marco.offset(-g, 'Round', 2, 24)).add(mandos);
+    }
+    case 'pajarita': return kit.CS.union([
+      ...[-1, 1].map((s) => kit.poligono([[0, 0.36 * alto], [s * 0.42 * ancho, 0.54 * alto], [s * 0.42 * ancho, 0.18 * alto]]).offset(0.03 * alto, 'Round', 2, 16)),
+      kit.circulo(0.11 * alto, 0, 0.36 * alto), kit.circulo(0.08 * alto, 0, -0.02 * alto), kit.circulo(0.08 * alto, 0, -0.34 * alto),
+    ]);
+    case 'rayas': return kit.CS.union([-1, 0, 1].map((i) => kit.rectanguloRedondeado(1.25 * ancho, 0.17 * alto, 0.5).translate([0, i * 0.36 * alto])));
+    case 'huesos': {
+      const g = Math.max(1, 0.1 * alto);
+      const costillas = [0.38, 0.08, -0.22].flatMap((y, i) => [-1, 1].map((s) =>
+        linea(kit, [[0, y * alto], [s * 0.3 * ancho, (y + 0.03) * alto], [s * (0.5 - 0.06 * i) * ancho, (y - 0.1) * alto]], g)));
+      return kit.CS.union([linea(kit, [[0, 0.5 * alto], [0, -0.5 * alto]], g), ...costillas]);
     }
     default: return kit.vacio();
   }
@@ -76,7 +92,7 @@ export const muneco: Plantilla<ParamsMuneco> = {
     suelo: 'ninguna', texto: '', fuente: 'redonda', anilla: false, altura: 80,
   },
   campos: [
-    { clave: 'personaje', tipo: 'opcion', muestras: 'personaje', etiqueta: 'Elige un personaje para empezar', grupo: 'personaje', opciones: PERSONAJES.map(({ valor, etiqueta }) => ({ valor, etiqueta })), recolocarVista: true },
+    { clave: 'personaje', tipo: 'opcion', muestras: 'personaje', etiqueta: 'Elige un personaje para empezar', grupo: 'personaje', opciones: OPCIONES_PERSONAJE, recolocarVista: true },
     { clave: 'cabeza', tipo: 'opcion', muestras: 'cabeza', etiqueta: 'Forma de la cabeza', grupo: 'cabeza', opciones: CABEZAS },
     { clave: 'orejas', tipo: 'opcion', muestras: 'orejas', etiqueta: 'Orejas y otras cosas', grupo: 'cabeza', opciones: OREJAS },
     { clave: 'ojos', tipo: 'opcion', muestras: 'ojos', etiqueta: 'Ojos', grupo: 'cara', opciones: OJOS },
@@ -103,7 +119,7 @@ export const muneco: Plantilla<ParamsMuneco> = {
   rangos: () => ({ altura: { min: 50, max: 110 }, nivelImagen: RANGO_NIVEL_IMAGEN }),
   // Elegir un personaje cambia todas las piezas; después se retocan una a una.
   alCambiar: (clave, p) => (clave === 'personaje'
-    ? { ...piezasDe(p.personaje), ...(p.personaje === 'heroina' ? { icono: 'rayo' as const } : {}), ...(p.personaje === 'mago' ? { icono: 'estrella' as const } : {}) }
+    ? { ...piezasDe(p.personaje), icono: personaje(p.personaje).icono ?? p.icono }
     : {}),
   fuentesNecesarias: (p) => [...new Set<FuenteId>(['redonda', p.fuente])],
   build(p, { kit, fuente }) {

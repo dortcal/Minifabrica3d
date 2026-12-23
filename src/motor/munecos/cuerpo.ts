@@ -7,9 +7,10 @@ import { bola, cadena, elipsoide, prismaInclinado, suave, torneado, type Partes,
 import type { Brazos, Cuerpo, Espalda } from './catalogo';
 
 /** Contorno de cada cuerpo ([radio, z] en fracciones de la altura). */
-const CONTORNO: Record<Exclude<Cuerpo, 'robot'>, Vec2[]> = {
+const CONTORNO: Record<Exclude<Cuerpo, 'robot' | 'pantalon'>, Vec2[]> = {
   normal: [[0.165, 0.12], [0.178, 0.2], [0.176, 0.3], [0.166, 0.41], [0.152, 0.5], [0.12, 0.58]],
   barriga: [[0.172, 0.1], [0.206, 0.19], [0.218, 0.27], [0.202, 0.39], [0.166, 0.5], [0.12, 0.58]],
+  fantasma: [[0.232, 0], [0.228, 0.06], [0.2, 0.22], [0.178, 0.36], [0.166, 0.43], [0.152, 0.5], [0.12, 0.58]],
   vestido: [[0.268, 0], [0.262, 0.03], [0.216, 0.17], [0.18, 0.31], [0.166, 0.42], [0.152, 0.5], [0.12, 0.58]],
 };
 
@@ -52,7 +53,7 @@ export function construirCuerpo(t: Taller, id: Cuerpo): CuerpoHecho {
     };
   }
 
-  const lado = suave(CONTORNO[id]);
+  const lado = suave(CONTORNO[id === 'pantalon' ? 'normal' : id]);
   const tronco = (d: number) => torneado(t, lado.map(([r, z]): Vec2 => [r * H + d, z * H]), (0.17 * H * KY + d) / (0.17 * H + d));
   const fondo = (z: number) => {
     const i = Math.max(1, lado.findIndex((p) => p[1] >= z));
@@ -64,11 +65,30 @@ export function construirCuerpo(t: Taller, id: Cuerpo): CuerpoHecho {
     const bajo = torneado(t, [[0.282 * H, 0], [0.276 * H, 0.03 * H], [0.262 * H, 0.05 * H]], KY);
     return { figura: [tronco(0)], detalle: [bajo, zapato(-0.09, -0.225, [0.07, 0.075, 0.06]), zapato(0.09, -0.225, [0.07, 0.075, 0.06])], tronco, fondo, esquinas: 0, pecho };
   }
+  if (id === 'fantasma') {
+    // Sin pies: el bajo hace ondas, que se van alisando hacia arriba.
+    const n = 9, pts = Array.from({ length: n * 12 }, (_, i): Vec2 => {
+      const w = (i / (n * 12)) * 2 * Math.PI, r = (0.24 + 0.02 * Math.cos(n * (w + Math.PI / 2))) * H;
+      return [r * Math.cos(w), KY * r * Math.sin(w)];
+    });
+    return { figura: [tronco(0), kit.poligono(pts).extrude(0.36 * H, 0, 0, [0.68, 0.68])], tronco, fondo, esquinas: 0, pecho };
+  }
   const x = id === 'barriga' ? 0.1 : 0.092, r = id === 'barriga' ? 0.088 : 0.08;
   const dos = kit.CS.union([kit.circulo(r * H, -x * H), kit.circulo(r * H, x * H)]);
   const [rt, zt] = lado.find((p) => p[1] >= 0.2)!;
   const cadera = M.hull([kit.extruir(kit.CS.hull([dos]), 0.01, 0.105 * H), kit.extruir(kit.circulo(rt * H).scale([1, KY]), 0.01, zt * H)]);
   const tronco2 = tronco(0).trimByPlane([0, 0, 1], zt * H);
+  if (id === 'pantalon') {
+    const cintura = 0.225 * H;
+    const cinturon = tronco(0.8 * t.relieve).trimByPlane([0, 0, 1], cintura).trimByPlane([0, 0, -1], -(cintura + 0.034 * H));
+    const hebilla = kit.rectanguloRedondeado(0.075 * H, 0.052 * H, 0.008 * H).translate([0, cintura + 0.017 * H]);
+    return {
+      figura: [tronco2],
+      detalle: [separar([cadera, kit.extruir(kit.CS.hull([dos]), 0.11 * H), tronco2]).trimByPlane([0, 0, -1], -cintura), cinturon],
+      encima: [separar([zapato(-x, -0.04, [0.083, 0.128, 0.075]), zapato(x, -0.04, [0.083, 0.128, 0.075])]), kit.parcheDePie(hebilla, tronco(1.6 * t.relieve), tronco(-0.8))],
+      tronco, fondo, esquinas: 0, pecho: { ...pecho, z: 0.365 * H, alto: 0.17 * H },
+    };
+  }
   return {
     figura: [separar([tronco2, cadera, kit.extruir(kit.CS.hull([dos]), 0.11 * H)])],
     detalle: [separar([zapato(-x, -0.04, [0.083, 0.128, 0.075]), zapato(x, -0.04, [0.083, 0.128, 0.075])])],
@@ -97,6 +117,12 @@ export function construirBrazos(t: Taller, id: Brazos, k: CuerpoHecho, objeto: O
     case 'abajo': return { figura: [abajo(), espejo(abajo())] };
     case 'arriba': return { figura: [arriba(), espejo(arriba())] };
     case 'saludo': return { figura: [arriba(), espejo(abajo())] };
+    case 'jarras': {
+      const codo: V3 = [0.262 * H, 0.01 * H, 0.365 * H], mano: V3 = [0.185 * H, -0.035 * H, 0.27 * H];
+      const apoyo = bola(t, codo, r, [1, 0], 0.13 * H);
+      const brazo = kit.M.union([kit.M.hull([elipsoide(t, hombro, [r, r, r], 28), apoyo]), kit.M.hull([elipsoide(t, codo, [r, r, r], 28), bola(t, mano, 0.9 * r, [1, 0], 0.1 * H)]), bola(t, mano, rm, [1, 0], 0.12 * H)]);
+      return { figura: [brazo, espejo(brazo)] };
+    }
     case 'sujeta': {
       const caja = objeto?.silueta.bounds();
       const ancho = caja ? Math.min((caja.max[0] - caja.min[0]) / 2, 0.19 * H) : 0.1 * H;
@@ -109,14 +135,16 @@ export function construirBrazos(t: Taller, id: Brazos, k: CuerpoHecho, objeto: O
       ]);
       const partes: Partes = { figura: [brazo, espejo(brazo)] };
       if (objeto) {
-        const s = objeto.silueta.translate([0, zo]);
         // La silueta entra en diagonal hasta el cuerpo; el dibujo sobresale por delante.
         // Se para antes de asomar entre las piernas.
         const y1 = yo - 0.3 * rm;
+        // Lo que baja mucho se sube un poco: la diagonal tiene que llegar a la barriga, no a las piernas.
+        const zd = zo + Math.max(0, 0.15 * H - y1 - 0.125 * H - (zo + caja!.min[1]));
+        const s = objeto.silueta.translate([0, zd]);
         partes.figura!.push(prismaInclinado(s, y1, -y1 - 0.125 * H, true, Math.min(1, (0.1 * H) / ancho)).trimByPlane([0, 0, 1], 0.085 * H));
         if (!objeto.dibujo.isEmpty()) {
           const d = t.relieve + 0.6;
-          partes.detalle = [objeto.dibujo.translate([0, zo]).extrude(d).rotate([90, 0, 0]).translate([0, y1 + 0.6, 0])];
+          partes.detalle = [objeto.dibujo.translate([0, zd]).extrude(d).rotate([90, 0, 0]).translate([0, y1 + 0.6, 0])];
         }
       }
       return partes;
@@ -137,7 +165,7 @@ export function construirEspalda(t: Taller, id: Espalda, k: CuerpoHecho): Partes
       return { detalle: [capa, cuello] };
     }
     case 'alas': {
-      const ala = kit.poligono(suave([[0, 0.2], [0.2, 0.36], [0.33, 0.47], [0.385, 0.6], [0.37, 0.72], [0.31, 0.75], [0.2, 0.62], [0, 0.46]], 5).map(([x, z]): Vec2 => [x * H, z * H]));
+      const ala = kit.poligono(suave([[0, 0.215], [0.2, 0.365], [0.33, 0.47], [0.385, 0.6], [0.37, 0.72], [0.31, 0.75], [0.2, 0.62], [0, 0.46]], 5).map(([x, z]): Vec2 => [x * H, z * H]));
       const agujeros = kit.CS.union([kit.circulo(0.042 * H, 0.31 * H, 0.6 * H), kit.circulo(0.03 * H, 0.25 * H, 0.47 * H)]);
       const g = Math.max(2.6, 0.045 * H);
       const y = k.fondo(0.33) * H - 0.02 * H;
@@ -151,6 +179,23 @@ export function construirEspalda(t: Taller, id: Espalda, k: CuerpoHecho): Partes
       const [y0, y1] = [k.fondo(0.33) * H, (k.fondo(0.33) + 0.075) * H];
       const caja = prismaInclinado(p.translate([0, 0.37 * H]), y1, y1 - y0 + 0.11 * H, false);
       return { detalle: [caja], encima: [prismaInclinado(bolsillo.translate([0, 0.37 * H]), y1 + 0.03 * H, 0.06 * H, false)] };
+    }
+    case 'caparazon': {
+      const [y, zc] = [k.fondo(0.33) * H - 0.03 * H, 0.35 * H];
+      const concha = (d: number) => bola(t, [0, y, zc], [0.2 * H + d, 0.14 * H + d, 0.19 * H + d], [0, 1], 0.17 * H, 56);
+      const placa = (x: number, z: number) => kit.poligonoRegular(6, 0.062 * H, 0).translate([x * H, zc + z * H]);
+      const placas = kit.CS.union([placa(0, 0), ...Array.from({ length: 6 }, (_, i) => placa(0.124 * Math.cos(Math.PI / 6 + (i * Math.PI) / 3), 0.124 * Math.sin(Math.PI / 6 + (i * Math.PI) / 3)))]);
+      return { detalle: [concha(0)], encima: [kit.parcheDePie(placas, concha(t.relieve), concha(-0.8), 'detras')] };
+    }
+    case 'cohetes': {
+      const [x, y, r] = [0.078 * H, k.fondo(0.33) * H + 0.035 * H, 0.062 * H];
+      const disco = (r2: number, z: number) => kit.extruir(kit.circulo(r2, x, y), 0.02 * H, z * H);
+      // La tobera se recoge en diagonal hacia la espalda: no necesita soportes.
+      const tubo = M.union([M.hull([disco(r, 0.28), disco(r, 0.45)]), M.hull([disco(r, 0.28), [x, y - 0.12 * H, 0.1 * H]])]);
+      const punta = M.hull([disco(r, 0.46), elipsoide(t, [x, y, 0.56 * H], [0.014 * H, 0.014 * H, 0.014 * H], 16)]);
+      const aro = M.hull([disco(r + 0.6, 0.35), disco(r + 0.6, 0.365)]);
+      const par = (m: Manifold) => [m, m.mirror([1, 0, 0])];
+      return { detalle: par(tubo), encima: [...par(punta), ...par(aro)] };
     }
     case 'cola': {
       // Baja del cuerpo al suelo, se apoya y levanta la punta hacia un lado.
