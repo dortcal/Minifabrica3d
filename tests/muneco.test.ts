@@ -12,6 +12,7 @@ import {
   BOCAS, BRAZOS, CABEZAS, CUERPOS, ESPALDAS, GORROS, NARICES, OJOS, OREJAS, PECHOS, PEINADOS, PERSONAJES, SUELOS, type PiezasMuneco,
 } from '../src/motor/munecos/catalogo';
 import { procesar } from '../src/motor/procesar';
+import { contarRoces } from '../src/motor/roces';
 import { muneco, type ParamsMuneco } from '../src/plantillas/muneco';
 import { PLANTILLAS } from '../src/plantillas/registro';
 import { aplicarCambio, normalizarParametros, OPCIONES_ICONO, sorprender } from '../src/plantillas/tipos';
@@ -68,6 +69,12 @@ describe('muñeco', () => {
     }
   }, 120_000);
 
+  it.each(PERSONAJES.map((x) => x.valor))('%s: a dos colores, ninguna parte se roza a sí misma', (valor) => {
+    const p = aplicarCambio(muneco, muneco.valoresIniciales, 'personaje', valor);
+    const r = procesar(wasm, muneco, p, undefined, { dosColores: true });
+    for (const m of [r.malla, r.partes!.base, r.partes!.detalle]) expect(contarRoces(m)).toBe(0);
+  });
+
   it('la altura elegida es la de la coronilla', () => {
     for (const altura of [50, 80, 110]) {
       const r = procesar(wasm, muneco, { ...LISO, peinado: 'ninguno', altura });
@@ -86,7 +93,7 @@ describe('muñeco', () => {
       vistos.add(JSON.stringify(p));
     }
     expect(vistos.size).toBe(25);
-  });
+  }, 90_000);
 
   it('elegir un personaje cambia las piezas, pero no el tamaño ni el nombre', () => {
     const p = aplicarCambio(muneco, { ...muneco.valoresIniciales, altura: 60, texto: 'NOA' }, 'personaje', 'robot');

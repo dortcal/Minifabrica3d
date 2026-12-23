@@ -356,4 +356,5 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Un personaje es una combinación de piezas**, como en el ADR-33; ahora puede traer también su dibujo (`icono`). Los nuevos van al final de la lista del catálogo, y la app los ordena por tema.
 - **Sin soportes:** la regla de los 45° se mantiene. La zanahoria apunta hacia arriba, el disco del ovni sale de un embudo, y los dibujos que lleva en las manos suben un poco si su diagonal no llegaría a la barriga. Una prueba recorre todos los dibujos en las manos.
 - **Coste:** las fotos de las tarjetas pasan a 169 (unos 620 KB; el navegador solo pide las que se ven).
+- **Límite conocido, anterior a este cambio:** a dos colores, algunas figuras con un cono o una cúpula encima dejan en la parte del primer color de 2 a 10 aristas que se rozan. La pieza entera es correcta; hay que revisarlo aparte.
 - **Pendiente:** imprimir alguno de los nuevos. Los más delicados son las astas del reno, el cuerno del unicornio y las orejas de elfo a 50 mm.

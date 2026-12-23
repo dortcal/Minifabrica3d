@@ -78,6 +78,13 @@ describe('llavero', () => {
     expect(aba.minY).toBeCloseTo(-arr.maxY, 2);
   });
 
+  it.each(ICONOS)('icono %s: sin puntos en los que el contorno se toque a sí mismo', (icono) => {
+    conArena(() => {
+      const puntos = kit.icono(icono, 100).toPolygons().flat().map(([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`);
+      expect(new Set(puntos).size).toBe(puntos.length);
+    });
+  });
+
   it.each(ICONOS)('icono %s en todas las posiciones', (icono) => {
     for (const posicionIcono of ['izquierda', 'derecha', 'arriba'] as const) {
       const r = procesar(wasm, llavero, { icono, posicionIcono, alto: 30 });

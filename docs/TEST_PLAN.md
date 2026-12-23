@@ -64,6 +64,12 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - Modelos de referencia `dibujo-*`: el nombre dice cuántas piezas lleva (`-2p`, `-3p`) y `scripts/validar_modelos.py` lo comprueba.
 - Playwright (`e2e/dibujo-3d.spec.ts`, ordenador y tablet): subir un SVG propio, archivo que no es un dibujo, tres estilos, dos mitades, alturas y segundo color, nombre, descarga y recuperación; sin peticiones externas ni errores de consola. Accesibilidad con axe en todos los pasos.
 
+## 4a quinquies. Más variedad (23/12/2026)
+
+- Vitest: 865 pruebas. Nuevas: todos los dibujos en las manos del muñeco, cada figura encima de cualquier otra (14 × 14), contornos de los dibujos sin puntos de roce y personajes a dos colores sin partes que se rocen.
+- Batería de 154 modelos, todos válidos con trimesh y lib3mf y laminados con PrusaSlicer. El laminado externo encontró dos muñecos no estancos (las dos mitades del bigote se tocaban en una línea), ya corregidos.
+- Playwright: 84 pruebas en ordenador y tablet.
+
 ## 4b. Resultado de las tareas 4-5 (portada y editor, 14/12/2026)
 
 - Vitest: proporciones de cada forma comparadas con su perfil real, `aplicarCambio` (forma fija, forma libre, rangos) y miniaturas sin fugas de memoria WASM.

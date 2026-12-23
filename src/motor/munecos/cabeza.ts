@@ -181,7 +181,7 @@ function construirNariz(t: Taller, id: Nariz, k: CabezaHecha): Partes & { volume
       return { detalle: [kit.M.hull([bola(t, [0, -0.92 * b, zc - 0.1 * R], 0.15 * R, frente, 0.4 * R), elipsoide(t, [0, -b - 0.5 * R, zc + 0.36 * R], [0.05 * R, 0.05 * R, 0.05 * R], 16)])] };
     case 'bigote': {
       const lado = (s: number) => kit.CS.union([
-        kit.CS.hull([kit.circulo(0.09 * R, s * 0.09 * R, -0.25 * R), kit.circulo(0.09 * R, s * 0.3 * R, -0.27 * R)]),
+        kit.CS.hull([kit.circulo(0.09 * R, s * 0.06 * R, -0.25 * R), kit.circulo(0.09 * R, s * 0.3 * R, -0.27 * R)]),
         kit.CS.hull([kit.circulo(0.09 * R, s * 0.3 * R, -0.27 * R), kit.circulo(0.04 * R, s * 0.52 * R, -0.12 * R)]),
       ]);
       return { figura: [bola(t, [0, -b, zc - 0.08 * R], 0.13 * R, frente, 0.4 * R)], perfil: kit.CS.union([lado(-1), lado(1)]) };
