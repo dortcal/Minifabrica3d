@@ -306,3 +306,18 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Sin colores:** en OBJ los colores van en un segundo archivo (`.mtl`) que se pierde al copiar solo el `.obj`. La variante con color por vértice no es parte del formato original y no todos los programas la leen. A dos colores, el OBJ es la pieza entera, como el STL.
 - **Ejes:** OBJ no dice qué eje va hacia arriba. Se usa z, como en el STL, para que en el laminador salga apoyada. En programas que esperan y hacia arriba saldrá tumbada; la guía explica cómo importarla en Blender.
 - **Verificación:** `scripts/validar_modelos.py --laminar` comprueba cada OBJ con trimesh (y que mide lo mismo que el STL) y lo lamina con PrusaSlicer. Cura, OrcaSlicer y Bambu Studio lo admiten según su documentación; falta probarlo en ellos.
+
+## ADR-33. Muñecos y figuras (22/12/2026)
+
+**Petición del autor:** un apartado de figuras y muñecos, lo más espectacular y práctico posible.
+
+- **Dos proyectos, no uno:** «Muñeco» (un personaje que se monta por piezas) y «Figuras» (de uno a tres cuerpos geométricos apilados, sección 6.E del encargo). Mezclarlos obligaba a esconder la mitad de los controles.
+- **Empezar por un personaje entero:** 12 personajes y 8 ideas de figuras. Después se cambia cualquier pieza. Así hay un resultado bueno desde el primer clic.
+- **Una pieza y sin soportes:** nada de encajar ni pegar. Los brazos levantados, las orejas y los objetos llevan apoyos en diagonal por dentro; los bordes de gorros y pelo salen en cono de 45°. Descartadas las articulaciones: necesitan holguras que dependen de cada impresora.
+- **Tarjetas con fotos del motor:** 103 imágenes WebP (unos 360 KB en total, se cargan solo las que se ven) hechas con `npm run muestras`. Generarlas en el navegador costaba un modelo 3D completo por tarjeta, demasiado para un equipo de clase.
+- **Un color de serie; dos si se quiere.** A dos colores el segundo pinta pelo, ojos, ropa y dibujos, repartidos por todo el muñeco: hace falta una impresora de varios colores (no sirve el cambio de filamento a una altura, como en el trofeo). La app lo avisa.
+- **¡Sorpréndeme!** elige al azar solo entre combinaciones que se pueden imprimir, y se puede deshacer.
+- **Tamaño:** muñeco de 80 mm hasta la cabeza por defecto, de 50 a 110 (orejas, gorro y peana suman).
+- **Tiempo de impresión:** PrusaSlicer con su perfil genérico (capa 0,3 mm, relleno 20 %, sin soportes) estima 38 min para un gato de 50 mm con aro, 1 h 32 min para «Peque» de 80 mm, 5 h 15 min para uno de 110 mm con peana y cartel y 1 h para el cohete. La impresora real puede tardar otra cosa.
+- **Limitación conocida:** a 50 mm algunos dibujos del pecho salen finos y la app avisa.
+- **Pendiente:** imprimir un muñeco real y mirar bigotes, objetos de la mano y brazos levantados.

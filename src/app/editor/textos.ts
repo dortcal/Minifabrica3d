@@ -14,6 +14,18 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
   fijacion: 'Colgar',
   uso: 'Para qué',
   reves: 'Por detrás',
+  personaje: 'Personaje',
+  cabeza: 'Cabeza',
+  cara: 'Cara',
+  pelo: 'Pelo y gorro',
+  cuerpo: 'Cuerpo',
+  adornos: 'Adornos',
+  peana: 'Peana',
+  idea: 'Idea',
+  piso1: 'Abajo',
+  piso2: 'En medio',
+  piso3: 'Arriba',
+  efectos: 'Efectos',
 };
 
 export const CONSEJO: Record<GrupoId, string> = {
@@ -27,6 +39,18 @@ export const CONSEJO: Record<GrupoId, string> = {
   fijacion: 'Para colgarla en un clavo, elige el agujero de arriba. Para atornillarla, los dos agujeros.',
   uso: 'Para la nevera hace falta un imán pequeño. Para colgar, la camiseta lleva una anilla en el cuello, como en una percha.',
   reves: 'Aquí puedes poner tu nombre, la clase o la fecha. Las letras van hundidas para que la pieza se apoye bien en la impresora.',
+  personaje: 'Empieza por el que más se parezca a tu idea. Luego puedes cambiarle todas las piezas.',
+  cabeza: 'Mezcla lo que quieras: un robot con orejas de gato también vale.',
+  cara: 'Los ojos y la boca sobresalen un poco para que se vean aunque uses un solo color.',
+  pelo: 'Puedes poner pelo y gorro a la vez: el pelo asoma por debajo.',
+  cuerpo: 'Los brazos levantados suben en diagonal: así la impresora no necesita soportes.',
+  adornos: 'Una letra sola se lee mejor que dos. Si sujeta un cartel, escribe una palabra corta.',
+  peana: 'Con peana se tiene de pie mucho mejor y puedes escribir su nombre.',
+  idea: 'Elige una idea y cámbiala, o empieza con un cubo e inventa la tuya.',
+  piso1: 'La figura de abajo sujeta a las demás: si es ancha, no se caerá.',
+  piso2: 'Si es más ancha que la de abajo, se añade un embudo que la sujeta al imprimir.',
+  piso3: 'Los conos y las pirámides quedan muy bien arriba del todo.',
+  efectos: 'Retorcer funciona con las figuras que tienen esquinas: el cubo, el prisma y la estrella.',
 };
 
 const formato = (decimales: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
