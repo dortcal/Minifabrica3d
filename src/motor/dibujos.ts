@@ -8,14 +8,16 @@
  * con su borde.
  */
 import type { CrossSection } from 'manifold-3d';
-import type { IconoDibujado } from './formas';
+import type { IconoCatalogo, IconoDibujado } from './formas';
 import type { Kit } from './kit';
 import { pinceles } from './trazos';
-import type { Vec2 } from './tipos';
+import { mesa, polar, veces, type Dibujo } from './catalogo/base';
+import { ANIMALES, MAR } from './catalogo/animales';
+import { NATURALEZA, TIEMPO_LIBRE } from './catalogo/naturaleza';
+import { COLE, COMIDA, FANTASIA } from './catalogo/objetos';
 
-/** Punto a `r` del centro, en el ángulo `grados`. */
-const polar = (r: number, grados: number): Vec2 => [r * Math.cos((grados * Math.PI) / 180), r * Math.sin((grados * Math.PI) / 180)];
-const veces = <T>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));
+/** Los demás dibujos, por temas. El tipo obliga a que estén todos los de motor/formas.ts. */
+const CATALOGO: Record<IconoCatalogo, Dibujo> = { ...NATURALEZA, ...ANIMALES, ...MAR, ...TIEMPO_LIBRE, ...COLE, ...COMIDA, ...FANTASIA };
 
 export function perfilDibujado(kit: Kit, id: IconoDibujado): CrossSection {
   const { une, o, elipse, caja, poli, blando, trazo, par } = pinceles(kit);
@@ -117,5 +119,6 @@ export function perfilDibujado(kit: Kit, id: IconoDibujado): CrossSection {
       .subtract(une(par(elipse(12, 16, 6.5, 9)), elipse(0, -5, 7, 8)));
     case 'arbol': return une(poli([[0, 40], [22, 12], [-22, 12]]), poli([[0, 24], [32, -12], [-32, -12]]), poli([[0, 2], [42, -36], [-42, -36]]), caja(0, -42, 14, 16), kit.perfilEstrella(5, 0.5, 12).translate([0, 42]))
       .subtract(une(o(-6, 14, 4.5), o(9, -4, 4.5), o(-14, -23, 5), o(15, -25, 5)));
+    default: return CATALOGO[id](mesa(kit));
   }
 }

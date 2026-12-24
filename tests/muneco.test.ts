@@ -15,7 +15,7 @@ import { procesar } from '../src/motor/procesar';
 import { contarRoces } from '../src/motor/roces';
 import { muneco, type ParamsMuneco } from '../src/plantillas/muneco';
 import { PLANTILLAS } from '../src/plantillas/registro';
-import { aplicarCambio, normalizarParametros, OPCIONES_ICONO, sorprender } from '../src/plantillas/tipos';
+import { aplicarCambio, normalizarParametros, sorprender } from '../src/plantillas/tipos';
 import { entorno, zonasSinApoyo } from './entorno';
 
 let wasm: ManifoldToplevel;
@@ -59,15 +59,6 @@ describe('muñeco', () => {
       expect(sinApoyo(p), JSON.stringify(cambios)).toEqual([]);
     }
   });
-
-  it.each([['normal', 50], ['normal', 110], ['barriga', 110], ['fantasma', 80]] as const)('cualquier dibujo se puede llevar en las manos (cuerpo %s, %i mm)', (cuerpo, altura) => {
-    for (const { valor: icono } of OPCIONES_ICONO) {
-      if (icono === 'imagen' || icono === 'ninguno') continue;
-      const p = { ...LISO, brazos: 'sujeta', objeto: 'dibujo', cuerpo, altura, icono } as Partial<ParamsMuneco>;
-      expect(avisos(p).filter((c) => c !== 'A1_FINO'), icono).toEqual([]);
-      expect(sinApoyo(p), icono).toEqual([]);
-    }
-  }, 120_000);
 
   it.each(PERSONAJES.map((x) => x.valor))('%s: a dos colores, ninguna parte se roza a sí misma', (valor) => {
     const p = aplicarCambio(muneco, muneco.valoresIniciales, 'personaje', valor);

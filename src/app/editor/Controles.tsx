@@ -4,7 +4,7 @@
 import '@fontsource/oswald/700.css';
 import '@fontsource/pacifico/400.css';
 import '@fontsource/pixelify-sans/700.css';
-import { Fragment, useId, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import type { Miniaturas, Poligonos } from '../../motor/miniaturas';
 import type { Campo, Rango } from '../../plantillas/tipos';
 import { decimalesDePaso, mm } from './textos';
@@ -88,34 +88,66 @@ interface PropsCampo {
   onCambio: (valor: unknown) => void;
 }
 
+type CampoOpcion = Extract<Campo<Params>, { tipo: 'opcion' }>;
+type PropsOpciones = Omit<PropsCampo, 'campo' | 'rango'> & { campo: CampoOpcion };
+
+/** Con más opciones que estas, se ve un tema cada vez: una lista seguida sería demasiado larga. */
+const MUCHAS_OPCIONES = 60;
+
+/** Tarjetas para elegir. Las opciones sin tema (como «Sin dibujo») están siempre a la vista. */
+function ControlOpciones({ campo, valor, miniaturas, onCambio }: PropsOpciones) {
+  const id = useId();
+  const { opciones } = campo;
+  const temas = opciones.length > MUCHAS_OPCIONES ? [...new Set(opciones.flatMap((o) => o.tema ?? []))] : [];
+  const temaElegido = opciones.find((o) => o.valor === valor)?.tema;
+  const [abierto, setAbierto] = useState(temaElegido ?? temas[0]);
+  // Si la elección cambia desde fuera («Deshacer», «¡Sorpréndeme!»), se abre su tema para que se vea.
+  const [visto, setVisto] = useState(valor);
+  if (visto !== valor) {
+    setVisto(valor);
+    if (temaElegido) setAbierto(temaElegido);
+  }
+  const filtrar = temas.length > 0;
+  const visibles = filtrar ? opciones.filter((o) => !o.tema || o.tema === abierto) : opciones;
+  const muestra = (v: string) => (campo.muestras ? MUESTRAS[`../muestras/${campo.muestras}-${v}.webp`] : undefined);
+  const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado', 'estilo', 'caras'].includes(campo.clave);
+  return (
+    <fieldset className="control">
+      <legend className="control__etiqueta">{campo.etiqueta}</legend>
+      {temas.length > 0 && (
+        <div className="temas" role="group" aria-label="Temas">
+          {temas.map((t) => (
+            <button key={t} type="button" className="tema" aria-pressed={t === abierto} onClick={() => setAbierto(t)}>
+              {visualOpcion(campo.clave, t === temaElegido ? String(valor) : opciones.find((o) => o.tema === t)!.valor, miniaturas)}
+              <span>{t}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={campo.muestras ? 'opciones opciones--dibujo opciones--foto' : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
+        {visibles.map((o, i) => (
+          <Fragment key={o.valor}>
+            {!filtrar && o.tema && o.tema !== visibles[i - 1]?.tema && <p className="opciones__tema">{o.tema}</p>}
+            <label className="opcion">
+              <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
+              <span className="opcion__caja">
+                {campo.muestras
+                  ? <img className="opcion__foto" src={muestra(o.valor)} alt="" width={84} height={84} loading="lazy" decoding="async" />
+                  : visualOpcion(campo.clave, o.valor, miniaturas)}
+                <span className="opcion__nombre">{o.etiqueta}</span>
+              </span>
+            </label>
+          </Fragment>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCampo) {
   const id = useId();
   switch (campo.tipo) {
-    case 'opcion': {
-      const muestra = (v: string) => (campo.muestras ? MUESTRAS[`../muestras/${campo.muestras}-${v}.webp`] : undefined);
-      const conDibujo = ['forma', 'icono', 'contorno', 'orilla', 'adorno', 'remate', 'peana', 'fuente', 'acabado', 'estilo', 'caras'].includes(campo.clave);
-      return (
-        <fieldset className="control">
-          <legend className="control__etiqueta">{campo.etiqueta}</legend>
-          <div className={campo.muestras ? 'opciones opciones--dibujo opciones--foto' : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
-            {campo.opciones.map((o, i) => (
-              <Fragment key={o.valor}>
-                {o.tema && o.tema !== campo.opciones[i - 1]?.tema && <p className="opciones__tema">{o.tema}</p>}
-                <label className="opcion">
-                  <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
-                  <span className="opcion__caja">
-                    {campo.muestras
-                      ? <img className="opcion__foto" src={muestra(o.valor)} alt="" width={84} height={84} loading="lazy" decoding="async" />
-                      : visualOpcion(campo.clave, o.valor, miniaturas)}
-                    <span className="opcion__nombre">{o.etiqueta}</span>
-                  </span>
-                </label>
-              </Fragment>
-            ))}
-          </div>
-        </fieldset>
-      );
-    }
+    case 'opcion': return <ControlOpciones campo={campo} valor={valor} miniaturas={miniaturas} onCambio={onCambio} />;
     case 'numero': {
       const n = Number(valor);
       const min = rango?.min ?? 0;

@@ -400,6 +400,7 @@ test('medalla: personalizar, ver por detrás y descargar', async ({ page }, info
   await expect(page.getByLabel('Número o palabra del centro')).toHaveValue('1º');
   await page.locator('.opcion', { hasText: 'Un dibujo' }).click();
   await expect(page.getByLabel('Número o palabra del centro')).toHaveCount(0);
+  await page.getByRole('group', { name: 'Temas' }).getByRole('button', { name: 'Cole y ciencia' }).click();
   await page.locator('.opcion', { hasText: 'Robot' }).click();
   await page.locator('.opcion', { hasText: 'Estrellas' }).click();
   await page.locator('.numero-colores__opcion', { hasText: 'Dos colores' }).click();
@@ -482,6 +483,36 @@ test('trofeo: elegir remate, dos colores, por detrás y descargar', async ({ pag
   expect(descarga.suggestedFilename()).toBe('trofeo-liga-escolar.3mf');
   await page.locator('.numero-colores__opcion', { hasText: 'Un color' }).click();
   await expect(page.getByTestId('filamento-elegido')).not.toHaveText('Negro');
+  expect(errores).toEqual([]);
+});
+
+test('dibujos por temas: cambiar de tema, elegir y volver a encontrar el elegido', async ({ page }, info) => {
+  const errores = vigilarConsola(page);
+  await page.goto('./#/crear/placa');
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
+  const pasos = page.getByRole('navigation', { name: 'Pasos' });
+  await pasos.getByRole('button', { name: 'Dibujo' }).click();
+  const temas = page.getByRole('group', { name: 'Temas' });
+  const dibujos = page.getByRole('group', { name: 'Dibujo', exact: true });
+  await expect(temas.getByRole('button')).toHaveCount(12);
+  await expect(temas.getByRole('button', { name: 'Favoritos' })).toHaveAttribute('aria-pressed', 'true');
+  // Los 12 temas suman todos los dibujos; «Sin dibujo» y «Mi imagen» están siempre.
+  let total = 0;
+  for (const tema of await temas.getByRole('button').all()) {
+    await tema.click();
+    await expect(dibujos.getByRole('radio', { name: 'Mi imagen' })).toBeVisible();
+    total += (await dibujos.getByRole('radio').count()) - 2;
+  }
+  expect(total).toBe(143);
+  await temas.getByRole('button', { name: 'Animales' }).click();
+  await dibujos.getByRole('radio', { name: 'Elefante' }).check();
+  await esperarModelo(page);
+  await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/);
+  await page.screenshot({ path: info.outputPath('dibujos-por-temas.png') });
+  // Al volver al paso se abre el tema del dibujo elegido
+  await pasos.getByRole('button', { name: 'Forma' }).click();
+  await pasos.getByRole('button', { name: 'Dibujo' }).click();
+  await expect(dibujos.getByRole('radio', { name: 'Elefante' })).toBeChecked();
   expect(errores).toEqual([]);
 });
 

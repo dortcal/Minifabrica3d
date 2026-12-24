@@ -125,6 +125,7 @@ test('tableta: el dibujo se arrastra con el dedo', async ({ page }, info) => {
   await page.goto('./#/crear/llavero');
   await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
   await page.getByRole('button', { name: 'Dibujo', exact: true }).click();
+  await page.getByRole('button', { name: 'Naturaleza' }).click();
   await page.getByRole('radio', { name: 'Flor' }).check();
   await esperarModelo(page);
   await page.locator('.colocador__mando').evaluate((e) => e.scrollIntoView({ block: 'end' }));

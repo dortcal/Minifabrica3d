@@ -53,6 +53,17 @@
 .opciones--dibujo { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 /* Título de un grupo de tarjetas: ocupa la fila entera. */
 .opciones__tema { grid-column: 1 / -1; flex-basis: 100%; margin: 8px 0 -2px; color: var(--tinta-suave); font-weight: 700; font-size: .95rem; }
+/* Temas de una lista larga: cada botón enseña un dibujo del tema (o el elegido, si es de ahí). */
+.temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-bottom: 14px; }
+.tema {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 5px 3px;
+  border: 2px solid transparent; border-radius: 12px; background: var(--fondo); color: var(--tinta);
+  font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.1; cursor: pointer;
+}
+.tema .miniatura { width: 26px; height: 24px; }
+.tema[aria-pressed='true'] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.tema[aria-pressed='true'] .miniatura { color: inherit; }
+.tema:focus-visible { outline: 4px solid var(--foco); outline-offset: 2px; }
 .opcion { position: relative; cursor: pointer; }
 .opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .opcion__caja {
