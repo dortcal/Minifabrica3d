@@ -8,7 +8,9 @@ import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { aplanarTrazado, normalizarOrientacion, type ComandoTrazado } from './geometria2d';
 import { contornoCamiseta } from './camiseta';
 import { contornosImagenCodificada } from './imagen';
+import { perfilDibujado } from './dibujos';
 import { seguir } from './memoria';
+import { perfilSilueta } from './siluetas';
 import type { Fuente } from './fuentes';
 import type { Contorno, Vec2 } from './tipos';
 
@@ -148,6 +150,7 @@ export class Kit {
       case 'triangulo': return this.poligonoRegular(3).offset(4, 'Round', 2, SEG);
       case 'ovalo': return this.circulo(50).scale([0.9, 0.6]);
       case 'casa': return this.perfilCasa();
+      default: return perfilSilueta(this, forma);
     }
   }
 
@@ -279,6 +282,7 @@ export class Kit {
         p = this.CS.union([marco, montes, this.circulo(9, -20, 18)]);
         break;
       }
+      default: p = perfilDibujado(this, id);
     }
     return this.encajar(p, tamano, tamano).perfil;
   }

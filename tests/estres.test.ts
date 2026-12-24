@@ -35,7 +35,10 @@ function valorAlAzar(c: Campo<P>, r: () => number, rango?: { min: number; max: n
     case 'opcion': return c.opciones[Math.floor(r() * c.opciones.length)].valor;
     case 'interruptor': return r() < 0.5;
     case 'texto': return TEXTOS[Math.floor(r() * TEXTOS.length)].slice(0, c.maxLongitud + 4);
-    case 'figura': return ['', 'pf3dfig1:roto', ...Object.values(EJEMPLOS).map((e) => e.codigo)][Math.floor(r() * 6)];
+    case 'figura': {
+      const codigos = ['', 'pf3dfig1:roto', ...Object.values(EJEMPLOS).map((e) => e.codigo)];
+      return codigos[Math.floor(r() * codigos.length)];
+    }
     case 'zonas': return Array.from({ length: 1 + Math.floor(r() * 7) }, () => '01234x9'[Math.floor(r() * 7)]).join('');
     case 'numero': {
       const x = r();

@@ -66,6 +66,17 @@ export function siluetaMedalla(kit: Kit, id: Contorno, diametro: number): Siluet
       const p = kit.poligonoRegular(6, R - r * 1.1547, 0).offset(r, 'Round', 2, 64);
       return { perfil: p, radioCara: p.bounds().max[1], cy: 0, anilloRedondo: false };
     }
+    case 'octogono': {
+      const r = R * 0.06, a = Math.PI / 8;
+      // Entre lados opuestos mide justo el diámetro.
+      const p = kit.poligonoRegular(8, (R - r) / Math.cos(a), a).offset(r, 'Round', 2, 64);
+      return { perfil: p, radioCara: R, cy: 0, anilloRedondo: false };
+    }
+    case 'estrella': {
+      // Ocho puntas anchas: dejan una cara redonda casi tan grande como en el sol.
+      const p = kit.perfilEstrella(8, 0.8, R).offset(-R * 0.04, 'Round', 2, 32).offset(R * 0.04, 'Round', 2, 32);
+      return { perfil: ajustarAlto(kit, p, diametro), radioCara: R * 0.8, cy: 0, anilloRedondo: true };
+    }
     case 'escudo':
       return { perfil: ajustarAlto(kit, kit.perfilEscudo(), diametro), radioCara: R * 0.85, cy: R * 0.12, anilloRedondo: false };
   }

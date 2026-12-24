@@ -3,7 +3,7 @@
 /** Peinados y gorros. Todo se apoya en la cabeza: los bordes son finos o bajan en cono a 45°. */
 import type { Manifold } from 'manifold-3d';
 import type { Vec2 } from '../tipos';
-import { bola, cadena, elipsoide, torneado, type CabezaHecha, type Partes, type Taller, type V3 } from './base';
+import { bola, cadena, elipsoide, torneado, suave, type CabezaHecha, type Partes, type Taller, type V3 } from './base';
 import type { Gorro, Peinado } from './catalogo';
 
 /**
@@ -75,6 +75,18 @@ export function construirPeinado(t: Taller, id: Peinado, k: CabezaHecha, conGorr
     case 'coletas': {
       const coleta = bola(t, [1.12 * a, 0.12 * b, zc + 0.42 * c], [0.3 * R, 0.27 * R, 0.36 * R], [1, 0], 0.8 * R);
       return { detalle: [base(recto), coleta, coleta.mirror([1, 0, 0])] };
+    }
+    case 'afro': {
+      if (conGorro) return { detalle: [base(recto)] };
+      // Centrado hacia atrás: por delante nace de la frente y no cuelga nada sobre la cara.
+      const centro: V3 = [0, 0.3 * b, zc + 0.32 * c];
+      return { detalle: [base(recto), abrirCara(t, k, M.hull([elipsoide(t, centro, [1.24 * R, 1.02 * R, 1.1 * R], 64), [0, 0.3 * b, zc + 0.32 * c - 1.72 * R]]), recto, -0.3)] };
+    }
+    case 'trenzas': {
+      const nudos = [[0.98, -0.12, 0.19], [1.0, -0.46, 0.18], [0.97, -0.78, 0.16]].map(([x, z, r]) => bola(t, [x * a, -0.05 * b, zc + z * c], r * R, [1, 0], 0.95 * R, 24));
+      const lazo = bola(t, [0.94 * a, -0.05 * b, zc - 1.02 * c], 0.11 * R, [1, 0], 0.7 * R, 20);
+      const trenza = M.union([...nudos, lazo]);
+      return { detalle: [base(flequillo), trenza, trenza.mirror([1, 0, 0])] };
     }
     case 'mono': return { detalle: [base(flequillo), ...(conGorro ? [] : [bola(t, [0, 0.12 * b, zc + 1.2 * c], 0.38 * R, [0, 1], 0.5 * R)])] };
     case 'cresta': {
@@ -192,6 +204,50 @@ export function construirGorro(t: Taller, id: Gorro, k: CabezaHecha): Partes {
           cadena(t, [[[0, 0, z1 + 0.07 * R], borla], [[0.72 * R, -0.3 * R, z1 + 0.07 * R], borla], [[0.86 * R, -0.24 * R, z1 + 0.07 * R], 1.7 * borla]], 16),
         ],
       };
+    }
+    case 'lana': {
+      const vuelta = casquete(t, k, g + Math.min(1.6, 0.08 * R), 0.44).trimByPlane([0, 0, -1], -z(0.68));
+      return { detalle: [casquete(t, k, g, 0.44), vuelta], encima: [elipsoide(t, [0, 0, zc + c + g + 0.1 * R], [0.26 * R, 0.26 * R, 0.24 * R], 32)] };
+    }
+    case 'auriculares': {
+      const fuera = 1.0 * a + 0.16 * R, alto = c + 0.16 * R, grueso = Math.max(2, 0.15 * R);
+      const arcoDe = (d: number) => kit.CS.circle(1, 72).scale([fuera - d, alto - d]);
+      const diadema = kit.placaDePie(arcoDe(0).subtract(arcoDe(grueso)).translate([0, zc]), 0.3 * R).trimByPlane([0, 0, 1], zc);
+      const casco = bola(t, [a + 0.06 * R, 0, zc - 0.02 * R], [0.2 * R, 0.32 * R, 0.32 * R], [1, 0], 0.8 * R);
+      return { detalle: [diadema, casco, casco.mirror([1, 0, 0])] };
+    }
+    case 'pirata': {
+      // Sombrero de dos picos: sale de la cabeza en diagonal y se curva hasta la punta de arriba.
+      const [z0, fondo] = [z(0.36), 1.06 * b];
+      const h = (x: number, y: number): Vec2 => [x * a, z0 + y * R];
+      const copa = suave([h(1.28, 0.62), h(1.26, 0.8), h(0.9, 0.92), h(0.5, 1.22), h(0, 1.42), h(-0.5, 1.22), h(-0.9, 0.92), h(-1.26, 0.8), h(-1.28, 0.62)]);
+      const perfil = kit.poligono([h(-0.72, 0), h(0.72, 0), ...copa]).offset(0.05 * R, 'Round', 2, 24);
+      const craneo = kit.CS.union([kit.circulo(0.24 * R, 0, 0), kit.rectanguloRedondeado(0.26 * R, 0.2 * R, 0.03 * R).translate([0, -0.24 * R])])
+        .subtract(kit.CS.union([kit.circulo(0.07 * R, -0.1 * R, -0.02 * R), kit.circulo(0.07 * R, 0.1 * R, -0.02 * R)])).translate([0, z0 + 0.82 * R]);
+      return {
+        detalle: [casquete(t, k, g, 0.3), kit.placaDePie(perfil, fondo)],
+        encima: [craneo.extrude(t.relieve + 0.8).rotate([90, 0, 0]).translate([0, -fondo / 2 + 0.8, 0])],
+      };
+    }
+    case 'vaquero': {
+      const z0 = z(0.54), r = 0.7 * a;
+      return {
+        detalle: [torneado(t, ala(1.2 * a, z0), ky), torneado(t, [[r, z0], [r * 0.96, z0 + 0.5 * R], [r * 0.84, z0 + 0.78 * R], [r * 0.6, z0 + 0.86 * R], [0, z0 + 0.7 * R]], ky)],
+        encima: [torneado(t, [[r + 0.04 * R, z0 + 0.1 * R], [r + 0.03 * R, z0 + 0.27 * R]], ky)],
+      };
+    }
+    case 'chef': {
+      const z0 = z(0.45), r = 0.76 * a;
+// Copa hinchada: se abre a 45° desde la banda y se cierra en redondo.
+      const lado: Vec2[] = [[r, z0 - 0.2 * R], [r, z0 + 0.36 * R], [1.12 * a, z0 + 0.8 * R]];
+      for (let w = 0; w <= 90; w += 10) lado.push([1.12 * a * Math.cos((w * Math.PI) / 180), z0 + (0.92 + 0.5 * Math.sin((w * Math.PI) / 180)) * R]);
+      return { detalle: [torneado(t, lado, ky)] };
+    }
+    case 'ninja': {
+      const g2 = Math.min(1.7, Math.max(1.3, 0.075 * R));
+      const rendija = kit.rectanguloRedondeado(1.62 * a, 0.62 * R, 0.26 * R).translate([0, zc + 0.13 * R]).extrude(300).rotate([90, 0, 0]);
+      const nudo = bola(t, [0, b + 0.05 * R, zc + 0.12 * R], [0.2 * R, 0.13 * R, 0.13 * R], [0, 1], 0.4 * R);
+      return { detalle: [k.cuerpo(g2).subtract(rendija), nudo] };
     }
     case 'lazo': {
       const lado = M.hull([elipsoide(t, [0.05 * R, 0, zc + c], [0.1 * R, 0.1 * R, 0.1 * R], 16), bola(t, [0.46 * R, 0, zc + c + 0.2 * R], [0.17 * R, 0.16 * R, 0.27 * R], [1, 0], 0.7 * R)]);

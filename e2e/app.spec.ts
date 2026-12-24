@@ -492,7 +492,7 @@ test('muñeco: elegir personaje, cambiar piezas, sorpresa, dos colores y descarg
   await expect(page.getByTestId('semaforo')).toHaveText(/Listo para imprimir/, { timeout: 20_000 });
   // Todas las fotos de las tarjetas se cargan
   const fotos = page.locator('.opcion__foto');
-  await expect(fotos).toHaveCount(12);
+  await expect(fotos).toHaveCount(31);
   for (const f of await fotos.all()) {
     await f.scrollIntoViewIfNeeded();
     await expect.poll(() => f.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);

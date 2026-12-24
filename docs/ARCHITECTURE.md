@@ -88,7 +88,7 @@ Milímetros en todo el sistema. Z hacia arriba, base sobre z = 0, pieza centrada
 
 | Módulo | Archivos |
 |---|---|
-| Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27) |
+| Motor | `src/motor/{manifold,memoria,kit,formas,geometria2d,fuentes,procesar,miniaturas,tipos,imagen}.ts` (`imagen.ts`: rejilla de la imagen propia y contornos, ADR-27); dibujos y siluetas del ADR-35 en `dibujos.ts` y `siluetas.ts`, con los pinceles de `trazos.ts` |
 | Plantillas | `src/plantillas/{tipos,comun,proporciones,registro}.ts`, `llavero/`, `iman/`, `placa/`, `camiseta/` (silueta en `src/motor/camiseta.ts`), `medalla/` y `ficha/` (cara común en `redondas.ts`, siluetas y adornos en `src/motor/medallas.ts`), `trofeo/` (volúmenes en `src/motor/trofeos.ts`, ADR-30), `muneco/` (piezas en `src/motor/munecos/`: catálogo, cabeza, tocados, cuerpo) y `figura/` (`src/motor/figuras.ts`), ADR-33, `dibujo/` (lectura en `src/app/editor/leerFigura.ts`; zonas en `src/motor/figura.ts`, volumen en `inflar.ts` y `dibujo3d.ts`, colocación de pie en `montaje.ts`, ADR-34; los ejemplos se regeneran con `scripts/generar_ejemplos.mjs`) |
 | Fotos de las piezas | `herramientas/muestras.*` y `scripts/muestras.mjs` (`npm run muestras`): el mismo motor y visor dibujan cada opción y la guardan en `src/app/muestras/<campo>-<valor>.webp`. No forman parte de la web publicada; las imágenes sí. Hay que repetirlo si cambia la geometría de una pieza |
 | Validación | `src/validacion/{config,inspeccionar}.ts` |

@@ -3,15 +3,28 @@
 /**
  * Catálogo de formas e iconos (datos puros, sin WASM): lo usan el motor y también la interfaz.
  */
-export const FORMAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta', 'triangulo', 'ovalo', 'casa'] as const;
+const FORMAS_BASICAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta', 'triangulo', 'ovalo', 'casa'] as const;
+/** Siluetas dibujadas en motor/siluetas.ts. */
+const FORMAS_DIBUJADAS = ['octogono', 'flor', 'bocadillo', 'etiqueta', 'entrada', 'mando', 'manzana', 'fantasma', 'gato', 'oso', 'pez', 'hueso'] as const;
+export type FormaDibujada = (typeof FORMAS_DIBUJADAS)[number];
+export const FORMAS = [...FORMAS_BASICAS, ...FORMAS_DIBUJADAS] as const;
 export type Forma = (typeof FORMAS)[number];
 
 /** «imagen» es la imagen propia del alumno (ver motor/imagen.ts); su miniatura es un cuadro con un paisaje. */
-export const ICONOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon', 'copa', 'corona', 'robot', 'imagen'] as const;
+const ICONOS_BASICOS = ['ninguno', 'corazon', 'estrella', 'rayo', 'luna', 'flor', 'balon', 'copa', 'corona', 'robot', 'imagen'] as const;
+/** Dibujos de motor/dibujos.ts. */
+const ICONOS_DIBUJADOS = [
+  'diamante', 'fuego', 'sol', 'nube', 'arcoiris', 'planeta', 'copo',
+  'gato', 'perro', 'conejo', 'huella', 'pez', 'mariposa', 'tortuga', 'dinosaurio', 'pulpo', 'buho',
+  'baloncesto', 'medalla', 'mando', 'dado', 'cohete', 'engranaje', 'bombilla', 'lapiz', 'libro', 'nota',
+  'helado', 'pizza', 'magdalena', 'regalo', 'calabaza', 'fantasma', 'arbol',
+] as const;
+export type IconoDibujado = (typeof ICONOS_DIBUJADOS)[number];
+export const ICONOS = [...ICONOS_BASICOS, ...ICONOS_DIBUJADOS] as const;
 export type Icono = (typeof ICONOS)[number];
 
 /** Contornos de las piezas redondas (medallas y fichas). Ver motor/medallas.ts. */
-export const CONTORNOS = ['circulo', 'estriado', 'roseta', 'sol', 'engranaje', 'hexagono', 'escudo'] as const;
+export const CONTORNOS = ['circulo', 'estriado', 'roseta', 'sol', 'engranaje', 'hexagono', 'escudo', 'octogono', 'estrella'] as const;
 export type Contorno = (typeof CONTORNOS)[number];
 
 /** Borde decorado de las piezas redondas. */
@@ -47,4 +60,16 @@ export const PROPORCION_NATURAL: Record<Forma, number | null> = {
   triangulo: 1.14,
   ovalo: null,
   casa: 1.04,
+  octogono: 1,
+  flor: 1,
+  bocadillo: 1.247,
+  etiqueta: 1.667,
+  entrada: 1.786,
+  mando: 1.573,
+  manzana: 0.926,
+  fantasma: 0.803,
+  gato: 1.056,
+  oso: 1.109,
+  pez: 1.542,
+  hueso: 1.903,
 };

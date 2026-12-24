@@ -26,7 +26,7 @@ const LETRA_MINIMA_REVES = 5;
 const AIRE = 1.2;
 
 export const OPCIONES_CONTORNO: Record<Contorno, string> = {
-  circulo: 'Redonda', estriado: 'Moneda', roseta: 'Flor', sol: 'Sol', engranaje: 'Engranaje', hexagono: 'Hexágono', escudo: 'Escudo',
+  circulo: 'Redonda', estriado: 'Moneda', roseta: 'Flor', sol: 'Sol', engranaje: 'Engranaje', hexagono: 'Hexágono', escudo: 'Escudo', octogono: 'Octógono', estrella: 'Estrella',
 };
 export const opcionesContorno = (ids: Contorno[]) => ids.map((valor) => ({ valor, etiqueta: OPCIONES_CONTORNO[valor] }));
 

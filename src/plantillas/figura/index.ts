@@ -1,14 +1,15 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
 /** Figuras geométricas: una sola o hasta tres apiladas, con su cara si se quiere. */
-import { apilar, giroMaximo, type CuerpoGeometrico, type Piso } from '../../motor/figuras';
+import { apilar, giroMaximo, RETORCIBLES, type CuerpoGeometrico, type Piso } from '../../motor/figuras';
 import type { Aviso } from '../../motor/tipos';
 import { construirCara } from '../../motor/munecos/cabeza';
 import { tallerMuneco } from '../../motor/munecos';
 import { BOCAS, OJOS, type Boca, type Ojos } from '../../motor/munecos/catalogo';
 import type { Campo, Plantilla } from '../tipos';
 
-type Modelo = 'libre' | 'cohete' | 'nieve' | 'casa' | 'arbol' | 'faro' | 'seta' | 'torre';
+type Modelo = 'libre' | 'cohete' | 'nieve' | 'casa' | 'arbol' | 'faro' | 'seta' | 'torre'
+  | 'castillo' | 'tarta' | 'lapiz' | 'huevo' | 'ovni' | 'joya' | 'tornillo';
 
 export interface ParamsFigura {
   modelo: Modelo;
@@ -27,6 +28,8 @@ const OPCIONES_CUERPO = [
   { valor: 'cubo', etiqueta: 'Cubo' }, { valor: 'cilindro', etiqueta: 'Cilindro' }, { valor: 'esfera', etiqueta: 'Esfera' },
   { valor: 'cono', etiqueta: 'Cono' }, { valor: 'piramide', etiqueta: 'Pirámide' }, { valor: 'hexagono', etiqueta: 'Prisma' },
   { valor: 'estrella', etiqueta: 'Estrella' }, { valor: 'cupula', etiqueta: 'Cúpula' },
+  { valor: 'huevo', etiqueta: 'Huevo' }, { valor: 'barril', etiqueta: 'Barril' }, { valor: 'gema', etiqueta: 'Gema' },
+  { valor: 'triangulo', etiqueta: 'Triángulo' }, { valor: 'flor', etiqueta: 'Flor' }, { valor: 'engranaje', etiqueta: 'Engranaje' },
 ] as const;
 
 type Trio = [CuerpoGeometrico, number, number];
@@ -39,10 +42,17 @@ const MODELOS: Record<Exclude<Modelo, 'libre'>, { pisos: Trio[]; giro?: number; 
   faro: { pisos: [['cono', 46, 60], ['cilindro', 26, 12], ['cupula', 24, 13]] },
   seta: { pisos: [['cilindro', 24, 30], ['cupula', 56, 28]] },
   torre: { pisos: [['cubo', 44, 36], ['hexagono', 36, 30], ['estrella', 30, 24]], giro: 45 },
+  castillo: { pisos: [['cilindro', 40, 46], ['engranaje', 48, 12], ['cono', 34, 34]] },
+  tarta: { pisos: [['flor', 60, 20], ['flor', 44, 18], ['flor', 28, 16]] },
+  lapiz: { pisos: [['cilindro', 24, 12], ['hexagono', 25, 58], ['cono', 22, 24]] },
+  huevo: { pisos: [['huevo', 46, 58]], cara: true },
+  ovni: { pisos: [['cono', 40, 18], ['barril', 72, 14], ['cupula', 38, 20]] },
+  joya: { pisos: [['cilindro', 34, 10], ['gema', 50, 42]] },
+  tornillo: { pisos: [['cilindro', 44, 12], ['engranaje', 28, 56]], giro: 90 },
 };
 
 const numeroPisos = (p: ParamsFigura) => Number(p.pisos);
-const conEsquinas = (p: ParamsFigura) => pisosDe(p).some(({ forma }) => forma === 'cubo' || forma === 'hexagono' || forma === 'estrella');
+const conEsquinas = (p: ParamsFigura) => pisosDe(p).some(({ forma }) => RETORCIBLES.has(forma));
 const pisosDe = (p: ParamsFigura): Piso[] => [
   { forma: p.forma1, ancho: p.ancho1, alto: p.alto1 }, { forma: p.forma2, ancho: p.ancho2, alto: p.alto2 }, { forma: p.forma3, ancho: p.ancho3, alto: p.alto3 },
 ].slice(0, numeroPisos(p));
@@ -76,7 +86,9 @@ export const figura: Plantilla<ParamsFigura> = {
   campos: [
     { clave: 'modelo', tipo: 'opcion', muestras: 'modelo', etiqueta: 'Elige una idea para empezar', grupo: 'idea', recolocarVista: true, opciones: [
       { valor: 'cohete', etiqueta: 'Cohete' }, { valor: 'nieve', etiqueta: 'Muñeco de nieve' }, { valor: 'casa', etiqueta: 'Casa' }, { valor: 'arbol', etiqueta: 'Árbol' },
-      { valor: 'faro', etiqueta: 'Faro' }, { valor: 'seta', etiqueta: 'Seta' }, { valor: 'torre', etiqueta: 'Torre loca' }, { valor: 'libre', etiqueta: 'Empezar con un cubo' }] },
+      { valor: 'faro', etiqueta: 'Faro' }, { valor: 'seta', etiqueta: 'Seta' }, { valor: 'torre', etiqueta: 'Torre loca' },
+      { valor: 'castillo', etiqueta: 'Castillo' }, { valor: 'tarta', etiqueta: 'Tarta' }, { valor: 'lapiz', etiqueta: 'Lápiz' }, { valor: 'huevo', etiqueta: 'Huevo con cara' },
+      { valor: 'ovni', etiqueta: 'Ovni' }, { valor: 'joya', etiqueta: 'Joya' }, { valor: 'tornillo', etiqueta: 'Tornillo' }, { valor: 'libre', etiqueta: 'Empezar con un cubo' }] },
     { clave: 'pisos', tipo: 'opcion', etiqueta: '¿Cuántas figuras, una encima de otra?', grupo: 'idea', recolocarVista: true, opciones: [
       { valor: '1', etiqueta: 'Una' }, { valor: '2', etiqueta: 'Dos' }, { valor: '3', etiqueta: 'Tres' }] },
     ...camposPiso(1), ...camposPiso(2), ...camposPiso(3),
@@ -102,7 +114,7 @@ export const figura: Plantilla<ParamsFigura> = {
     const avisos: Aviso[] = [];
     const lista = pisosDe(p);
     const { solido: cuerpo, pisos, cortes } = apilar(kit, lista, p.giro);
-    if (conEsquinas(p) && lista.some((x) => ['cubo', 'hexagono', 'estrella'].includes(x.forma) && giroMaximo(x) < p.giro)) {
+    if (conEsquinas(p) && lista.some((x) => RETORCIBLES.has(x.forma) && giroMaximo(x) < p.giro)) {
       avisos.push({ codigo: 'GIRO_LIMITADO', gravedad: 'info', mensaje: 'Alguna figura se retuerce un poco menos: es muy baja y las esquinas se caerían al imprimir.' });
     }
     let solido = cuerpo;

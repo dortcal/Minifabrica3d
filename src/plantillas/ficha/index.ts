@@ -40,7 +40,7 @@ export const ficha: Plantilla<ParamsFicha> = {
   },
   campos: [
     { clave: 'contorno', tipo: 'opcion', etiqueta: 'Forma', grupo: 'forma',
-      opciones: opcionesContorno(['estriado', 'circulo', 'hexagono', 'engranaje', 'roseta', 'sol']) },
+      opciones: opcionesContorno(['estriado', 'circulo', 'hexagono', 'engranaje', 'roseta', 'sol', 'octogono', 'estrella']) },
     { clave: 'orilla', tipo: 'opcion', etiqueta: 'Borde', opciones: OPCIONES_ORILLA, grupo: 'forma' },
     { clave: 'centro', tipo: 'opcion', etiqueta: '¿Qué va en el centro?', grupo: 'decoracion', opciones: [
       { valor: 'texto', etiqueta: 'Un número o palabra' }, { valor: 'dibujo', etiqueta: 'Un dibujo' }] },

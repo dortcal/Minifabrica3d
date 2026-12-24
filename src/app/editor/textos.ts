@@ -32,7 +32,7 @@ export const NOMBRE_PASO: Record<GrupoId, string> = {
 };
 
 export const CONSEJO: Record<GrupoId, string> = {
-  forma: 'El corazón, la estrella y la nube guardan su forma: si cambias el largo, el alto cambia solo.',
+  forma: 'Casi todas las formas guardan su dibujo: si cambias el largo, el alto cambia solo.',
   texto: 'Las palabras cortas se leen mejor. Si no caben, las letras se hacen más pequeñas solas.',
   decoracion: 'Un dibujo sencillo sale mejor en la impresora. Déjalo en un hueco libre, sin tapar las letras.',
   estilo: 'Las franjas y el borde sobresalen igual que las letras. Si las quitas, la camiseta queda más sencilla.',

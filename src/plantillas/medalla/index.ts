@@ -61,7 +61,7 @@ export const medalla: Plantilla<ParamsMedalla> = {
   },
   campos: [
     { clave: 'contorno', tipo: 'opcion', etiqueta: 'Forma', grupo: 'forma', recolocarVista: true,
-      opciones: opcionesContorno(['circulo', 'roseta', 'sol', 'engranaje', 'hexagono', 'escudo']) },
+      opciones: opcionesContorno(['circulo', 'roseta', 'sol', 'engranaje', 'hexagono', 'octogono', 'estrella', 'escudo']) },
     { clave: 'orilla', tipo: 'opcion', etiqueta: 'Borde', opciones: OPCIONES_ORILLA, grupo: 'forma' },
     { clave: 'texto', tipo: 'texto', etiqueta: 'Texto de arriba', maxLongitud: 20, grupo: 'texto' },
     { clave: 'textoAbajo', tipo: 'texto', etiqueta: 'Texto de abajo', maxLongitud: 14, grupo: 'texto' },

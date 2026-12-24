@@ -42,6 +42,8 @@ export const RADIO_CENTRO: Record<Forma, number> = {
   rectangulo: 0.49, capsula: 0.49, circulo: 0.49, corazon: 0.26, estrella: 0.25,
   hexagono: 0.49, escudo: 0.46, nube: 0.47, camiseta: 0.3,
   triangulo: 0.26, ovalo: 0.49, casa: 0.355,
+  octogono: 0.49, flor: 0.42, bocadillo: 0.26, etiqueta: 0.49, entrada: 0.49, mando: 0.27,
+  manzana: 0.29, fantasma: 0.49, gato: 0.34, oso: 0.35, pez: 0.33, hueso: 0.31,
 };
 
 /** Lado menor necesario para que quepa el hueco del imán con su pared, en una forma (mm). */

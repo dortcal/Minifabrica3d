@@ -4,7 +4,7 @@
 import '@fontsource/oswald/700.css';
 import '@fontsource/pacifico/400.css';
 import '@fontsource/pixelify-sans/700.css';
-import { useId, type ReactNode } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import type { Miniaturas, Poligonos } from '../../motor/miniaturas';
 import type { Campo, Rango } from '../../plantillas/tipos';
 import { decimalesDePaso, mm } from './textos';
@@ -98,16 +98,19 @@ export function Control({ campo, valor, rango, miniaturas, onCambio }: PropsCamp
         <fieldset className="control">
           <legend className="control__etiqueta">{campo.etiqueta}</legend>
           <div className={campo.muestras ? 'opciones opciones--dibujo opciones--foto' : conDibujo ? 'opciones opciones--dibujo' : 'opciones'}>
-            {campo.opciones.map((o) => (
-              <label key={o.valor} className="opcion">
-                <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
-                <span className="opcion__caja">
-                  {campo.muestras
-                    ? <img className="opcion__foto" src={muestra(o.valor)} alt="" width={84} height={84} loading="lazy" decoding="async" />
-                    : visualOpcion(campo.clave, o.valor, miniaturas)}
-                  <span className="opcion__nombre">{o.etiqueta}</span>
-                </span>
-              </label>
+            {campo.opciones.map((o, i) => (
+              <Fragment key={o.valor}>
+                {o.tema && o.tema !== campo.opciones[i - 1]?.tema && <p className="opciones__tema">{o.tema}</p>}
+                <label className="opcion">
+                  <input type="radio" name={id} value={o.valor} checked={valor === o.valor} onChange={() => onCambio(o.valor)} />
+                  <span className="opcion__caja">
+                    {campo.muestras
+                      ? <img className="opcion__foto" src={muestra(o.valor)} alt="" width={84} height={84} loading="lazy" decoding="async" />
+                      : visualOpcion(campo.clave, o.valor, miniaturas)}
+                    <span className="opcion__nombre">{o.etiqueta}</span>
+                  </span>
+                </label>
+              </Fragment>
             ))}
           </div>
         </fieldset>

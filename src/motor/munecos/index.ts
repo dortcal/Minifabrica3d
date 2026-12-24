@@ -42,8 +42,8 @@ export function construirMuneco(kit: Kit, o: OpcionesMuneco): MunecoHecho {
   const cabeza = construirCabeza(t, o.cabeza);
   const cuerpo = construirCuerpo(t, o.cuerpo);
   const cara = construirCara(t, o, cabeza);
-  // El lazo deja ver todo el pelo; los demás gorros tapan la parte de arriba.
-  const tapado = o.gorro !== 'ninguno' && o.gorro !== 'lazo' && o.gorro !== 'corona';
+  // El lazo y los auriculares dejan ver todo el pelo; los demás gorros tapan la parte de arriba.
+  const tapado = o.gorro !== 'ninguno' && o.gorro !== 'lazo' && o.gorro !== 'auriculares' && o.gorro !== 'corona';
   const partes: Partes[] = [
     cuerpo, cara,
     construirOrejas(t, o.orejas, cabeza),
