@@ -358,3 +358,15 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Coste:** las fotos de las tarjetas pasan a 169 (unos 620 KB; el navegador solo pide las que se ven).
 - **Límite conocido, anterior a este cambio:** a dos colores, algunas figuras con un cono o una cúpula encima dejan en la parte del primer color de 2 a 10 aristas que se rozan. La pieza entera es correcta; hay que revisarlo aparte.
 - **Pendiente:** imprimir alguno de los nuevos. Los más delicados son las astas del reno, el cuerno del unicornio y las orejas de elfo a 50 mm.
+
+## ADR-36. Cien dibujos más y selector por temas (24/12/2026)
+
+**Petición del autor:** «Añade más dibujos ordenados por temas, intenta hacer 100 más que no sean iguales».
+
+- **De 43 a 143 dibujos, en 12 temas:** Favoritos, Naturaleza, Espacio, Animales, Mar y playa, Deporte, Juegos, Cole y ciencia, Música, Comida, Transportes, y Fiestas y fantasía. Los 43 de antes conservan su identificador (los diseños guardados se abren igual); solo cambian de tema.
+- **Selector con botones de tema:** con 143 tarjetas ya no basta con poner títulos en una lista seguida (ADR-35). Si un campo tiene más de 60 opciones, el editor enseña un tema cada vez. Cada botón lleva un dibujo de ejemplo, y si el elegido es de ese tema, el elegido. Al volver al paso o deshacer se abre el tema del dibujo elegido. Sin buscador: escribir bien el nombre es más difícil a esta edad que reconocer un dibujo.
+- **Código:** cada tema es una tabla de `src/motor/catalogo/`; el tipo obliga a que estén todos los identificadores de `formas.ts`. Siguen siendo propios, hechos con los pinceles de `trazos.ts`.
+- **Que no se repitan:** una prueba superpone todas las parejas y falla si dos coinciden en más de un 85 %.
+- **Que se impriman:** a 14 mm, como mucho un 5,6 % del dibujo baja de 0,8 mm. Todos se han probado en placa (relieve y grabado, dos colores, sin roces) y en las manos del muñeco.
+- **Coste:** calcular las miniaturas de todas las tarjetas pasa a medio segundo, una sola vez y en el worker.
+- **Límite:** los dibujos con muchas líneas (raqueta, piña, microscopio) necesitan unos 14 mm; más pequeños, la app avisa.

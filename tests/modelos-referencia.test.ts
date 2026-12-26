@@ -104,6 +104,9 @@ export const BATERIA: [string, string, Record<string, unknown>][] = [
     [`figura-${m}`, 'figura', aplicarCambio(PLANTILLAS.figura, PLANTILLAS.figura.valoresIniciales, 'modelo', m) as Record<string, unknown>]),
   ...(['unicornio', 'buho', 'tortuga', 'pez', 'mariposa', 'astronauta', 'cohete', 'coche'] as const).map((e): [string, string, Record<string, unknown>] =>
     [`dibujo-${e}-2p`, 'dibujo', figura(EJEMPLOS[e])]),
+  // Uno de cada tema del catálogo (ADR-36).
+  ...(['trebol', 'cactus', 'fugaz', 'astronauta', 'elefante', 'cangrejo', 'bici', 'marcianito', 'microscopio', 'guitarra', 'hamburguesa', 'tractor', 'castillo'] as const).map((i): [string, string, Record<string, unknown>] =>
+    [`iman-solo-${i}`, 'iman', { forma: 'circulo', ancho: 45, alto: 45, texto: '', icono: i }]),
   ['dibujo-gato-2p', 'dibujo', {}],
   ['dibujo-dinosaurio-dos-caras-3p', 'dibujo', { ...figura(dinosaurio), caras: 'dos', texto: 'DINO', tamano: 80 }],
   ['dibujo-robot-pisos-2p', 'dibujo', { ...figura(robot), estilo: 'pisos', escalon: 1.4, texto: 'ROBI', fuente: 'videojuego' }],
@@ -133,6 +136,8 @@ export const BATERIA_DOS_COLORES: [string, string, Record<string, unknown>][] = 
   ['muneco-hada-2c', 'muneco', { ...PERSONAJES[9].piezas }],
   ...(['pirata', 'ninja', 'vikingo', 'tortuga', 'papanoel', 'unicornio'] as const).map((v): [string, string, Record<string, unknown>] => [`muneco-${v}-2c`, 'muneco', personaje(v)]),
   ['iman-oso-arcoiris-2c', 'iman', { forma: 'oso', ancho: 60, alto: 56, texto: '', icono: 'arcoiris' }],
+  ...(['trebol', 'astronauta', 'panda', 'raqueta', 'atomo', 'pina'] as const).map((i): [string, string, Record<string, unknown>] =>
+    [`iman-solo-${i}-2c`, 'iman', { forma: 'circulo', ancho: 45, alto: 45, texto: '', icono: i }]),
   ['figura-tarta-2c', 'figura', aplicarCambio(PLANTILLAS.figura, PLANTILLAS.figura.valoresIniciales, 'modelo', 'tarta') as Record<string, unknown>],
   ['figura-casa-2c', 'figura', { pisos: '2', forma1: 'cubo', ancho1: 40, alto1: 30, forma2: 'piramide', ancho2: 50, alto2: 26 }],
   ['dibujo-gato-2p-2c', 'dibujo', { texto: 'MICHI' }],

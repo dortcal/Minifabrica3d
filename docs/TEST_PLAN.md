@@ -93,6 +93,13 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 - `e2e/accesibilidad.spec.ts`: axe-core en todas las pantallas, recorrido solo con teclado, zonas táctiles ≥ 44 px, modo sin WebGL, política de seguridad y ausencia de peticiones externas.
 - Totales: Vitest 133/133; Playwright 33/33 (ordenador y tableta); modelos 13/13 con laminado. Detalle en `docs/QA_REPORT.md`.
 
+## 4e. Cien dibujos más por temas (ADR-36, 24/12/2026)
+
+- `tests/dibujos.test.ts`: 143 dibujos con nombre y tema, sin parejas casi iguales, trazos imprimibles a 14 mm y placa correcta en relieve y grabado a dos colores. `tests/muneco-dibujos.test.ts`: los dibujos en las manos del muñeco.
+- Validación externa y laminado de los 100 nuevos, a uno y dos colores: 200/200. Diecinueve modelos se quedan en la batería permanente (`iman-solo-*`).
+- Vitest: 1.189 pruebas. La batería encontró dos dibujos cuyo contorno se tocaba en un punto (trébol y astronauta); corregidos y repetidas las pruebas afectadas.
+- Playwright: 88 casos en ordenador y tableta (2 omitidos), con uno nuevo que recorre los 12 temas.
+
 ### Prueba manual pendiente (Firefox, Safari iPad, Chromebook)
 1. Portada: se ven las tarjetas, la escena y los créditos.
 2. Crear un llavero, cambiar forma, texto y color; girar la pieza con el dedo o el ratón.

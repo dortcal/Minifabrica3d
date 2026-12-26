@@ -63,7 +63,7 @@ debajo los pasos, los controles y «Comprobar».
 - **¡Sorpréndeme!** mezcla piezas al azar. Siempre se puede deshacer con «Volver al de antes», para que nadie pierda su diseño por probar.
 - «Del dibujo al 3D» se ve «Montado» (de pie en su peana) o «En la impresora» (las piezas tumbadas, tal como se descargan). Es la misma malla en los dos casos: el visor solo cambia de sitio cada pieza.
 - Las formas y los dibujos se eligen con tarjetas que muestran el contorno real que calcula el motor (`src/motor/miniaturas.ts`).
-- Si una lista de tarjetas es larga (dibujos, formas, personajes), va partida en temas con un título corto. El título lo pone cada opción (`tema`), no el editor.
+- Si una lista de tarjetas es larga (dibujos, formas, personajes), va partida en temas con un título corto. El título lo pone cada opción (`tema`), no el editor. Con más de 60 opciones (los dibujos) se ve un tema cada vez, con botones que llevan un dibujo de ejemplo (ADR-36).
 - Las medidas se cambian con deslizadores y botones − y + de 48 px (pensados para usar con el dedo).
 - Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo, casa y las doce del ADR-35) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
 - El consejo del paso «Tamaño» compara la pieza con objetos conocidos (una moneda, una goma de borrar, una tarjeta).

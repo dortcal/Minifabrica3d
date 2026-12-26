@@ -19,8 +19,23 @@ const ICONOS_DIBUJADOS = [
   'baloncesto', 'medalla', 'mando', 'dado', 'cohete', 'engranaje', 'bombilla', 'lapiz', 'libro', 'nota',
   'helado', 'pizza', 'magdalena', 'regalo', 'calabaza', 'fantasma', 'arbol',
 ] as const;
-export type IconoDibujado = (typeof ICONOS_DIBUJADOS)[number];
-export const ICONOS = [...ICONOS_BASICOS, ...ICONOS_DIBUJADOS] as const;
+/** Los 100 dibujos por temas de motor/catalogo/. */
+const ICONOS_CATALOGO = [
+  'gota', 'trebol', 'hoja', 'seta', 'cactus', 'tulipan', 'montana', 'volcan', 'palmera',
+  'fugaz', 'ovni', 'astronauta',
+  'oso', 'panda', 'zorro', 'leon', 'elefante', 'mono', 'rana', 'cerdo', 'vaca', 'oveja', 'koala', 'pollito', 'pato', 'caracol', 'serpiente', 'abeja', 'mariquita', 'murcielago',
+  'ballena', 'tiburon', 'cangrejo', 'estrellamar', 'caballito', 'medusa', 'concha', 'ancla', 'velero', 'faro', 'sombrilla',
+  'raqueta', 'bolo', 'diana', 'silbato', 'zapatilla', 'monopatin', 'bici', 'pesa',
+  'puzle', 'torre', 'peonza', 'cometa', 'bloque', 'marcianito',
+  'mochila', 'tijeras', 'paleta', 'matraz', 'imanU', 'lupa', 'microscopio', 'atomo', 'reloj', 'birrete', 'ordenador', 'calculadora',
+  'guitarra', 'tambor', 'microfono', 'auriculares', 'piano',
+  'manzana', 'platano', 'cerezas', 'fresa', 'sandia', 'pina', 'zanahoria', 'hamburguesa', 'donut', 'piruleta', 'palomitas', 'huevo',
+  'coche', 'autobus', 'tren', 'avion', 'helicoptero', 'tractor', 'aerostatico',
+  'globos', 'tarta', 'campana', 'baston', 'nieve', 'sombrero', 'castillo', 'varita', 'unicornio',
+] as const;
+export type IconoCatalogo = (typeof ICONOS_CATALOGO)[number];
+export type IconoDibujado = (typeof ICONOS_DIBUJADOS)[number] | IconoCatalogo;
+export const ICONOS = [...ICONOS_BASICOS, ...ICONOS_DIBUJADOS, ...ICONOS_CATALOGO] as const;
 export type Icono = (typeof ICONOS)[number];
 
 /** Contornos de las piezas redondas (medallas y fichas). Ver motor/medallas.ts. */
