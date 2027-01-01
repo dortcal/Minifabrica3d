@@ -50,7 +50,7 @@ const ZONA_UTIL: Record<Forma, [number, number, number]> = {
   conejo: [0.76, 0.44, -0.16],
   perro: [0.78, 0.5, 0],
   rana: [0.82, 0.5, -0.1],
-  ballena: [0.68, 0.4, -0.06],
+  ballena: [0.58, 0.4, -0.08],
   mariposa: [0.72, 0.5, -0.1],
   tortuga: [0.62, 0.42, -0.02],
   dinosaurio: [0.48, 0.42, -0.08],
