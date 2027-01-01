@@ -1,14 +1,14 @@
 // PequeFábrica 3D. © David 2026. Diseñado por David OZC.
 // Licencia CC BY-NC-ND 4.0 (Reconocimiento - NoComercial - SinObraDerivada). Uso gratuito en centros educativos.
-/** Trofeo para competiciones: peana con texto y, encima, copa, estrella, balón o medallón. */
-import type { Adorno, Icono, Peana, Remate } from '../../motor/formas';
+/** Trofeo para competiciones: peana con texto y, encima, un remate (motor/trofeos.ts). */
+import { REMATES_CON_CARA, type Adorno, type Icono, type Peana, type Remate } from '../../motor/formas';
 import type { FuenteId } from '../../motor/fuentes';
 import type { Aviso } from '../../motor/tipos';
 import { construirPeana, construirRemate, RELIEVE_TROFEO } from '../../motor/trofeos';
 import { LETRA_MINIMA } from '../camiseta';
 import { ajustesImagen, componerCara, RANGO_NIVEL_IMAGEN, VALORES_IMAGEN, type ConImagen } from '../comun';
 import { componerRedonda, OPCIONES_ADORNO, OPCIONES_ICONO_CENTRO, campoImagenCentro } from '../redondas';
-import { OPCIONES_FUENTE, type Plantilla } from '../tipos';
+import { OPCIONES_FUENTE, type Opcion, type Plantilla } from '../tipos';
 
 export interface ParamsTrofeo extends ConImagen {
   remate: Remate;
@@ -31,7 +31,39 @@ export interface ParamsTrofeo extends ConImagen {
 
 /** Profundidad del texto de detrás (mm). */
 const FONDO_DETRAS = 0.8;
-const conCara = (p: ParamsTrofeo) => p.remate !== 'balon';
+const conCara = (p: ParamsTrofeo) => REMATES_CON_CARA.includes(p.remate);
+
+const OPCIONES_REMATE: readonly Opcion<Remate>[] = [
+  { valor: 'copa', etiqueta: 'Copa', tema: 'Copas y coronas' },
+  { valor: 'copaAlta', etiqueta: 'Copa alta', tema: 'Copas y coronas' },
+  { valor: 'ensaladera', etiqueta: 'Copa ancha', tema: 'Copas y coronas' },
+  { valor: 'corona', etiqueta: 'Corona', tema: 'Copas y coronas' },
+  { valor: 'estrella', etiqueta: 'Estrella', tema: 'Con sitio para tu dibujo' },
+  { valor: 'medallon', etiqueta: 'Medallón', tema: 'Con sitio para tu dibujo' },
+  { valor: 'escudo', etiqueta: 'Escudo', tema: 'Con sitio para tu dibujo' },
+  { valor: 'corazon', etiqueta: 'Corazón', tema: 'Con sitio para tu dibujo' },
+  { valor: 'balon', etiqueta: 'Balón', tema: 'Deporte' },
+  { valor: 'baloncesto', etiqueta: 'Baloncesto', tema: 'Deporte' },
+  { valor: 'antorcha', etiqueta: 'Antorcha', tema: 'Deporte' },
+  { valor: 'uno', etiqueta: 'Número 1', tema: 'Deporte' },
+  { valor: 'peon', etiqueta: 'Ajedrez', tema: 'Juegos y cole' },
+  { valor: 'lapiz', etiqueta: 'Lápiz', tema: 'Juegos y cole' },
+  { valor: 'cohete', etiqueta: 'Cohete', tema: 'Juegos y cole' },
+  { valor: 'diamante', etiqueta: 'Diamante', tema: 'Juegos y cole' },
+];
+
+const OPCIONES_PEANA: readonly Opcion<Peana>[] = [
+  { valor: 'escalones', etiqueta: 'Con escalón' },
+  { valor: 'dosEscalones', etiqueta: 'Dos escalones' },
+  { valor: 'cuadrada', etiqueta: 'Lisa' },
+  { valor: 'marco', etiqueta: 'Con marco' },
+  { valor: 'inclinada', etiqueta: 'Inclinada' },
+  { valor: 'hexagonal', etiqueta: 'Hexagonal' },
+  { valor: 'podio', etiqueta: 'Podio' },
+  { valor: 'redonda', etiqueta: 'Redonda' },
+  { valor: 'ovalada', etiqueta: 'Ovalada' },
+  { valor: 'aros', etiqueta: 'Con aros' },
+];
 
 /** Altura de la peana: algo más de una cuarta parte del trofeo, con sitio para dos líneas legibles. */
 export const altoPeana = (altura: number) => Math.max(20, Math.round(altura * 0.27 * 10) / 10);
@@ -51,11 +83,8 @@ export const trofeo: Plantilla<ParamsTrofeo> = {
     reves: '', altura: 100, ancho: 58,
   },
   campos: [
-    { clave: 'remate', tipo: 'opcion', etiqueta: '¿Qué trofeo quieres?', grupo: 'forma', recolocarVista: true, opciones: [
-      { valor: 'copa', etiqueta: 'Copa' }, { valor: 'estrella', etiqueta: 'Estrella' },
-      { valor: 'balon', etiqueta: 'Balón' }, { valor: 'medallon', etiqueta: 'Medallón' }] },
-    { clave: 'peana', tipo: 'opcion', etiqueta: 'Peana (la parte de abajo)', grupo: 'forma', opciones: [
-      { valor: 'escalones', etiqueta: 'Con escalón' }, { valor: 'cuadrada', etiqueta: 'Lisa' }, { valor: 'redonda', etiqueta: 'Redonda' }] },
+    { clave: 'remate', tipo: 'opcion', etiqueta: '¿Qué trofeo quieres?', grupo: 'forma', recolocarVista: true, opciones: OPCIONES_REMATE },
+    { clave: 'peana', tipo: 'opcion', etiqueta: 'Peana (la parte de abajo)', grupo: 'peana', opciones: OPCIONES_PEANA },
     { clave: 'texto', tipo: 'texto', etiqueta: 'Texto de la peana (hasta dos líneas)', maxLongitud: 32, multilinea: true, grupo: 'texto' },
     { clave: 'fuente', tipo: 'opcion', etiqueta: 'Tipo de letra', opciones: OPCIONES_FUENTE, grupo: 'texto' },
     { clave: 'alturaLetra', tipo: 'numero', etiqueta: 'Tamaño de las letras', unidad: 'mm', paso: 0.5, grupo: 'texto' },

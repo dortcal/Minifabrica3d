@@ -92,7 +92,7 @@ type CampoOpcion = Extract<Campo<Params>, { tipo: 'opcion' }>;
 type PropsOpciones = Omit<PropsCampo, 'campo' | 'rango'> & { campo: CampoOpcion };
 
 /** Con más opciones que estas, se ve un tema cada vez: una lista seguida sería demasiado larga. */
-const MUCHAS_OPCIONES = 60;
+const MUCHAS_OPCIONES = 40;
 
 /** Tarjetas para elegir. Las opciones sin tema (como «Sin dibujo») están siempre a la vista. */
 function ControlOpciones({ campo, valor, miniaturas, onCambio }: PropsOpciones) {

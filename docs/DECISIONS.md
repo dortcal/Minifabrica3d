@@ -281,7 +281,7 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 **Petición del autor:** un apartado para hacer pequeños trofeos para las competiciones del centro.
 
 - **Proyecto propio, no una opción de «Medalla»:** la medalla es plana y cuelga; el trofeo se imprime y se mira de pie. Primera plantilla con volumen de verdad (revoluciones), así que el kit gana `revolucion`, `placaDePie`, `relieveDePie` y `grabadoDePie`. Geometría en `src/motor/trofeos.ts`.
-- **Cuatro remates:** copa hueca con asas, estrella, balón (costuras y pentágonos hundidos) y medallón (laurel o estrellas). **Tres peanas:** con escalón, lisa y redonda.
+- **Cuatro remates:** copa hueca con asas, estrella, balón (costuras y pentágonos hundidos) y medallón (laurel o estrellas). **Tres peanas:** con escalón, lisa y redonda. (Ampliado en el ADR-37.)
 - **Una sola pieza y sin soportes:** ningún voladizo pasa de 45° (las asas, la estrella y el balón llevan apoyos cónicos). Se comprueba capa a capa en `tests/trofeo.test.ts`. Descartado imprimir remate y peana por separado: obliga a pegar y a ajustar holguras.
 - **Tamaño:** 100 mm de alto por defecto, de 70 a 150. La peana es el 27 % de la altura (mínimo 20 mm) para que quepan dos líneas legibles y no vuelque (aguanta más de 20° de inclinación).
 - **Texto:** en relieve de 1,2 mm delante y hundido 0,8 mm detrás. Los pasos sin sentido desaparecen (el balón no lleva número ni dibujo).
@@ -370,3 +370,22 @@ El formato de proyecto pasa a `pequefabrica3d-proyecto` (`.pf3d.json`) y se sigu
 - **Que se impriman:** a 14 mm, como mucho un 5,6 % del dibujo baja de 0,8 mm. Todos se han probado en placa (relieve y grabado, dos colores, sin roces) y en las manos del muñeco.
 - **Coste:** calcular las miniaturas de todas las tarjetas pasa a medio segundo, una sola vez y en el worker.
 - **Límite:** los dibujos con muchas líneas (raqueta, piña, microscopio) necesitan unos 14 mm; más pequeños, la app avisa.
+
+## ADR-37. Más trofeos, peanas y formas de llavero (01/01/2027)
+
+**Petición del autor:** «Añade más formas de trofeo y más tipos de peana a elegir. Añade más formas de llavero».
+
+| Catálogo | Antes | Ahora |
+|---|---|---|
+| Remates de trofeo | 4 | 16: copa alta, copa ancha, corona, escudo, corazón, número 1, diamante, antorcha, baloncesto, ajedrez (peón), lápiz y cohete |
+| Peanas de trofeo | 3 | 10: dos escalones, con marco, inclinada, hexagonal, podio, ovalada y con aros |
+| Formas de llavero, imán y placa | 24 | 44 |
+
+- **Mismas reglas del ADR-30:** una pieza, sin soportes y corte de color plano sobre la peana. Lo que se ensancha lo hace a 45°: el escudo y el corazón bajan en cuña hasta el pie, las bolas de la corona acaban en cono y las aletas del cohete son sus patas.
+- **Sitio para decorar:** `REMATES_CON_CARA` (en `formas.ts`) dice qué remates llevan número, palabra o dibujo. En los demás, el paso «Dibujo» desaparece.
+- **Peana en su propio paso:** con 16 remates, las peanas quedaban fuera de la vista al final de la lista.
+- **Podio:** el trofeo va sobre el cajón del centro y el texto, en la franja que comparten los tres.
+- **Las formas nuevas son comunes** a llavero, imán y placa, como las demás. Con 44, el selector enseña un tema cada vez: el límite del ADR-36 baja de 60 a 40 opciones. Seta, flor, nube y manzana pasan a «Naturaleza», y el fantasma, a «Con carácter». Los identificadores no cambian: los diseños guardados se abren igual.
+- **Descartada:** la silueta de copa para llavero. Sin los huecos de las asas no se reconocía.
+- **Límites conocidos:** en trofeos de 70 mm, dos líneas de texto salen pequeñas y la app avisa. Con el imán de 25 mm, las formas estrechas en el centro (mariposa, dinosaurio, conejo) crecen hasta unos 70 mm.
+- **Pendiente:** imprimir alguno real (bolas de la corona, punta del lápiz y de la llama).

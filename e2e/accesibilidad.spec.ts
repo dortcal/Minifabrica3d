@@ -61,6 +61,7 @@ test('semáforo con avisos y tarjeta del imán', async ({ page }) => {
   // El imán que no cabe ya no bloquea (la pieza crece sola): se audita el semáforo con avisos.
   await page.goto('./#/crear/iman');
   await esperarModelo(page);
+  await page.getByRole('button', { name: 'Con carácter', exact: true }).click();
   await page.getByRole('radio', { name: 'Estrella' }).check();
   await esperarModelo(page);
   await page.getByRole('button', { name: 'Imán', exact: true }).click();

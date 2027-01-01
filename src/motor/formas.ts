@@ -5,7 +5,13 @@
  */
 const FORMAS_BASICAS = ['rectangulo', 'capsula', 'circulo', 'corazon', 'estrella', 'hexagono', 'escudo', 'nube', 'camiseta', 'triangulo', 'ovalo', 'casa'] as const;
 /** Siluetas dibujadas en motor/siluetas.ts. */
-const FORMAS_DIBUJADAS = ['octogono', 'flor', 'bocadillo', 'etiqueta', 'entrada', 'mando', 'manzana', 'fantasma', 'gato', 'oso', 'pez', 'hueso'] as const;
+const FORMAS_DIBUJADAS = [
+  'octogono', 'flor', 'bocadillo', 'etiqueta', 'entrada', 'mando', 'manzana', 'fantasma', 'gato', 'oso', 'pez', 'hueso',
+  // ADR-37
+  'cinta', 'explosion', 'corona', 'diamante', 'trebol', 'sol', 'seta',
+  'libro', 'mochila', 'magdalena', 'coche', 'autobus', 'cohete',
+  'conejo', 'perro', 'rana', 'ballena', 'mariposa', 'tortuga', 'dinosaurio',
+] as const;
 export type FormaDibujada = (typeof FORMAS_DIBUJADAS)[number];
 export const FORMAS = [...FORMAS_BASICAS, ...FORMAS_DIBUJADAS] as const;
 export type Forma = (typeof FORMAS)[number];
@@ -51,11 +57,18 @@ export const ADORNOS = ['laurel', 'estrellas', 'ninguno'] as const;
 export type Adorno = (typeof ADORNOS)[number];
 
 /** Lo que corona un trofeo. Ver motor/trofeos.ts. */
-export const REMATES = ['copa', 'estrella', 'balon', 'medallon'] as const;
+export const REMATES = [
+  'copa', 'copaAlta', 'ensaladera', 'corona', 'estrella', 'medallon', 'escudo', 'corazon',
+  'uno', 'diamante', 'antorcha', 'balon', 'baloncesto', 'peon', 'lapiz', 'cohete',
+] as const;
 export type Remate = (typeof REMATES)[number];
+/** Remates con sitio en el frente para un número, una palabra o un dibujo. */
+export const REMATES_CON_CARA: readonly Remate[] = ['copa', 'copaAlta', 'ensaladera', 'corona', 'estrella', 'medallon', 'escudo', 'corazon'];
 
 /** Peanas de los trofeos. */
-export const PEANAS = ['cuadrada', 'escalones', 'redonda'] as const;
+export const PEANAS = [
+  'escalones', 'dosEscalones', 'cuadrada', 'marco', 'inclinada', 'hexagonal', 'podio', 'redonda', 'ovalada', 'aros',
+] as const;
 export type Peana = (typeof PEANAS)[number];
 
 /**
@@ -87,4 +100,24 @@ export const PROPORCION_NATURAL: Record<Forma, number | null> = {
   oso: 1.109,
   pez: 1.542,
   hueso: 1.903,
+  cinta: 1.963,
+  explosion: 1.396,
+  corona: 1.366,
+  diamante: 1.247,
+  trebol: 0.859,
+  sol: 1,
+  seta: 1.074,
+  libro: 1.486,
+  mochila: 0.957,
+  magdalena: 0.889,
+  coche: 1.585,
+  autobus: 1.722,
+  cohete: 1.515,
+  conejo: 0.866,
+  perro: 1.376,
+  rana: 1.219,
+  ballena: 1.62,
+  mariposa: 1.176,
+  tortuga: 1.714,
+  dinosaurio: 1.337,
 };

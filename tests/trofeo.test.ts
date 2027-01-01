@@ -5,15 +5,17 @@ import { strFromU8, unzipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ManifoldToplevel } from 'manifold-3d';
 import { a3MFDosColores } from '../src/exportar/tresmf';
-import { PEANAS, REMATES, type Remate } from '../src/motor/formas';
+import { PEANAS, REMATES, REMATES_CON_CARA, type Remate } from '../src/motor/formas';
 import { fuenteCargada, FUENTES, type FuenteId } from '../src/motor/fuentes';
 import type { Kit } from '../src/motor/kit';
 import { conArena } from '../src/motor/memoria';
 import { procesar } from '../src/motor/procesar';
 import type { Malla } from '../src/motor/tipos';
+import { fondoPeana } from '../src/motor/trofeos';
 import { altoPeana, trofeo, type ParamsTrofeo } from '../src/plantillas/trofeo';
 import { aplicarCambio, normalizarParametros } from '../src/plantillas/tipos';
-import { entorno } from './entorno';
+import { contarRoces } from '../src/motor/roces';
+import { entorno, zonasSinApoyo } from './entorno';
 
 let wasm: ManifoldToplevel;
 let kit: Kit;
@@ -43,8 +45,9 @@ describe('trofeo', () => {
   });
 
   it.each(REMATES)('%s: una pieza, altura exacta y estable con todas las peanas y tamaños', (remate) => {
-    for (const peana of PEANAS) {
-      for (const altura of [70, 100, 150]) {
+    PEANAS.forEach((peana, i) => {
+      // El tamaño pequeño, el más justo, con todas las peanas; los otros dos, repartidos entre ellas.
+      for (const altura of [70, i % 2 ? 100 : 150]) {
         const minimo = Math.ceil(altura * 0.5);
         const r = procesar(wasm, trofeo, { remate, peana, altura, ancho: minimo, reves: 'CEIP' });
         const id = `${remate}/${peana}/${altura}`;
@@ -53,13 +56,41 @@ describe('trofeo', () => {
         expect(r.informe.dimensiones.z, id).toBeCloseTo(altura, 1);
         // Con la peana más estrecha, hay que inclinarlo más de 20° para que se vuelque.
         const [, y, z] = centroDeMasas(r.malla);
-        const medioFondo = ((peana === 'redonda' ? 1 : 0.8) * minimo) / 2;
+        const medioFondo = (fondoPeana(peana) * minimo) / 2;
         expect((Math.atan((medioFondo - Math.abs(y)) / z) * 180) / Math.PI, id).toBeGreaterThan(20);
+        expect(contarRoces(r.malla), id).toBe(0);
       }
+    });
+  });
+
+  it.each(PEANAS)('peana %s: el texto de partida cabe a su tamaño y se apoya capa a capa', (peana) => {
+    const r = procesar(wasm, trofeo, { peana });
+    expect(r.informe.avisos.map((a) => a.codigo)).toEqual(['A9_GRANDE']);
+    conArena(() => {
+      expect(zonasSinApoyo(construir({ peana, remate: 'medallon', textoCentro: '', reves: 'CEIP' }), 1.3)).toEqual([]);
+    });
+  });
+
+  it('el paso «Dibujo» solo sale en los remates con sitio, y ahí la decoración se nota', () => {
+    const campo = trofeo.campos.find((c) => c.clave === 'centro')!;
+    for (const remate of REMATES) {
+      const p = normalizarParametros(trofeo, { remate });
+      const hayCara = REMATES_CON_CARA.includes(remate);
+      expect(campo.visible!(p), remate).toBe(hayCara);
+      const cambia = Math.abs(procesar(wasm, trofeo, { remate }).informe.volumenMm3 - procesar(wasm, trofeo, { remate, textoCentro: '' }).informe.volumenMm3);
+      if (hayCara) expect(cambia, remate).toBeGreaterThan(10); else expect(cambia, remate).toBe(0);
     }
   });
 
-  it.each([['copa', 1.3], ['medallon', 1.3], ['balon', 1.3], ['estrella', 2.7]] as [Remate, number][])(
+  it.each(['copaAlta', 'ensaladera', 'corona'] as const)('%s: hueca por dentro, también con relieve delante', (remate) => {
+    conArena(() => {
+      const s = construir({ remate });
+      const centro = kit.extruir(kit.circulo(5), 30, 70);
+      expect(s.intersect(centro).isEmpty()).toBe(true);
+    });
+  });
+
+  it.each(REMATES.map((r): [Remate, number] => [r, r === 'estrella' ? 2.7 : 1.3]))(
     '%s: no necesita soportes (cada capa se apoya en la anterior)', (remate, vuelo) => {
       for (const altura of [70, 100, 150]) {
         conArena(() => {
