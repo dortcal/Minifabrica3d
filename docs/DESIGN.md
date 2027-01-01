@@ -57,15 +57,15 @@ Tableta vertical y móvil (< 900 px): visor fijo arriba (42 % de la altura),
 debajo los pasos, los controles y «Comprobar».
 ```
 
-- Los pasos salen de los `grupo` de los campos de cada plantilla: si una plantilla añade un grupo, aparece un paso nuevo sin tocar el editor. Si un paso se queda sin controles visibles, se oculta (ficha de carro, trofeo de balón).
+- Los pasos salen de los `grupo` de los campos de cada plantilla: si una plantilla añade un grupo, aparece un paso nuevo sin tocar el editor. Si un paso se queda sin controles visibles, se oculta (ficha de carro, trofeos sin sitio para decorar).
 - El trofeo, el muñeco y las figuras se miran de pie: el visor empieza de frente y ofrece «De frente» y «Desde detrás».
 - Las piezas del muñeco y las ideas de figuras se eligen con **fotos 3D reales** (84 px, a dos colores para que la pieza destaque), no con iconos: lo que se ve en la tarjeta es lo que sale.
 - **¡Sorpréndeme!** mezcla piezas al azar. Siempre se puede deshacer con «Volver al de antes», para que nadie pierda su diseño por probar.
 - «Del dibujo al 3D» se ve «Montado» (de pie en su peana) o «En la impresora» (las piezas tumbadas, tal como se descargan). Es la misma malla en los dos casos: el visor solo cambia de sitio cada pieza.
 - Las formas y los dibujos se eligen con tarjetas que muestran el contorno real que calcula el motor (`src/motor/miniaturas.ts`).
-- Si una lista de tarjetas es larga (dibujos, formas, personajes), va partida en temas con un título corto. El título lo pone cada opción (`tema`), no el editor. Con más de 60 opciones (los dibujos) se ve un tema cada vez, con botones que llevan un dibujo de ejemplo (ADR-36).
+- Si una lista de tarjetas es larga (dibujos, formas, personajes), va partida en temas con un título corto. El título lo pone cada opción (`tema`), no el editor. Con más de 40 opciones (los dibujos y las formas) se ve un tema cada vez, con botones que llevan un dibujo de ejemplo (ADR-36 y ADR-37).
 - Las medidas se cambian con deslizadores y botones − y + de 48 px (pensados para usar con el dedo).
-- Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo, casa y las doce del ADR-35) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
+- Las formas con dibujo (corazón, estrella, nube, escudo, hexágono, círculo, camiseta, triángulo, casa las doce del ADR-35 y las veinte del ADR-37) guardan su proporción. El rectángulo, la cápsula y el óvalo admiten cualquier proporción. Al elegirlas, el editor propone medidas proporcionadas (`src/plantillas/proporciones.ts`).
 - El consejo del paso «Tamaño» compara la pieza con objetos conocidos (una moneda, una goma de borrar, una tarjeta).
 - Al descargar aparece «¿Y ahora?», con los tres pasos en el laminador. La guía completa se hará en la tarea 8.
 

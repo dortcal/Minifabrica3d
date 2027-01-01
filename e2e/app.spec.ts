@@ -56,6 +56,8 @@ test('llavero completo: personalizar, comprobar proporciones y descargar', async
   await page.screenshot({ path: info.outputPath('editor-forma.png') });
 
   // Paso 1: forma con proporción propia
+  await page.getByRole('button', { name: 'Con carácter', exact: true }).click();
+  await page.screenshot({ path: info.outputPath('editor-formas-temas.png') });
   await page.getByRole('radio', { name: 'Corazón' }).check();
   await esperarModelo(page);
   await expect(medidas(page)).not.toContainText('22 mm');
@@ -215,6 +217,7 @@ test('imán: dice qué imán comprar, enseña el hueco y crece si el imán no ca
   // Estrella pequeña con el imán grande: la pieza crece sola hasta que el hueco cabe.
   await page.getByRole('radio', { name: 'Disco 25 × 3 mm' }).check();
   await page.getByRole('button', { name: 'Forma', exact: true }).click();
+  await page.getByRole('button', { name: 'Con carácter', exact: true }).click();
   await page.getByRole('radio', { name: 'Estrella' }).check();
   await page.getByRole('button', { name: 'Tamaño', exact: true }).click();
   await page.getByLabel('Ancho', { exact: true }).fill('28');
@@ -453,7 +456,7 @@ test('trofeo: elegir remate, dos colores, por detrás y descargar', async ({ pag
   await page.waitForTimeout(400);
   await page.screenshot({ path: info.outputPath('trofeo-inicio.png') });
   const pasos = page.getByRole('navigation', { name: 'Pasos' });
-  for (const nombre of ['Estrella', 'Medallón', 'Balón']) {
+  for (const nombre of ['Cohete', 'Corona', 'Balón']) {
     await page.locator('.opcion', { hasText: nombre }).click();
     await page.waitForTimeout(250); // el cálculo empieza con un pequeño retardo
     await esperarModelo(page);
@@ -462,8 +465,14 @@ test('trofeo: elegir remate, dos colores, por detrás y descargar', async ({ pag
   }
   // El balón no lleva número ni dibujo: ese paso desaparece.
   await expect(pasos.getByRole('button', { name: 'Dibujo' })).toHaveCount(0);
-  await page.locator('.opcion', { hasText: 'Copa' }).click();
+  await page.locator('.opcion', { hasText: /^Copa$/ }).click();
   await expect(pasos.getByRole('button', { name: 'Dibujo' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Siguiente: Peana' }).click();
+  await page.locator('.opcion', { hasText: 'Podio' }).click();
+  await page.waitForTimeout(250);
+  await esperarModelo(page);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('trofeo-podio.png') });
   await page.getByRole('button', { name: 'Texto', exact: true }).click();
   await page.getByLabel(/Texto de la peana/).fill('LIGA ESCOLAR\n6º A');
   // A dos colores, la copa conserva el suyo y la peana pasa a negro.

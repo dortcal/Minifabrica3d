@@ -50,7 +50,7 @@ Por añadir: texto vacío, solo espacios, emojis/caracteres no soportados (deben
 
 - Vitest (`tests/trofeo.test.ts`): medidas, una sola pieza, estabilidad, voladizos capa a capa, copa hueca, texto legible por delante y por detrás, corte de color y nombres del 3MF. `tests/memoria.test.ts`: el Arena libera todos los objetos (ADR-31).
 - Batería ampliada a 68 archivos, todos válidos con trimesh y lib3mf y laminados con PrusaSlicer (también a dos colores).
-- Playwright: trofeo (los cuatro remates, dos colores, por detrás y descarga) y accesibilidad con axe.
+- Playwright: trofeo (varios remates, una peana, dos colores, por detrás y descarga) y accesibilidad con axe.
 
 ## 4a ter. Muñecos y figuras (22/12/2026)
 
